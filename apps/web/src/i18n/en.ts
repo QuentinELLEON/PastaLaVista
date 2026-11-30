@@ -143,6 +143,21 @@ export const en: Dictionary = {
   'help.staffCalled': 'A staff member is on the way.',
   'help.activeTitle': 'Help is on',
 
+  'targetedHelp.repeatedTap': 'Having trouble here? We can help.',
+  'targetedHelp.choosePasta': 'To continue, first tap a type of pasta.',
+  'targetedHelp.chooseSauce': 'To continue, first tap a sauce.',
+  'targetedHelp.chooseLanguage': 'To continue, first tap a language.',
+  'targetedHelp.languageUnavailable': 'This language is not available yet. Tap another one.',
+  'targetedHelp.emptyCart': 'To continue, first add an item to your order.',
+  'targetedHelp.maxQuantity': 'You have reached the maximum quantity.',
+  'targetedHelp.hesitantScroll': 'Looking for something?',
+  'targetedHelp.addRemove': 'Want to check your order?',
+  'targetedHelp.codeFormat':
+    'Example code: {example}, that is {prefix} followed by {digits} digits.',
+  'targetedHelp.openHelp': 'Open help',
+  'targetedHelp.showRecap': 'View my order',
+  'targetedHelp.recapEmpty': 'Your order is empty for now.',
+
   'inactivity.title': 'Are you still there?',
   'inactivity.body': 'The order will be reset in {seconds} s.',
   'inactivity.stay': 'I’m here',

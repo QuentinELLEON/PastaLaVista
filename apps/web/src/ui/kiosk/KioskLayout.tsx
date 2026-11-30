@@ -7,6 +7,7 @@ import { useSession } from '../../state/SessionProvider';
 import { useEndSession } from '../hooks/useEndSession';
 import { useInactivity } from '../hooks/useInactivity';
 import { Button } from '../shared/Button';
+import { TargetedHelp } from '../shared/TargetedHelp';
 import { HelpGuide } from './help/HelpGuide';
 import { useHelpTutorial } from './help/HelpTutorialProvider';
 import { KioskHelpHost } from './help/KioskHelpDialog';
@@ -135,6 +136,7 @@ export function KioskLayout({
           {secondsLeft === null ? <KioskHelpHost automaticOffer={automaticHelpEnabled} /> : null}
         </div>
         <HelpGuide />
+        <TargetedHelp suspended={tutorial !== null || secondsLeft !== null} />
         {dock}
         <TerminalStrip active={terminalActive} />
         <StaffNotice />

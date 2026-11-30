@@ -23,5 +23,7 @@ export type SensingConfig = typeof SENSING_CONFIG;
 /** Zones dont les appuis ne disent rien du client : outils de démonstration, aide, inactivité. */
 export const IGNORED_ZONES_SELECTOR =
   '[data-dev-tools], [data-help-offer], [data-inactivity-warning]';
+/** Éléments sur lesquels des appuis rapprochés sont normaux : quantités, ajout au panier, saisie. */
+export const REPEATABLE_SELECTOR = '[data-sense-repeatable], input, textarea';
 export const INTERACTIVE_SELECTOR = 'button, a, input, select, textarea, label, [role="button"]';
 export const DISABLED_SELECTOR = ':disabled, [aria-disabled="true"]';
