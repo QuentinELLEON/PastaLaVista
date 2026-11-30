@@ -86,6 +86,7 @@ export function PayScreen() {
       terminalActive
       variant="wide"
       automaticHelpEnabled={!checkout.busy}
+      inactivityPaused={checkout.busy}
     >
       {retrieved && state.draft ? (
         <InProgressBanner draft={state.draft} />

@@ -2,7 +2,7 @@
 export type BackOrigin = 'button' | 'rail' | 'history' | 'revisit';
 
 export type InteractionDetail =
-  | { type: 'tap' }
+  | { type: 'tap'; repeated?: true }
   | { type: 'missedTap' }
   /** Appuis rapprochés au même endroit ; `count` vaut au moins 2. */
   | { type: 'repeatedTap'; count: number }

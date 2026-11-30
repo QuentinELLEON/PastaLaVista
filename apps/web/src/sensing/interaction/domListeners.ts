@@ -4,7 +4,7 @@ import type { InteractionRecorder } from './interactionRecorder';
 export function attachInteractionListeners(recorder: InteractionRecorder): () => void {
   const onPointerDown = (event: PointerEvent) =>
     recorder.pointerDown(event.target, event.clientX, event.clientY);
-  const onClick = (event: MouseEvent) => recorder.click(event.target);
+  const onClick = (event: MouseEvent) => recorder.click(event.target, event.detail > 0);
   // « scroll » ne remonte pas : la phase de capture voit aussi les zones défilantes internes
   const onScroll = (event: Event) => {
     const target = event.target instanceof Document ? event.target.scrollingElement : event.target;

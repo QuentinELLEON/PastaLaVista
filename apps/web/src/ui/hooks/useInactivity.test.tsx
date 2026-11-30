@@ -4,12 +4,11 @@ import { THRESHOLDS } from '../../adaptation/rules/thresholds.config';
 import { useInactivity } from './useInactivity';
 
 describe('useInactivity (RU6 : délai d’inactivité allongé en mode guidé)', () => {
-  let now = 0;
   const onReset = vi.fn();
   beforeEach(() => {
-    now = 0;
     onReset.mockReset();
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
   });
   afterEach(() => vi.useRealTimers());
 
@@ -20,13 +19,11 @@ describe('useInactivity (RU6 : délai d’inactivité allongé en mode guidé)',
         warningMs: THRESHOLDS.inactivity.warningMs,
         enabled: true,
         onReset,
-        now: () => now,
       }),
     );
 
   function wait(ms: number) {
-    now += ms;
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => vi.advanceTimersByTime(ms));
   }
 
   it('standard : avertit après 30 s puis remet à zéro après l’avertissement', () => {
@@ -65,10 +62,42 @@ describe('useInactivity (RU6 : délai d’inactivité allongé en mode guidé)',
 
   it('inactif tant qu’aucune session n’est ouverte (écran d’accueil)', () => {
     const { result } = renderHook(() =>
-      useInactivity({ timeoutMs: 1000, warningMs: 1000, enabled: false, onReset, now: () => now }),
+      useInactivity({ timeoutMs: 1000, warningMs: 1000, enabled: false, onReset }),
     );
     wait(60_000);
     expect(result.current.secondsLeft).toBeNull();
     expect(onReset).not.toHaveBeenCalled();
+  });
+
+  it('avec un panier, avertit à mi-parcours et efface 10 s après la dernière interaction', () => {
+    const { result } = renderHook(() =>
+      useInactivity({ ...THRESHOLDS.inactivity.withCart, enabled: true, onReset }),
+    );
+    wait(1250);
+    act(() => document.dispatchEvent(new WheelEvent('wheel')));
+    wait(4999);
+    expect(result.current.secondsLeft).toBeNull();
+    wait(1);
+    expect(result.current.secondsLeft).toBe(5);
+    act(() => document.dispatchEvent(new Event('pointerdown')));
+    wait(4999);
+    expect(onReset).not.toHaveBeenCalled();
+    wait(1);
+    expect(onReset).toHaveBeenCalledOnce();
+    wait(10_000);
+    expect(onReset).toHaveBeenCalledOnce();
+  });
+
+  it('un changement de politique conserve la dernière interaction', () => {
+    const { result, rerender } = renderHook(
+      ({ timeoutMs, warningMs }) => useInactivity({ timeoutMs, warningMs, enabled: true, onReset }),
+      { initialProps: { timeoutMs: 30_000, warningMs: 10_000 } },
+    );
+    wait(3000);
+    rerender(THRESHOLDS.inactivity.withCart);
+    wait(2000);
+    expect(result.current.secondsLeft).toBe(5);
+    wait(5000);
+    expect(onReset).toHaveBeenCalledOnce();
   });
 });

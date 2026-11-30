@@ -26,11 +26,12 @@ export class InteractionRecorder {
   private screenId = INITIAL_SCREEN;
   private screenEnteredAt: number;
   private lastPress: Press | null = null;
+  private repeatedPress = false;
   private readonly scroll: ScrollTracker;
   private readonly visibleSince = new Map<string, number>();
   private readonly sectionTotals = new Map<string, number>();
   private readonly addedAt = new Map<string, number>();
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Set<(events: readonly InteractionEvent[]) => void>();
 
   constructor(
     private readonly now: () => number = () => Date.now(),
@@ -40,7 +41,7 @@ export class InteractionRecorder {
     this.scroll = new ScrollTracker(config.scrollNoisePx);
   }
 
-  subscribe(listener: () => void): () => void {
+  subscribe(listener: (events: readonly InteractionEvent[]) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
@@ -57,11 +58,13 @@ export class InteractionRecorder {
     this.screenId = screenId;
     this.screenEnteredAt = at;
     this.lastPress = null;
+    this.repeatedPress = false;
     this.scroll.reset();
   }
 
   /** Appui qui commence : seul moment où un élément inactif ou une répétition se voient. */
   pointerDown(target: EventTarget | null, x: number, y: number): void {
+    this.repeatedPress = false;
     if (!(target instanceof Element) || target.closest(IGNORED_ZONES_SELECTOR)) return;
     const at = this.now();
     const last = this.lastPress;
@@ -70,6 +73,7 @@ export class InteractionRecorder {
       at - last.at <= this.config.repeatWindowMs &&
       Math.hypot(x - last.x, y - last.y) <= this.config.repeatRadiusPx;
     const count = repeats ? last.count + 1 : 1;
+    this.repeatedPress = repeats;
     this.lastPress = { x, y, at, count };
     if (count > 1) this.record({ type: 'repeatedTap', count });
 
@@ -78,7 +82,9 @@ export class InteractionRecorder {
   }
 
   /** Appui abouti (doigt, souris ou clavier). */
-  click(target: EventTarget | null): void {
+  click(target: EventTarget | null, fromPointer = true): void {
+    const repeated = fromPointer && this.repeatedPress;
+    this.repeatedPress = false;
     if (!(target instanceof Element) || target.closest(IGNORED_ZONES_SELECTOR)) return;
     // Un élément inactif est déjà noté à l'appui
     if (target.closest(DISABLED_SELECTOR)) return;
@@ -86,9 +92,13 @@ export class InteractionRecorder {
       this.record({ type: 'missedTap' });
       return;
     }
-    this.record({ type: 'tap' });
-    if (target.closest('[data-sense-back="rail"]')) this.back('rail');
-    else if (target.closest('[data-signal="back"]')) this.back('button');
+    const tap: InteractionDetail = repeated ? { type: 'tap', repeated: true } : { type: 'tap' };
+    // Le retour et l'appui sont livrés ensemble car ils décrivent un seul geste.
+    if (target.closest('[data-sense-back="rail"]'))
+      this.record(tap, { type: 'back', origin: 'rail' });
+    else if (target.closest('[data-signal="back"]'))
+      this.record(tap, { type: 'back', origin: 'button' });
+    else this.record(tap);
   }
 
   back(origin: BackOrigin): void {
@@ -139,11 +149,12 @@ export class InteractionRecorder {
     this.screenId = INITIAL_SCREEN;
     this.screenEnteredAt = this.now();
     this.lastPress = null;
+    this.repeatedPress = false;
     this.scroll.reset();
     this.visibleSince.clear();
     this.sectionTotals.clear();
     this.addedAt.clear();
-    this.emit();
+    this.emit([]);
   }
 
   /** Libellé de l'élément (jamais la valeur d'un champ saisi). */
@@ -152,13 +163,18 @@ export class InteractionRecorder {
     return label.trim().slice(0, this.config.maxTargetLabelLength) || element.tagName.toLowerCase();
   }
 
-  private record(detail: InteractionDetail): void {
-    const event: InteractionEvent = { ...detail, screenId: this.screenId, at: this.now() };
-    this.log = [...this.log, event].slice(-this.config.maxEvents);
-    this.emit();
+  private record(...details: InteractionDetail[]): void {
+    const at = this.now();
+    const events: InteractionEvent[] = details.map((detail) => ({
+      ...detail,
+      screenId: this.screenId,
+      at,
+    }));
+    this.log = [...this.log, ...events].slice(-this.config.maxEvents);
+    this.emit(events);
   }
 
-  private emit(): void {
-    this.listeners.forEach((listener) => listener());
+  private emit(events: readonly InteractionEvent[]): void {
+    this.listeners.forEach((listener) => listener(events));
   }
 }

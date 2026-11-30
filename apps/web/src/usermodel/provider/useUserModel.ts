@@ -22,9 +22,8 @@ export function useUserModel(
     guidanceMode,
     guidanceScore,
     helpAnswer,
+    cleanActionDelays,
   } = observations;
-  const { regularMinOrders, guidanceEnterScore } = config;
-
   const user = useMemo(() => {
     const model = deriveUserModel(
       {
@@ -35,8 +34,9 @@ export function useUserModel(
         guidanceMode,
         guidanceScore,
         helpAnswer,
+        cleanActionDelays,
       },
-      { regularMinOrders, guidanceEnterScore },
+      config,
       previous.current,
       clock.current(),
     );
@@ -50,8 +50,8 @@ export function useUserModel(
     guidanceMode,
     guidanceScore,
     helpAnswer,
-    regularMinOrders,
-    guidanceEnterScore,
+    cleanActionDelays,
+    config,
   ]);
 
   const reset = useCallback(() => {
