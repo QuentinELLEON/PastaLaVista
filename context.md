@@ -371,7 +371,7 @@ Thresholds are configuration, not constants in components. Each rule traces back
 | ID | Condition | Action | Level |
 |---|---|---|---|
 | RU1 | known account with at least 3 orders | regular profile: usual first, prefilled cart | content |
-| RU2 | regular profile | 2-step journey, one suggestion, saved card default | dialogue |
+| RU2 | regular profile | one suggestion, saved card default (no express journey since 2026-11-30, see 19.6 D6) | dialogue |
 | RU3 | language ≠ French | translated UI; concept introduction | content |
 | RU4 | guidance score ≥ 0,6 | offer help in a modal on the kiosk; apply guidance after acceptance | dialogue |
 | RU5 | guided mode | descriptions, kcal, protein visible; larger buttons; one topic per screen | content, presentation |
@@ -517,7 +517,7 @@ Pricing and nutrition are one pure function shared by web and API (`computeTotal
 
 ### 12.4 Engine and rules (`adaptation/engine`, `adaptation/rules`)
 
-`AdaptationEngine.decide(context): UiConfig` (+ optional `explain`) behind an interface; `StaticRulesEngine` applies rules sorted by ascending priority over the standard `UiConfig` (last wins). Rules are DATA (`rules.data.ts`): `{ id, summary, levels, axis, priority, when, patch }`, `when` is a declarative tree (`all`/`any`/`not`/`fact op value`), values may be `{ threshold: "path" }` references into `thresholds.config.ts` (3 orders, weights, 0,6/0,3, 20 s, factor 2, 30 s -> 90 s timeouts...). Schema in `packages/shared/src/adaptation.ts`. Priorities: accessibility 1000 (RA1) > language 900 (RU3) > device 500 (RD1-RD6) > explicit user/account 300 (RU1, RU2) > RU8 250 > inferred user 200 (RU4-RU7). `validateRules` enforces that an axis only writes the keys it owns (the device decides `layout`; user rules may not). Differences from the catalogue of section 10: RD6 is split (`RD6-chatbot`, `RD6-staff`), `RA1` added, RU3 also triggers the concept intro; see `docs/architecture.md` section 9.
+`AdaptationEngine.decide(context): UiConfig` (+ optional `explain`) behind an interface; `StaticRulesEngine` applies rules sorted by ascending priority over the standard `UiConfig` (last wins). Rules are DATA (`rules.data.ts`): `{ id, summary, levels, axis, priority, when, patch }`, `when` is a declarative tree (`all`/`any`/`not`/`fact op value`), values may be `{ threshold: "path" }` references into `thresholds.config.ts` (3 orders, weights, 0,6/0,3, 20 s, factor 2, 30 s -> 90 s timeouts...). Schema in `packages/shared/src/adaptation.ts`. Priorities: accessibility 1000 (RA1) > language 900 (RU3) > device 500 (RD1-RD6) > explicit acceptance 350 (RU5-RU7) > account 300 (RU1, RU2) > RU8 250 > inferred user 200 (RU4). Every key written by several rules is declared in `rules/keyResolutions.ts` and checked by `validateRules`. `validateRules` enforces that an axis only writes the keys it owns (the device decides `layout`; user rules may not). Differences from the catalogue of section 10: RD6 is split (`RD6-chatbot`, `RD6-staff`), `RA1` added, RU3 also triggers the concept intro; see `docs/architecture.md` section 9.
 
 ### 12.5 State and transitions
 
