@@ -7,6 +7,7 @@ import { formatPrice } from '../../shared/format';
 import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
 import { Button } from '../shared/Button';
+import { NutritionBadge } from '../shared/NutritionBadge';
 
 /** Statuts d'une commande encore à terminer : ni payée, ni expirée. */
 const OPEN_STATUSES: readonly DraftStatus[] = ['draft', 'retrieved'];
@@ -40,12 +41,18 @@ export function PhoneInProgressCard() {
   const navigate = useNavigate();
   const open = useIsStillOpen(state.draft?.id, state.draft?.token);
   if (!open || state.cart.length === 0) return null;
+  const totals = cartTotals(state.cart, catalog);
 
   return (
     <section className="p-card" aria-label={t('pay.retrievedBanner')}>
       <h2 style={{ fontSize: 18 }}>{t('pay.retrievedBanner')}</h2>
       <p className="p-row__desc">{t('phone.inProgressHint', { code: state.draft?.code ?? '' })}</p>
-      <b>{formatPrice(cartTotals(state.cart, catalog).totalCents, state.language)}</b>
+      <NutritionBadge
+        kcal={totals.kcal}
+        proteinG={totals.proteinG}
+        label={t('nutrition.totalOrder')}
+      />
+      <b>{formatPrice(totals.totalCents, state.language)}</b>
       <Button variant="primary" block onClick={() => navigate('/m/ticket')}>
         {t('phone.showQr')}
       </Button>

@@ -42,16 +42,25 @@ export function useCartDockProps() {
   return {
     title: `${t('cart.title')} · ${t('cart.count', { count: cartItemCount(state.cart) })}`,
     subtitle: (
-      <span style={{ fontSize: 24, color: 'var(--muted)' }}>
-        {state.mode === 'dine-in' ? t('mode.dineIn') : t('mode.takeaway')}
-      </span>
+      <>
+        <span style={{ fontSize: 24, color: 'var(--muted)' }}>
+          {state.mode === 'dine-in' ? t('mode.dineIn') : t('mode.takeaway')}
+        </span>
+        <NutritionBadge
+          kcal={totals.kcal}
+          proteinG={totals.proteinG}
+          label={t('nutrition.totalOrder')}
+        />
+      </>
     ),
     lines: state.cart.map((line) => {
       const label = describeLine(line, catalog);
+      const lineTotals = cartTotals([line], catalog);
       return {
         id: line.id,
         label: [label.title, label.details].filter(Boolean).join(' · '),
-        priceLabel: formatPrice(cartTotals([line], catalog).totalCents, state.language),
+        priceLabel: formatPrice(lineTotals.totalCents, state.language),
+        nutrition: <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />,
       };
     }),
     totalLabel: t('cart.total'),
@@ -101,11 +110,7 @@ export function MenuScreen() {
         description={product.description}
         priceLabel={formatPrice(product.priceCents, state.language)}
         art={<ProductPhoto productId={product.id} variant="cover" />}
-        extra={
-          config.content.showNutrition ? (
-            <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
-          ) : null
-        }
+        extra={<NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />}
         showAdd
         onClick={() => addProduct(product)}
       />
@@ -119,6 +124,7 @@ export function MenuScreen() {
   return (
     <KioskLayout
       step="choose"
+      nutrition="choice"
       rail={
         <CategoryRail
           entries={entries}

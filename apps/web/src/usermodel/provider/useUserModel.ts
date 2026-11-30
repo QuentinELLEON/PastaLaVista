@@ -22,6 +22,7 @@ export function useUserModel(
     guidanceMode,
     guidanceScore,
     helpAnswer,
+    nutritionChoice,
     cleanActionDelays,
   } = observations;
   const user = useMemo(() => {
@@ -34,6 +35,7 @@ export function useUserModel(
         guidanceMode,
         guidanceScore,
         helpAnswer,
+        nutritionChoice: nutritionChoice ?? null,
         cleanActionDelays,
       },
       config,
@@ -50,6 +52,7 @@ export function useUserModel(
     guidanceMode,
     guidanceScore,
     helpAnswer,
+    nutritionChoice,
     cleanActionDelays,
     config,
   ]);

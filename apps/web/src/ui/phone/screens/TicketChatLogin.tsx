@@ -79,7 +79,7 @@ export function PhoneChat() {
   }, [staffCalled]);
 
   return (
-    <PhoneLayout fill showUrlBar>
+    <PhoneLayout fill showUrlBar nutrition="choice">
       <div className="p-chatbar">
         <Button signal="back" onClick={() => navigate('/m')}>
           {t('common.back')}

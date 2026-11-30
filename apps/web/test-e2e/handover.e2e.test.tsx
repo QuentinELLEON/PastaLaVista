@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
@@ -17,6 +17,12 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
   let api: FastifyInstance;
 
   beforeEach(async () => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
     const container = createContainer({
       policy: { ttlMinutes: 30, loginSessionTtlSeconds: 120, mockAuthEnabled: true },
     });
@@ -57,12 +63,90 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.click(next);
   }
 
+  const nutritionName = 'Afficher kcal et protéines';
+  const nutritionLine = /kcal · /;
+
+  it.each([
+    ['/kiosk/compose', 'Étape suivante'],
+    ['/m/compose', 'Suivant'],
+  ])('applique le choix nutritionnel à chaque étape de %s', async (path, next) => {
+    openApp(path);
+    const toggle = await screen.findByRole('switch', { name: nutritionName });
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /Penne/ }));
+    fireEvent.click(toggle);
+    expect(screen.getAllByText('630 kcal · 21 g de protéines').length).toBeGreaterThan(0);
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: next }));
+    expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /Tomate basilic/ }));
+    fireEvent.click(screen.getByRole('button', { name: next }));
+    expect(screen.getByRole('switch', { name: nutritionName }).getAttribute('aria-checked')).toBe(
+      'false',
+    );
+    expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
+    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    expect(screen.getByText('165 kcal · 31 g de protéines')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: next }));
+    expect(screen.getByText('40 kcal · 4 g de protéines')).toBeTruthy();
+  });
+
+  it('depuis « ? », compare les protéines et efface le choix quand la borne revient à l’accueil', async () => {
+    openApp('/kiosk/menu');
+    fireEvent.click(await screen.findByRole('button', { name: 'Aide' }));
+    let dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByRole('switch', { name: nutritionName }).getAttribute('aria-checked')).toBe(
+      'false',
+    );
+    fireEvent.click(dialog.getByRole('button', { name: 'Oui, aidez-moi' }));
+    dialog = within(screen.getByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Comment comparer les protéines ?' }));
+    expect(await screen.findByText('165 kcal · 31 g de protéines')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Revenir à ma commande' }));
+    expect(
+      (await screen.findByRole('switch', { name: nutritionName })).getAttribute('aria-checked'),
+    ).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    await chooseFrench();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sur place' }));
+    expect(
+      (await screen.findByRole('switch', { name: nutritionName })).getAttribute('aria-checked'),
+    ).toBe('false');
+  });
+
+  it('affiche toutes les boissons depuis le menu du smartphone', async () => {
+    openApp('/m/menu');
+    fireEvent.click(await screen.findByRole('button', { name: 'Boissons' }));
+    expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
+    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    expect(screen.getAllByText(nutritionLine)).toHaveLength(3);
+  });
+
+  it('applique aussi le choix aux plats proposés par l’assistant du smartphone', async () => {
+    openApp('/m/chat');
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Écrivez un message' }), {
+      target: { value: 'beaucoup de protéines' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+    const suggestions = await screen.findAllByRole('button', { name: /Ajouter à/ });
+    expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
+    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    expect(screen.getAllByText(nutritionLine)).toHaveLength(suggestions.length);
+  });
+
   it('Jérémy prépare sur son smartphone puis finit à la borne avec son code', async () => {
     // --- Smartphone ---
     const phone = openApp('/m');
     fireEvent.click(await screen.findByRole('button', { name: 'Se connecter comme Jérémy' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Commander en 1 touche' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Obtenir mon QR code' }));
+    const usual = await screen.findByRole('button', { name: 'Commander en 1 touche' });
+    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    expect(screen.getAllByText(nutritionLine).length).toBeGreaterThan(0);
+    fireEvent.click(usual);
+    const generateQr = await screen.findByRole('button', { name: 'Obtenir mon QR code' });
+    expect(screen.getByText(/^Total de la commande · .*kcal/)).toBeTruthy();
+    fireEvent.click(generateQr);
     const codeNode = await screen.findByLabelText(/Code de commande PL-[0-9]{4}/);
     const code = /PL-[0-9]{4}/.exec(codeNode.getAttribute('aria-label') ?? '')?.[0];
     expect(code).toBeDefined();
@@ -119,6 +203,8 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Payer' }));
     // Récapitulatif : 11,00 € (Penne + tomate basilic + poulet grillé)
     expect((await screen.findAllByText(/11,00/)).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    expect(screen.getByText('Total de la commande · 665 kcal · 47 g de protéines')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Payer' }));
     expect(await screen.findByText(/^A0[0-9]{2}$/)).not.toBeNull();
   });
@@ -143,12 +229,6 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
   });
 
   it('aide « ? » : le tutoriel montre le paiement puis ramène à l’assiette intacte', async () => {
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-    };
     openApp('/kiosk/compose');
     fireEvent.click(await screen.findByRole('button', { name: /Penne/ }));
 
@@ -171,13 +251,18 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     // Le bouton de simulation du scan n'est actif qu'une fois la session de connexion créée
     await screen.findByRole('img', { name: 'Déjà client ?' });
     fireEvent.click(screen.getByRole('button', { name: 'Prototype : toucher pour simuler' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Mes favoris' }, { timeout: 5000 }));
+    const favorites = await screen.findByRole('button', { name: 'Mes favoris' }, { timeout: 5000 });
+    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    fireEvent.click(favorites);
     const reorder = await screen.findAllByRole('button', { name: /^Commander à nouveau : / });
     expect(reorder.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Commander à nouveau : Penne · 3 commande(s)',
       'Commander à nouveau : La Protéinée · 1 commande(s)',
       'Commander à nouveau : La Classique · 1 commande(s)',
     ]);
+    for (const favorite of within(screen.getByRole('tabpanel')).getAllByRole('listitem')) {
+      expect(within(favorite).getByText(nutritionLine)).toBeTruthy();
+    }
 
     fireEvent.click(screen.getByRole('tab', { name: 'Déjà commandés' }));
     expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(5);

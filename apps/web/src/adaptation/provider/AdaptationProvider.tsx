@@ -37,6 +37,7 @@ export interface AdaptationInputs {
   customerOrderCount: number;
   helpAnswer: HelpAnswer;
   helpRequested: boolean;
+  nutritionChoice?: boolean | null;
   highContrast: boolean;
   handoverReceived: boolean;
   draftProblem: DraftProblem;
@@ -149,6 +150,7 @@ export function AdaptationProvider({
       customerId: inputs.customerId,
       customerOrderCount: inputs.customerOrderCount,
       helpAnswer: inputs.helpAnswer,
+      nutritionChoice: inputs.nutritionChoice ?? null,
       guidanceScore: inferred.score,
       guidanceMode: appliedMode,
       cleanActionDelays: signals.cleanActionDelays,
@@ -236,6 +238,10 @@ export function useAdaptation(): AdaptationValue {
 export function useUiConfig(): UiConfig {
   const value = useContext(AdaptationContext);
   return value?.config ?? STANDARD_UI_CONFIG;
+}
+
+export function useNutritionFacet() {
+  return useContext(AdaptationContext)?.context.user.nutrition;
 }
 
 /** Signale une frontière d'étape à chaque changement d'écran (ou d'étape de composition). */

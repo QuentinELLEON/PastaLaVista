@@ -10,6 +10,7 @@ import { useCartActions } from '../../hooks/useCartActions';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { Icon } from '../../shared/Icon';
+import { NutritionBadge } from '../../shared/NutritionBadge';
 import { QrCode } from '../../shared/QrCode';
 import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
@@ -38,12 +39,10 @@ export function HomeScreen() {
 
   const usualLine = usual?.lines[0];
   const usualLabel = usualLine ? describeLine(usualLine, catalog) : null;
-  const usualTotal = usual
-    ? formatPrice(cartTotals(usual.lines, catalog).totalCents, state.language)
-    : '';
+  const usualTotal = usual ? cartTotals(usual.lines, catalog) : null;
 
   return (
-    <KioskLayout variant="bare">
+    <KioskLayout variant="bare" nutrition={inProgress || showUsual ? 'choice' : undefined}>
       {inProgress ? (
         <section className="k-hero k-hero--usual">
           {state.customer ? (
@@ -51,7 +50,7 @@ export function HomeScreen() {
           ) : null}
           <InProgressCard />
         </section>
-      ) : showUsual && usualLine && usualLabel ? (
+      ) : showUsual && usualLine && usualLabel && usualTotal ? (
         <section className="k-hero k-hero--usual" aria-label={t('home.usual')}>
           <h1>{t('home.hello', { name: state.customer?.displayName.split(' ')[0] ?? '' })}</h1>
           <div className="k-usual">
@@ -61,8 +60,9 @@ export function HomeScreen() {
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 32, fontWeight: 800 }}>{usualLabel.title}</p>
                 <p style={{ fontSize: 24, color: 'var(--muted)' }}>{usualLabel.details}</p>
+                <NutritionBadge kcal={usualTotal.kcal} proteinG={usualTotal.proteinG} />
               </div>
-              <b style={{ fontSize: 36 }}>{usualTotal}</b>
+              <b style={{ fontSize: 36 }}>{formatPrice(usualTotal.totalCents, state.language)}</b>
             </div>
             <div style={{ display: 'flex', gap: 16 }}>
               <Button

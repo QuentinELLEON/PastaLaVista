@@ -105,6 +105,8 @@ export interface PlateSummaryLine {
   id: string;
   label: string;
   priceCents: number;
+  kcal: number;
+  proteinG: number;
 }
 
 /** Détail de l'assiette en cours (une ligne par choix) pour le panier permanent. */
@@ -116,10 +118,20 @@ export function summarizePlate(plate: PlateDraft, catalog: Catalog): PlateSummar
       id: pasta.id,
       label: `${pasta.name}${plate.extraXl ? ' XL' : ''}`,
       priceCents: pasta.priceCents + (plate.extraXl ? XL_SURCHARGE_CENTS : 0),
+      kcal: plate.extraXl ? (pasta.xlKcal ?? pasta.kcal) : pasta.kcal,
+      proteinG: plate.extraXl ? (pasta.xlProteinG ?? pasta.proteinG) : pasta.proteinG,
     });
   }
   const sauce = plate.sauceId ? catalog.byId.get(plate.sauceId) : undefined;
-  if (sauce) lines.push({ id: sauce.id, label: sauce.name, priceCents: sauce.priceCents });
+  if (sauce) {
+    lines.push({
+      id: sauce.id,
+      label: sauce.name,
+      priceCents: sauce.priceCents,
+      kcal: sauce.kcal,
+      proteinG: sauce.proteinG,
+    });
+  }
   for (const quantities of [plate.toppings, plate.extras]) {
     for (const [productId, quantity] of Object.entries(quantities)) {
       const product = catalog.byId.get(productId);
@@ -128,6 +140,8 @@ export function summarizePlate(plate: PlateDraft, catalog: Catalog): PlateSummar
         id: productId,
         label: quantity > 1 ? `${product.name} × ${quantity}` : product.name,
         priceCents: product.priceCents * quantity,
+        kcal: product.kcal * quantity,
+        proteinG: product.proteinG * quantity,
       });
     }
   }

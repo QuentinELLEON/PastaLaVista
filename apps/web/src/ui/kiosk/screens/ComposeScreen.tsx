@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
-import { formatNumber, formatPrice } from '../../../shared/format';
+import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useComposer } from '../../hooks/useComposer';
@@ -50,6 +50,7 @@ export function ComposeScreen() {
     id: line.id,
     label: line.label,
     priceLabel: formatPrice(line.priceCents, state.language),
+    nutrition: <NutritionBadge kcal={line.kcal} proteinG={line.proteinG} />,
   }));
   const stepProgress = t('compose.stepOf', {
     current: composer.index + 1,
@@ -59,6 +60,7 @@ export function ComposeScreen() {
   return (
     <KioskLayout
       step="choose"
+      nutrition={composer.step === 'toppings' ? 'toppings' : 'choice'}
       rail={
         <CategoryRail
           entries={entries}
@@ -72,11 +74,10 @@ export function ComposeScreen() {
           variant="cart"
           title={t('cart.plate')}
           subtitle={
-            config.content.showNutrition ? (
-              <NutritionBadge kcal={composer.totals.kcal} proteinG={composer.totals.proteinG} />
-            ) : (
+            <>
               <span style={{ fontSize: 24, color: 'var(--muted)' }}>{stepProgress}</span>
-            )
+              <NutritionBadge kcal={composer.totals.kcal} proteinG={composer.totals.proteinG} />
+            </>
           }
           lines={lines}
           totalLabel={t('cart.plateTotal')}
@@ -119,17 +120,13 @@ export function ComposeScreen() {
         >
           {lines.map((line) => (
             <div key={line.id} className="k-dock__line">
-              <span>{line.label}</span>
+              <span>
+                {line.label}
+                {line.nutrition}
+              </span>
               <b>{line.priceLabel}</b>
             </div>
           ))}
-          <p style={{ padding: '16px 0', fontSize: 28, fontWeight: 800, color: 'var(--green)' }}>
-            {t('nutrition.total')} :{' '}
-            {t('nutrition.line', {
-              kcal: formatNumber(composer.totals.kcal, state.language),
-              protein: formatNumber(composer.totals.proteinG, state.language),
-            })}
-          </p>
         </section>
       ) : (
         <div className="k-section" ref={sectionRef}>

@@ -8,6 +8,7 @@ import { EMPTY_PLATE } from '../../domain/cart/plate';
 import { HelpPrompt } from './HelpPrompt';
 import { LanguageGrid } from './LanguageGrid';
 import { NutritionBadge } from './NutritionBadge';
+import { NutritionDefault } from './NutritionToggle';
 import { OrderCodeInput } from './OrderCodeInput';
 import { PlateStepChoices } from './PlateStepChoices';
 import { QtyStepper } from './QtyStepper';
@@ -44,7 +45,10 @@ describe('QtyStepper', () => {
 
 describe('NutritionBadge', () => {
   it('affiche kcal et protéines dans la langue de la session, sucres lents en texte', () => {
-    renderWithSession(<NutritionBadge kcal={1300} proteinG={104} slowCarbs />, { language: 'ru' });
+    renderWithSession(<NutritionBadge kcal={1300} proteinG={104} slowCarbs />, {
+      language: 'ru',
+      nutritionChoice: true,
+    });
     expect(screen.getByText(/ккал/).textContent).toContain('104 г белка');
     expect(screen.queryByText(/Медленные углеводы/)).not.toBeNull();
   });
@@ -140,13 +144,15 @@ describe('PlateStepChoices : variantes standard et guidée', () => {
   it('IHM standard : les garnitures se comptent par portion, avec kcal et protéines', () => {
     const onPatch = vi.fn();
     renderWithSession(
-      <PlateStepChoices
-        step="toppings"
-        plate={EMPTY_PLATE}
-        catalog={catalog}
-        config={standard}
-        onPatch={onPatch}
-      />,
+      <NutritionDefault.Provider value>
+        <PlateStepChoices
+          step="toppings"
+          plate={EMPTY_PLATE}
+          catalog={catalog}
+          config={standard}
+          onPatch={onPatch}
+        />
+      </NutritionDefault.Provider>,
     );
     expect(screen.getAllByText(/kcal/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/par portion/).length).toBeGreaterThan(0);
@@ -164,7 +170,7 @@ describe('PlateStepChoices : variantes standard et guidée', () => {
         config={guided}
         onPatch={onPatch}
       />,
-      { language: 'ru' },
+      { language: 'ru', nutritionChoice: true },
     );
     expect(screen.getAllByText(/ккал/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Добавить порцию: Poulet grillé' }));
@@ -181,14 +187,14 @@ describe('PlateStepChoices : variantes standard et guidée', () => {
         config={guided}
         onPatch={onPatch}
       />,
-      { language: 'ru' },
+      { language: 'ru', nutritionChoice: true },
     );
     expect(screen.queryByText(/Медленные углеводы/)).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Порция XL/ }));
     expect(onPatch).toHaveBeenCalledWith({ extraXl: true });
   });
 
-  it('le smartphone force la liste en colonne même avec la configuration standard', () => {
+  it('le smartphone force la liste en colonne avec la nutrition masquée par défaut', () => {
     renderWithSession(
       <PlateStepChoices
         step="sauce"
@@ -199,6 +205,11 @@ describe('PlateStepChoices : variantes standard et guidée', () => {
         forceRows
       />,
     );
-    expect(screen.getAllByText(/kcal/).length).toBeGreaterThan(0);
+    expect(
+      screen
+        .getByRole('button', { name: /Tomate basilic/ })
+        .classList.contains('option-row__select'),
+    ).toBe(true);
+    expect(screen.queryByText(/kcal/)).toBeNull();
   });
 });

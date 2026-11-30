@@ -56,9 +56,7 @@ export function ProductRow({ product }: { product: ProductDto }) {
             ? product.description
             : ''}
         </span>
-        {config.content.showNutrition ? (
-          <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
-        ) : null}
+        <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
         <b>{formatPrice(product.priceCents, state.language)}</b>
       </span>
       <button
@@ -83,11 +81,13 @@ export function PhoneHome() {
   const { addUsualOrder, startPlateFrom } = useCartActions();
   const { login, busy, error } = useDemoLogin();
   const usual = state.customer?.usualOrder?.lines[0];
+  const usualTotals = usual ? cartTotals([usual], catalog) : null;
   const populars = productsOfCategory(catalog, POPULAR_CATEGORY_ID);
   const count = cartItemCount(state.cart);
 
   return (
     <PhoneLayout
+      nutrition="choice"
       footer={
         count > 0 ? (
           <Button variant="primary" block onClick={() => navigate('/m/recap')}>
@@ -104,7 +104,7 @@ export function PhoneHome() {
       <ModeSwitch />
       <PhoneInProgressCard />
 
-      {config.content.showUsualFirst && usual ? (
+      {config.content.showUsualFirst && usual && usualTotals ? (
         <section className="p-card" aria-label={t('home.usual')}>
           <h2 style={{ fontSize: 18 }}>{t('home.usual')}</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -112,8 +112,9 @@ export function PhoneHome() {
             <div style={{ flex: 1 }}>
               <p className="p-row__name">{describeLine(usual, catalog).title}</p>
               <p className="p-row__desc">{describeLine(usual, catalog).details}</p>
+              <NutritionBadge kcal={usualTotals.kcal} proteinG={usualTotals.proteinG} />
             </div>
-            <b>{formatPrice(cartTotals([usual], catalog).totalCents, state.language)}</b>
+            <b>{formatPrice(usualTotals.totalCents, state.language)}</b>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <Button
@@ -192,6 +193,7 @@ export function PhoneMenu() {
   const sectionRef = useSectionSensing(`menu:${active}`);
   return (
     <PhoneLayout
+      nutrition="choice"
       footer={
         <>
           <Button signal="back" onClick={() => navigate('/m')}>

@@ -9,6 +9,7 @@ import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
 import { Button } from '../../shared/Button';
+import { NutritionBadge } from '../../shared/NutritionBadge';
 import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { KIOSK_PATHS } from '../kioskPaths';
@@ -36,6 +37,7 @@ function FavoriteCard({ entry, onReorder }: { entry: Entry; onReorder: () => voi
   }));
   const name = labels.map((label) => label.title).join(' + ');
   const details = labels.map((label) => label.details || label.description).join(' · ');
+  const totals = cartTotals(entry.lines, catalog);
 
   return (
     <li className="card k-favorite">
@@ -43,9 +45,10 @@ function FavoriteCard({ entry, onReorder }: { entry: Entry; onReorder: () => voi
         <p className="k-favorite__meta">{entry.meta}</p>
         <h2>{name}</h2>
         <p className="k-favorite__details">{details}</p>
+        <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
       </div>
       <div className="k-favorite__action">
-        <b>{formatPrice(cartTotals(entry.lines, catalog).totalCents, state.language)}</b>
+        <b>{formatPrice(totals.totalCents, state.language)}</b>
         <Button
           variant="primary"
           aria-label={t('favorites.reorderLabel', { name, meta: entry.meta })}
@@ -114,7 +117,7 @@ export function FavoritesScreen() {
   );
 
   return (
-    <KioskLayout step="choose" variant="wide" dock={dock}>
+    <KioskLayout step="choose" variant="wide" dock={dock} nutrition="choice">
       <h1 className="k-title">{t('favorites.title')}</h1>
       {inProgress ? <InProgressCard /> : null}
       <div className="k-tabs" role="tablist" aria-label={t('favorites.tabs')}>

@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
-import { formatNumber, formatPrice } from '../../../shared/format';
+import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useComposer } from '../../hooks/useComposer';
@@ -35,6 +35,7 @@ export function PhoneCompose() {
 
   return (
     <PhoneLayout
+      nutrition={composer.step === 'toppings' ? 'toppings' : 'choice'}
       footer={
         <>
           <Button
@@ -66,7 +67,10 @@ export function PhoneCompose() {
         <section className="p-card" aria-label={t('compose.title.review')}>
           {composer.summary.map((line) => (
             <p key={line.id} style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span>{line.label}</span>
+              <span>
+                {line.label}
+                <NutritionBadge kcal={line.kcal} proteinG={line.proteinG} />
+              </span>
               <b>{formatPrice(line.priceCents, state.language)}</b>
             </p>
           ))}
@@ -93,7 +97,6 @@ export function PhoneCompose() {
 export function PhoneRecap() {
   useStepBoundary('recap');
   const { state, dispatch, t } = useSession();
-  const config = useUiConfig();
   const catalog = useCatalog();
   const navigate = useNavigate();
   const draft = usePhoneDraft();
@@ -101,6 +104,7 @@ export function PhoneRecap() {
 
   return (
     <PhoneLayout
+      nutrition="choice"
       footer={
         <>
           <Button signal="back" onClick={() => navigate('/m')}>
@@ -141,9 +145,7 @@ export function PhoneRecap() {
             <span className="p-row__text">
               <span className="p-row__name">{label.title}</span>
               {label.details ? <span className="p-row__desc">{label.details}</span> : null}
-              {config.content.showNutrition ? (
-                <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
-              ) : null}
+              <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
               <b>{formatPrice(lineTotals.totalCents, state.language)}</b>
             </span>
             <QtyStepper
@@ -165,15 +167,11 @@ export function PhoneRecap() {
         </span>
         <span>{formatPrice(totals.totalCents, state.language)}</span>
       </p>
-      {config.content.showNutrition ? (
-        <p className="p-sub">
-          {t('nutrition.totalOrder')} :{' '}
-          {t('nutrition.line', {
-            kcal: formatNumber(totals.kcal, state.language),
-            protein: formatNumber(totals.proteinG, state.language),
-          })}
-        </p>
-      ) : null}
+      <NutritionBadge
+        kcal={totals.kcal}
+        proteinG={totals.proteinG}
+        label={t('nutrition.totalOrder')}
+      />
       <p className="p-sub">{t('phone.payAtKiosk')}</p>
       {draft.error ? (
         <p role="alert" style={{ color: 'var(--red)', fontWeight: 800 }}>

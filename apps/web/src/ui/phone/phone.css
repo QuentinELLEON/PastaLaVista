@@ -79,6 +79,16 @@
   /* Le corps défile : aucun bloc ne doit être écrasé pour tenir dans l'écran */
   flex-shrink: 0;
 }
+.phone main:not(.p-body) > .nutrition-toggle {
+  margin: 8px 20px;
+}
+.phone .option-row {
+  gap: 8px;
+  padding-inline: 10px;
+}
+.phone .option-row__select {
+  gap: 8px;
+}
 .p-title {
   font-size: 28px;
   line-height: 1.15;

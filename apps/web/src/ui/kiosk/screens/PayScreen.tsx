@@ -5,7 +5,7 @@ import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/Adapt
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartTotals, describeLine } from '../../../domain/cart/cart';
 import { pickUpsell } from '../../../domain/cart/upsell';
-import { formatNumber, formatPrice, formatSurcharge } from '../../../shared/format';
+import { formatPrice, formatSurcharge } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
@@ -84,6 +84,7 @@ export function PayScreen() {
   return (
     <KioskLayout
       step="pay"
+      nutrition="choice"
       dock={dock}
       terminalActive
       variant="wide"
@@ -132,9 +133,7 @@ export function PayScreen() {
                   <p style={{ fontSize: 22, color: 'var(--muted)' }}>{label.details}</p>
                 ) : null}
                 <b style={{ fontSize: 26 }}>{formatPrice(lineTotals.totalCents, state.language)}</b>
-                {config.content.showNutrition ? (
-                  <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
-                ) : null}
+                <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
               </div>
               <QtyStepper
                 value={line.quantity}
@@ -149,25 +148,11 @@ export function PayScreen() {
         })}
       </div>
 
-      {config.content.showNutrition ? (
-        <p
-          style={{
-            fontSize: 28,
-            fontWeight: 800,
-            color: 'var(--green)',
-            background: 'var(--green-soft)',
-            border: '3px solid var(--green)',
-            borderRadius: 22,
-            padding: '14px 24px',
-          }}
-        >
-          {t('nutrition.totalOrder')} :{' '}
-          {t('nutrition.line', {
-            kcal: formatNumber(totals.kcal, state.language),
-            protein: formatNumber(totals.proteinG, state.language),
-          })}
-        </p>
-      ) : null}
+      <NutritionBadge
+        kcal={totals.kcal}
+        proteinG={totals.proteinG}
+        label={t('nutrition.totalOrder')}
+      />
 
       {upsell ? (
         <section
@@ -199,12 +184,8 @@ export function PayScreen() {
                 }
               >
                 {product.name}
-                <small>
-                  {formatSurcharge(product.priceCents, state.language)}
-                  {upsell.kind === 'protein'
-                    ? ` · ${t('nutrition.line', { kcal: product.kcal, protein: product.proteinG })}`
-                    : ''}
-                </small>
+                <small>{formatSurcharge(product.priceCents, state.language)}</small>
+                <NutritionBadge kcal={product.kcal} proteinG={product.proteinG} />
               </button>
             ))}
           </div>

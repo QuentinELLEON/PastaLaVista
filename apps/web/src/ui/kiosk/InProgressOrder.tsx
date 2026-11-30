@@ -5,6 +5,7 @@ import { formatPrice, formatTime } from '../../shared/format';
 import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
 import { Button } from '../shared/Button';
+import { NutritionBadge } from '../shared/NutritionBadge';
 import { ProductPhoto } from '../shared/ProductPhoto';
 import { KIOSK_PATHS } from './kioskPaths';
 import { returnStateFrom } from './navigationState';
@@ -41,14 +42,19 @@ export function InProgressCard() {
   const catalog = useCatalog();
   const navigate = useNavigate();
   const location = useLocation();
-  const total = formatPrice(cartTotals(state.cart, catalog).totalCents, state.language);
+  const totals = cartTotals(state.cart, catalog);
   const titles = state.cart.map((line) => describeLine(line, catalog).title).join(' · ');
 
   return (
     <section className="card k-in-progress" aria-labelledby="in-progress-title">
       <h2 id="in-progress-title">{t('pay.retrievedBanner')}</h2>
       <p>{titles}</p>
-      <b>{total}</b>
+      <NutritionBadge
+        kcal={totals.kcal}
+        proteinG={totals.proteinG}
+        label={t('nutrition.totalOrder')}
+      />
+      <b>{formatPrice(totals.totalCents, state.language)}</b>
       <Button
         variant="primary"
         block

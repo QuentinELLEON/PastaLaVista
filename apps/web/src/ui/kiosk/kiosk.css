@@ -178,6 +178,13 @@
   padding: 0;
   gap: 0;
 }
+.kiosk .nutrition-toggle {
+  min-height: 72px;
+  font-size: 21px;
+}
+.k-content--bare > .nutrition-toggle {
+  margin: 16px 22px;
+}
 .k-title {
   font-size: 38px;
   font-weight: 800;
@@ -256,6 +263,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.k-dock__line .nutrition {
+  display: inline-flex;
+  margin-inline-start: 8px;
 }
 .k-dock__row {
   display: flex;

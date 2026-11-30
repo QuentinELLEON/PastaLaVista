@@ -14,6 +14,7 @@ import { CatalogProvider } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
 import { CATEGORIES, PRODUCTS } from '../../../test/catalogFixture';
 import { renderWithSession } from '../../../test/render';
+import { NutritionToggle } from './NutritionToggle';
 import { TargetedHelp } from './TargetedHelp';
 
 let now = 0;
@@ -29,6 +30,7 @@ function Screen() {
         Étape suivante
       </button>
       <button type="button">Payer</button>
+      <NutritionToggle />
       <TargetedHelp />
     </>
   );
@@ -48,6 +50,7 @@ function Harness({ helpAnswer }: { helpAnswer: HelpAnswer }) {
         customerOrderCount: 0,
         helpAnswer,
         helpRequested: state.helpRequested,
+        nutritionChoice: state.nutritionChoice,
         highContrast: false,
         handoverReceived: false,
         draftProblem: 'none',
@@ -156,6 +159,9 @@ describe('aide ciblée à l’écran', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Voir ma commande' }));
     screen.getByText('2 × Penne');
     expect(advice()?.textContent).toContain('17,00');
+    expect(screen.queryByText('840 kcal · 28 g de protéines')).toBeNull();
+    fireEvent.click(screen.getByRole('switch', { name: 'Afficher kcal et protéines' }));
+    expect(screen.getByText('840 kcal · 28 g de protéines')).toBeTruthy();
   });
 
   it('respecte une aide refusée', () => {

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useAdaptation } from '../../../adaptation/provider/AdaptationProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { Button } from '../../shared/Button';
+import { NutritionToggle, useNutritionVisible } from '../../shared/NutritionToggle';
 import { useHelpTutorial } from './HelpTutorialProvider';
 import { orderTopics, type HelpTopic } from './helpTopics';
 
@@ -98,6 +99,7 @@ function HelpDialog({
       <p id="kiosk-help-description">
         {isOffer ? t('kioskHelp.offerDescription') : t('kioskHelp.questionsDescription')}
       </p>
+      <NutritionToggle />
       {isOffer ? <OfferActions {...offer} /> : <Questions onPick={onPick} onClose={onClose} />}
     </dialog>
   );
@@ -112,6 +114,7 @@ export function KioskHelpHost({ automaticOffer }: { automaticOffer: boolean }) {
   const { state, dispatch } = useSession();
   const { config, commitNow } = useAdaptation();
   const { start } = useHelpTutorial();
+  const nutritionVisible = useNutritionVisible();
   const [browsing, setBrowsing] = useState(false);
   const offered = automaticOffer && config.dialogue.helpPrompt;
 
@@ -151,6 +154,9 @@ export function KioskHelpHost({ automaticOffer }: { automaticOffer: boolean }) {
       }}
       onPick={(topic) => {
         close();
+        if (topic === 'nutrition' && !nutritionVisible) {
+          dispatch({ type: 'setNutritionChoice', enabled: true });
+        }
         start(topic);
       }}
       onClose={close}

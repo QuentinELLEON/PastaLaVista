@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
@@ -153,6 +153,9 @@ describe('commande en cours : reprise à la borne et rappel sur smartphone', () 
     expect(inProgress.compareDocumentPosition(usual) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
       0,
     );
+    expect(within(inProgress).queryByText(/kcal · /)).toBeNull();
+    fireEvent.click(screen.getByRole('switch', { name: 'Afficher kcal et protéines' }));
+    expect(within(inProgress).getByText(/Total de la commande · .*kcal/)).toBeTruthy();
     home.unmount();
 
     const retrieved = await api.inject({

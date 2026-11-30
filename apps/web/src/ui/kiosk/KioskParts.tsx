@@ -183,6 +183,7 @@ export interface DockLine {
   id: string;
   label: string;
   priceLabel: string;
+  nutrition: ReactNode;
 }
 
 interface DockProps {
@@ -225,7 +226,10 @@ export function CartDock({
       <div className="k-dock__lines">
         {lines.map((line) => (
           <div key={line.id} className="k-dock__line">
-            <span>{line.label}</span>
+            <span>
+              {line.label}
+              {line.nutrition}
+            </span>
             <b>{line.priceLabel}</b>
           </div>
         ))}

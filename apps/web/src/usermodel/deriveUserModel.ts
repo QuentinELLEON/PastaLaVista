@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, type Locale } from '@pastalavista/shared';
+import { arbitrate } from './arbitration/arbitrate';
 import { detectGuidance, type GuidanceObservation } from './detectors/guidance';
 import { detectIdentity } from './detectors/identity';
 import { detectPace, type PaceThresholds } from './detectors/pace';
@@ -18,6 +19,7 @@ export interface UserObservations extends GuidanceObservation {
   language: Locale;
   customerId: string | null;
   customerOrderCount: number;
+  nutritionChoice?: boolean | null;
   cleanActionDelays?: readonly ActionDelay[];
 }
 
@@ -35,10 +37,15 @@ function detectLanguage(language: Locale): Facet<Locale> {
     : facet(language, 'explicit', [`language:${language}`]);
 }
 
-function detectNutrition(guidance: Facet<Guidance>): Facet<NutritionDisplay> {
-  return guidance.value === 'guided'
-    ? facet<NutritionDisplay>('detailed', 'inferred', ['guidance:guided'])
-    : defaultFacet<NutritionDisplay>('hidden');
+function detectNutrition(
+  guidance: Facet<Guidance>,
+  choice: UserObservations['nutritionChoice'],
+): Facet<NutritionDisplay> {
+  return arbitrate<NutritionDisplay>(
+    defaultFacet('hidden'),
+    guidance.value === 'guided' ? facet('detailed', 'inferred', ['guidance:guided']) : null,
+    choice == null ? null : facet(choice ? 'detailed' : 'hidden', 'explicit', ['nutrition:toggle']),
+  );
 }
 
 /** Conserve la date d'une dimension tant que sa valeur et sa source ne changent pas. */
@@ -74,7 +81,7 @@ export function deriveUserModel(
     party: defaultFacet<Party>('unknown'),
     guidance,
     language: detectLanguage(observations.language),
-    nutrition: detectNutrition(guidance),
+    nutrition: detectNutrition(guidance, observations.nutritionChoice),
   };
   const stamped = (Object.keys(next) as FacetName[]).map((name) => [
     name,

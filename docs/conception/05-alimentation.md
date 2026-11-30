@@ -16,11 +16,11 @@
 - Valable sur **tous** les produits : pâtes (portion XL comprise), sauces, garnitures, extras, boissons, compositions, panier et totaux. Le catalogue fournit déjà ces deux valeurs par produit.
 - Borne **et** smartphone.
 - Effet immédiat, panier et étape conservés.
-- Durée : la session. Pour un client connecté, une préférence enregistrée est possible avec son accord (à décider).
+- Durée : la session, y compris pour le client connecté.
 
 | Situation | Valeur de départ | Le client peut changer |
 |---|---|---|
-| Standard | Masqué | Oui |
+| Standard | Masqué, sauf aux garnitures | Oui |
 | Mode guidé accepté | Affiché | Oui |
 | Mode protéines | Affiché, protéines en tête | Oui |
 

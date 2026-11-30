@@ -46,6 +46,7 @@ export interface SessionState {
   order: PayDraftResponse | null;
   helpAnswer: HelpAnswer;
   helpRequested: boolean;
+  nutritionChoice: boolean | null;
   highContrast: boolean;
   staffCalled: boolean;
 }
@@ -65,6 +66,7 @@ export const INITIAL_SESSION: SessionState = {
   order: null,
   helpAnswer: 'none',
   helpRequested: false,
+  nutritionChoice: null,
   highContrast: false,
   staffCalled: false,
 };
@@ -97,6 +99,7 @@ export type SessionAction =
   | { type: 'setOrder'; order: PayDraftResponse }
   | { type: 'answerHelp'; answer: HelpAnswer }
   | { type: 'requestHelp'; requested: boolean }
+  | { type: 'setNutritionChoice'; enabled: boolean }
   | { type: 'setHighContrast'; enabled: boolean }
   | { type: 'callStaff'; called: boolean }
   | { type: 'reset' }
@@ -186,6 +189,8 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       return { ...state, helpAnswer: action.answer, helpRequested: false };
     case 'requestHelp':
       return { ...state, helpRequested: action.requested };
+    case 'setNutritionChoice':
+      return { ...state, nutritionChoice: action.enabled };
     case 'setHighContrast':
       return { ...state, highContrast: action.enabled };
     case 'callStaff':
