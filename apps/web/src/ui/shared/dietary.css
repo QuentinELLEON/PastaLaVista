@@ -63,3 +63,24 @@
 .diet-dialog__actions {
   flex-wrap: wrap;
 }
+.nutrition-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nutrition-modes .nutrition-toggle[aria-pressed='true'] {
+  border-color: var(--green);
+  color: var(--green);
+}
+.affinity-suggestions {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+.affinity-suggestions__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -14,6 +14,7 @@ import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
 import { newLineId } from './useCartActions';
 import { useDietaryGuard } from '../shared/DietaryConfirmation';
+import { useAffinityStepBoundary } from './AffinityObservation';
 
 /**
  * Composition pas à pas, commune à la borne et au smartphone. L'état de l'assiette vit dans la session :
@@ -32,6 +33,7 @@ export function useComposer() {
   const step: ComposeStep = steps.includes(state.plateStep)
     ? state.plateStep
     : (steps[steps.length - 1] ?? 'pasta');
+  useAffinityStepBoundary(step);
   const index = steps.indexOf(step);
   const isLast = index === steps.length - 1;
 

@@ -10,23 +10,35 @@ export function useNutritionVisible(): boolean {
   const facet = useNutritionFacet();
   const config = useUiConfig();
   const screenDefault = useContext(NutritionDefault);
-  if (facet?.source === 'explicit') return facet.value === 'detailed';
+  if (facet?.source === 'explicit') return facet.value !== 'hidden';
+  if (state.proteinMode) return true;
   return state.nutritionChoice ?? (config.content.showNutrition || screenDefault);
 }
 
 export function NutritionToggle() {
-  const { dispatch, t } = useSession();
+  const { state, dispatch, t } = useSession();
   const visible = useNutritionVisible();
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={visible}
-      className="nutrition-toggle"
-      onClick={() => dispatch({ type: 'setNutritionChoice', enabled: !visible })}
-    >
-      <span className="nutrition-toggle__track" aria-hidden="true" />
-      {t('nutrition.toggle')}
-    </button>
+    <div className="nutrition-modes">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={visible}
+        className="nutrition-toggle"
+        onClick={() => dispatch({ type: 'setNutritionChoice', enabled: !visible })}
+      >
+        <span className="nutrition-toggle__track" aria-hidden="true" />
+        {t('nutrition.toggle')}
+      </button>
+      <button
+        type="button"
+        aria-pressed={state.proteinMode}
+        className="nutrition-toggle"
+        onClick={() => dispatch({ type: 'setProteinMode', enabled: !state.proteinMode })}
+      >
+        {state.proteinMode ? <span aria-hidden="true">✓</span> : null}
+        {t('nutrition.proteinMode')}
+      </button>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import type { OrderLine, OrderLineInput, ProductDto } from '@pastalavista/shared
 import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
 import { useDietaryGuard } from '../shared/DietaryConfirmation';
+import { useAffinityChoice } from './AffinityObservation';
 
 export function newLineId(): string {
   return crypto.randomUUID();
@@ -13,6 +14,7 @@ export function useCartActions() {
   const catalog = useCatalog();
 
   const guard = useDietaryGuard(catalog);
+  const choose = useAffinityChoice();
   function insert(lines: readonly OrderLineInput[]) {
     lines.forEach((line) => dispatch({ type: 'addLine', line: { ...line, id: newLineId() } }));
   }
@@ -26,7 +28,9 @@ export function useCartActions() {
 
   /** Produit prêt à commander (composition populaire ou boisson) : une portion. */
   function addProduct(product: ProductDto) {
-    addInputLines([{ productId: product.id, quantity: 1, extraXl: false, options: [] }]);
+    addInputLines([{ productId: product.id, quantity: 1, extraXl: false, options: [] }], () =>
+      choose?.(product),
+    );
   }
 
   /** Commande habituelle du client reconnu : ses lignes sont copiées dans le panier. */

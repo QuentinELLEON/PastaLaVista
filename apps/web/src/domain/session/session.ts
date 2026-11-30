@@ -18,6 +18,7 @@ import {
 } from '../cart/plate';
 import type { Catalog } from '../catalog/catalog';
 import { EMPTY_DIETARY_FILTERS, type DietaryFilters } from '../../shared/dietary';
+import type { ProductAffinity } from '../../shared/affinities';
 
 export interface DraftRef {
   id: string;
@@ -49,6 +50,9 @@ export interface SessionState {
   helpRequested: boolean;
   nutritionChoice: boolean | null;
   dietaryFilters: DietaryFilters;
+  proteinMode: boolean;
+  affinity: ProductAffinity | null;
+  affinityDismissed: boolean;
   highContrast: boolean;
   staffCalled: boolean;
 }
@@ -70,6 +74,9 @@ export const INITIAL_SESSION: SessionState = {
   helpRequested: false,
   nutritionChoice: null,
   dietaryFilters: EMPTY_DIETARY_FILTERS,
+  proteinMode: false,
+  affinity: null,
+  affinityDismissed: false,
   highContrast: false,
   staffCalled: false,
 };
@@ -104,6 +111,9 @@ export type SessionAction =
   | { type: 'requestHelp'; requested: boolean }
   | { type: 'setNutritionChoice'; enabled: boolean }
   | { type: 'setDietaryFilters'; filters: DietaryFilters }
+  | { type: 'setProteinMode'; enabled: boolean }
+  | { type: 'setAffinity'; affinity: ProductAffinity }
+  | { type: 'dismissAffinity' }
   | { type: 'setHighContrast'; enabled: boolean }
   | { type: 'callStaff'; called: boolean }
   | { type: 'reset' }
@@ -125,6 +135,14 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
   switch (action.type) {
     case 'setDietaryFilters':
       return { ...state, dietaryFilters: action.filters };
+    case 'setProteinMode':
+      return { ...state, proteinMode: action.enabled };
+    case 'setAffinity':
+      return state.affinityDismissed || state.affinity?.targetId === action.affinity.targetId
+        ? state
+        : { ...state, affinity: action.affinity };
+    case 'dismissAffinity':
+      return { ...state, affinity: null, affinityDismissed: true };
     case 'setLanguage':
       return { ...state, language: action.language };
     case 'setMode':
@@ -196,7 +214,11 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     case 'requestHelp':
       return { ...state, helpRequested: action.requested };
     case 'setNutritionChoice':
-      return { ...state, nutritionChoice: action.enabled };
+      return {
+        ...state,
+        nutritionChoice: action.enabled,
+        proteinMode: state.proteinMode && action.enabled,
+      };
     case 'setHighContrast':
       return { ...state, highContrast: action.enabled };
     case 'callStaff':

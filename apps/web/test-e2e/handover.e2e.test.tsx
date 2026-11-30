@@ -70,6 +70,30 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
   const nutritionName = 'Afficher kcal et protéines';
   const nutritionLine = /kcal · /;
 
+  it('active puis désactive le mode protéines sans envoyer cette préférence dans le brouillon', async () => {
+    openApp('/m/menu');
+    const mode = await screen.findByRole('button', { name: 'Mode protéines' });
+    const names = () =>
+      [...document.querySelectorAll('.p-list .p-row__name')].map((row) => row.textContent);
+    const original = names();
+    fireEvent.click(mode);
+    expect(names()[0]).toBe('La Protéinée');
+    expect(screen.getAllByText(/g de protéines · .* kcal/).length).toBeGreaterThan(0);
+    fireEvent.click(mode);
+    expect(names()).toEqual(original);
+    fireEvent.click(mode);
+    fireEvent.click(screen.getByRole('button', { name: '+ La Classique' }));
+    fireEvent.click(screen.getByRole('button', { name: /Voir ma commande · 1/ }));
+    const supplement = await screen.findByRole('region', { name: 'Plus de protéines ?' });
+    expect(within(supplement).getByText('Poulet grillé')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Obtenir mon QR code' }));
+    await screen.findByLabelText(/Code de commande PL-[0-9]{4}/);
+    expect(requestBodies.join('\n')).not.toMatch(/proteinMode|affinity|tendency/);
+    expect(window.sessionStorage.getItem('plv.phone.session')).not.toMatch(
+      /proteinMode|affinity|tendency/,
+    );
+  });
+
   function avoidGluten() {
     fireEvent.click(screen.getByText('Filtres alimentaires', { selector: 'summary' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Gluten' }));

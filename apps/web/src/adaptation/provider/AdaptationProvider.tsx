@@ -18,6 +18,7 @@ import type {
 } from '@pastalavista/shared';
 import { ADAPTATION_TICK_MS } from '../../shared/constants';
 import type { DietaryFilters } from '../../shared/dietary';
+import type { ProductAffinity } from '../../shared/affinities';
 import { attachInteractionListeners } from '../../sensing/interaction/domListeners';
 import { InteractionProvider } from '../../sensing/interaction/InteractionContext';
 import { InteractionRecorder } from '../../sensing/interaction/interactionRecorder';
@@ -40,6 +41,8 @@ export interface AdaptationInputs {
   helpRequested: boolean;
   nutritionChoice?: boolean | null;
   dietaryFilters?: DietaryFilters;
+  affinity?: ProductAffinity | null;
+  proteinMode?: boolean;
   highContrast: boolean;
   handoverReceived: boolean;
   draftProblem: DraftProblem;
@@ -157,6 +160,8 @@ export function AdaptationProvider({
       guidanceMode: appliedMode,
       cleanActionDelays: signals.cleanActionDelays,
       dietaryFilters: inputs.dietaryFilters,
+      affinity: inputs.affinity,
+      proteinMode: inputs.proteinMode,
     },
     USER_MODEL_CONFIG,
     now,

@@ -25,6 +25,8 @@ export function useUserModel(
     nutritionChoice,
     cleanActionDelays,
     dietaryFilters,
+    affinity,
+    proteinMode,
   } = observations;
   const user = useMemo(() => {
     const model = deriveUserModel(
@@ -39,6 +41,8 @@ export function useUserModel(
         nutritionChoice: nutritionChoice ?? null,
         cleanActionDelays,
         dietaryFilters,
+        affinity,
+        proteinMode,
       },
       config,
       previous.current,
@@ -57,6 +61,8 @@ export function useUserModel(
     nutritionChoice,
     cleanActionDelays,
     dietaryFilters,
+    affinity,
+    proteinMode,
     config,
   ]);
 

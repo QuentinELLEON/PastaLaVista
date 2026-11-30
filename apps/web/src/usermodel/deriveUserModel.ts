@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, type Locale } from '@pastalavista/shared';
 import { EMPTY_DIETARY_FILTERS, hasDietaryFilters, type DietaryFilters } from '../shared/dietary';
+import type { ProductAffinity } from '../shared/affinities';
 import { arbitrate } from './arbitration/arbitrate';
 import { detectGuidance, type GuidanceObservation } from './detectors/guidance';
 import { detectIdentity } from './detectors/identity';
@@ -23,6 +24,8 @@ export interface UserObservations extends GuidanceObservation {
   nutritionChoice?: boolean | null;
   cleanActionDelays?: readonly ActionDelay[];
   dietaryFilters?: DietaryFilters;
+  proteinMode?: boolean;
+  affinity?: ProductAffinity | null;
 }
 
 /** Seuils fournis par la couche d'adaptation, qui les centralise en configuration. */
@@ -42,11 +45,13 @@ function detectLanguage(language: Locale): Facet<Locale> {
 function detectNutrition(
   guidance: Facet<Guidance>,
   choice: UserObservations['nutritionChoice'],
+  proteinMode: boolean | undefined,
 ): Facet<NutritionDisplay> {
   return arbitrate<NutritionDisplay>(
     defaultFacet('hidden'),
     guidance.value === 'guided' ? facet('detailed', 'inferred', ['guidance:guided']) : null,
     choice == null ? null : facet(choice ? 'detailed' : 'hidden', 'explicit', ['nutrition:toggle']),
+    proteinMode ? facet('protein', 'explicit', ['nutrition:protein']) : null,
   );
 }
 
@@ -82,11 +87,13 @@ export function deriveUserModel(
       observations.dietaryFilters && hasDietaryFilters(observations.dietaryFilters)
         ? facet(observations.dietaryFilters, 'explicit')
         : defaultFacet(EMPTY_DIETARY_FILTERS),
-    affinities: defaultFacet([]),
+    affinities: observations.affinity
+      ? facet([observations.affinity], 'inferred', ['section:duration', 'product:choice'])
+      : defaultFacet([]),
     party: defaultFacet<Party>('unknown'),
     guidance,
     language: detectLanguage(observations.language),
-    nutrition: detectNutrition(guidance, observations.nutritionChoice),
+    nutrition: detectNutrition(guidance, observations.nutritionChoice, observations.proteinMode),
   };
   const stamped = (Object.keys(next) as FacetName[]).map((name) => [
     name,

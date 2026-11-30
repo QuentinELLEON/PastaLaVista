@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
+import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { formatPrice } from '../../../shared/format';
@@ -11,6 +12,8 @@ import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { useDietaryGuard } from '../../shared/DietaryConfirmation';
+import { dietarySuggestionFilter } from '../../../suggestion/dietaryFilter';
+import { engineForProteinMode } from '../../../suggestion/protein';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { PlateStepChoices } from '../../shared/PlateStepChoices';
 import { QtyStepper } from '../../shared/QtyStepper';
@@ -25,6 +28,7 @@ export function PhoneCompose() {
   const navigate = useNavigate();
   const composer = useComposer();
   useStepBoundary(`compose:${composer.step}`);
+  const sectionRef = useSectionSensing(`compose:${composer.step}`);
   const stepLabel = t('compose.stepOf', {
     current: composer.index + 1,
     total: composer.steps.length,
@@ -66,7 +70,7 @@ export function PhoneCompose() {
       <p className="p-sub">{stepLabel}</p>
       <h1 className="p-title">{t(`compose.title.${composer.step}`)}</h1>
       {composer.step === 'review' ? (
-        <section className="p-card" aria-label={t('compose.title.review')}>
+        <section className="p-card" aria-label={t('compose.title.review')} ref={sectionRef}>
           {composer.summary.map((line) => (
             <p key={line.id} style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span>
@@ -84,6 +88,7 @@ export function PhoneCompose() {
           catalog={catalog}
           config={config}
           onPatch={composer.patch}
+          sectionRef={sectionRef}
           forceRows
         />
       )}
@@ -104,6 +109,14 @@ export function PhoneRecap() {
   const navigate = useNavigate();
   const draft = usePhoneDraft();
   const totals = cartTotals(state.cart, catalog);
+  const [offer] = state.proteinMode
+    ? engineForProteinMode(true, catalog).suggest({
+        mode: 'need-based',
+        catalog,
+        cart: state.cart,
+        mandatoryFilters: [dietarySuggestionFilter(catalog, state.cart, state.dietaryFilters)],
+      })
+    : [];
 
   return (
     <PhoneLayout
@@ -179,6 +192,26 @@ export function PhoneRecap() {
         proteinG={totals.proteinG}
         label={t('nutrition.totalOrder')}
       />
+      {offer?.kind === 'protein' ? (
+        <section className="p-card" aria-label={t('pay.needTitle')}>
+          <h2>{t('pay.needTitle')}</h2>
+          {offer.products.map((product) => (
+            <Button
+              key={product.id}
+              block
+              onClick={() =>
+                dispatch({
+                  type: 'addOption',
+                  lineId: offer.targetLineId,
+                  productId: product.id,
+                })
+              }
+            >
+              {product.name} <NutritionBadge kcal={product.kcal} proteinG={product.proteinG} />
+            </Button>
+          ))}
+        </section>
+      ) : null}
       <p className="p-sub">{t('phone.payAtKiosk')}</p>
       {draft.error ? (
         <p role="alert" style={{ color: 'var(--red)', fontWeight: 800 }}>

@@ -11,6 +11,8 @@ import { OptionRow } from './OptionRow';
 import { ProductTile } from './ProductTile';
 import { DietaryNotice } from './DietaryNotice';
 import { useDietaryGuard } from './DietaryConfirmation';
+import { useAffinityChoice } from '../hooks/AffinityObservation';
+import { sortByProtein } from '../../suggestion/affinity';
 
 interface Props {
   step: PlateStep;
@@ -18,6 +20,7 @@ interface Props {
   catalog: Catalog;
   config: UiConfig;
   onPatch: (patch: Partial<PlateDraft>) => void;
+  sectionRef?: (element: Element | null) => void;
   /** Force la liste en colonne (smartphone) quelle que soit la configuration. */
   forceRows?: boolean;
 }
@@ -64,11 +67,21 @@ function XlOption({
  * Tuiles (IHM standard de la borne) ou lignes larges avec quantité et nutrition (guidé, smartphone).
  * Les garnitures sont toujours en lignes : on y règle les portions et on compare les protéines.
  */
-export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceRows }: Props) {
+export function PlateStepChoices({
+  step,
+  plate,
+  catalog,
+  config,
+  onPatch,
+  forceRows,
+  sectionRef,
+}: Props) {
   const { state, t } = useSession();
   const locale = state.language;
   const guard = useDietaryGuard(catalog);
-  const products = productsOfKind(catalog, KIND_BY_STEP[step]);
+  const recordChoice = useAffinityChoice();
+  const choices = productsOfKind(catalog, KIND_BY_STEP[step]);
+  const products = state.proteinMode ? sortByProtein(choices, catalog, plate.extraXl) : choices;
   const isToppings = step === 'toppings';
   const asRows = forceRows || isToppings || config.presentation.optionStyle === 'rows';
   const rowArtSize = forceRows ? ART_SIZE_PHONE_ROW : ART_SIZE_ROW;
@@ -98,7 +111,11 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
       else onPatch({ extras: setQuantity(plate.extras, product.id, wanted) });
     };
     if (isMulti && wanted <= quantityOf(product)) apply();
-    else guard([productLine(product.id)], apply);
+    else
+      guard([productLine(product.id)], () => {
+        apply();
+        recordChoice?.(product);
+      });
   }
 
   const isSelected = (product: ProductDto): boolean =>
@@ -118,7 +135,7 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
 
   if (asRows) {
     return (
-      <div className="k-stack" role="group" data-compose-step={step}>
+      <div className="k-stack" role="group" data-compose-step={step} ref={sectionRef}>
         {products.map((product) => (
           <OptionRow
             key={product.id}
@@ -149,7 +166,12 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
 
   return (
     <>
-      <div className="k-grid k-grid--compact" role="group" data-compose-step={step}>
+      <div
+        className="k-grid k-grid--compact"
+        role="group"
+        data-compose-step={step}
+        ref={sectionRef}
+      >
         {products.map((product) => (
           <ProductTile
             key={product.id}
