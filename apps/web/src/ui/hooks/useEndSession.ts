@@ -9,15 +9,14 @@ import { useSession } from '../../state/SessionProvider';
  */
 export function useEndSession() {
   const { dispatch } = useSession();
-  const { collector, resetGuidance } = useAdaptation();
+  const { resetGuidance } = useAdaptation();
   const navigate = useNavigate();
   return useCallback(
     (destination = '/kiosk') => {
       dispatch({ type: 'reset' });
-      collector.reset();
       resetGuidance();
       navigate(destination);
     },
-    [dispatch, collector, resetGuidance, navigate],
+    [dispatch, resetGuidance, navigate],
   );
 }

@@ -53,6 +53,43 @@ describe('sessionReducer', () => {
     });
   });
 
+  const kioskLine: OrderLine = {
+    id: 'k1',
+    productId: 'sauce-tomate',
+    quantity: 1,
+    extraXl: false,
+    options: [],
+  };
+
+  it('ajouter la commande du téléphone garde le panier de la borne sous le code du téléphone', () => {
+    const next = run(
+      { ...INITIAL_SESSION, cart: [kioskLine] },
+      { type: 'receiveDraft', draft, token: 't', customer: null, merge: true },
+    );
+    expect(next.cart).toEqual([kioskLine, plateLine]);
+    expect(next.draft).toMatchObject({ code: 'PL-4821', createdAt: draft.createdAt });
+  });
+
+  it('ajouter deux fois la même commande ne la compte qu’une fois', () => {
+    const receive = {
+      type: 'receiveDraft',
+      draft,
+      token: 't',
+      customer: null,
+      merge: true,
+    } as const;
+    const once = run({ ...INITIAL_SESSION, cart: [kioskLine] }, receive);
+    expect(run(once, receive).cart).toEqual(once.cart);
+  });
+
+  it('une ligne identique des deux côtés voit sa quantité augmenter', () => {
+    const next = run(
+      { ...INITIAL_SESSION, cart: [{ ...plateLine, id: 'borne' }] },
+      { type: 'receiveDraft', draft, token: 't', customer: null, merge: true },
+    );
+    expect(next.cart).toEqual([{ ...plateLine, id: 'borne', quantity: 2 }]);
+  });
+
   it('finishPlate ajoute l’assiette au panier et remet la composition à zéro', () => {
     const next = run(
       INITIAL_SESSION,

@@ -17,6 +17,9 @@ import type {
   UiConfig,
 } from '@pastalavista/shared';
 import { ADAPTATION_TICK_MS } from '../../shared/constants';
+import { attachInteractionListeners } from '../../sensing/interaction/domListeners';
+import { InteractionProvider } from '../../sensing/interaction/InteractionContext';
+import { InteractionRecorder } from '../../sensing/interaction/interactionRecorder';
 import { useUserModel } from '../../usermodel/provider/useUserModel';
 import { INITIAL_HYSTERESIS, computeGuidanceScore, nextGuidanceState } from '../context/guidance';
 import { SignalCollector } from '../context/signalCollector';
@@ -24,6 +27,7 @@ import type { Context } from '../context/types';
 import { StaticRulesEngine, type AdaptationEngine } from '../engine/engine';
 import { STANDARD_UI_CONFIG } from '../engine/defaultConfig';
 import { THRESHOLDS } from '../rules/thresholds.config';
+import { TargetedHelpProvider } from './TargetedHelpProvider';
 
 /** Ce que l'application sait du client et de son appareil : l'unique entrée du fournisseur. */
 export interface AdaptationInputs {
@@ -64,6 +68,7 @@ const defaultEngine = new StaticRulesEngine();
 const USER_MODEL_CONFIG = {
   regularMinOrders: THRESHOLDS.regularMinOrders,
   guidanceEnterScore: THRESHOLDS.guidance.enterScore,
+  pace: THRESHOLDS.pace,
 };
 
 interface Props {
@@ -71,6 +76,7 @@ interface Props {
   children: ReactNode;
   engine?: AdaptationEngine;
   collector?: SignalCollector;
+  recorder?: InteractionRecorder;
   now?: () => number;
 }
 
@@ -85,8 +91,11 @@ export function AdaptationProvider({
   children,
   engine = defaultEngine,
   collector,
+  recorder,
   now = Date.now,
 }: Props) {
+  const ownRecorder = useMemo(() => recorder ?? new InteractionRecorder(now), [recorder, now]);
+  useEffect(() => attachInteractionListeners(ownRecorder), [ownRecorder]);
   const ownCollector = useMemo(() => collector ?? new SignalCollector(now), [collector, now]);
   const [signals, setSignals] = useState(() => ownCollector.snapshot());
   const [inferred, setInferred] = useState<Guidance>({ score: 0, mode: 'standard' });
@@ -100,22 +109,19 @@ export function AdaptationProvider({
     [ownCollector],
   );
 
-  // Attendre le clic laisse se terminer le geste qui déclenche éventuellement l'offre d'aide.
   useEffect(() => {
-    const onClick = (event: MouseEvent) => ownCollector.handlePointerTarget(event.target);
-    document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
-  }, [ownCollector]);
+    return ownRecorder.subscribe((events) => ownCollector.observe(events));
+  }, [ownCollector, ownRecorder]);
 
   // Recalcule le score et l'hystérésis à chaque signal et à chaque seconde (la sortie dépend du temps)
   const evaluate = useCallback(() => {
-    const { score } = computeGuidanceScore(signals);
+    const { score } = computeGuidanceScore(signals, inputs.language);
     hysteresis.current = nextGuidanceState(hysteresis.current, score, now(), THRESHOLDS);
     const mode = hysteresis.current.mode;
     setInferred((previous) =>
       previous.score === score && previous.mode === mode ? previous : { score, mode },
     );
-  }, [signals, now]);
+  }, [signals, inputs.language, now]);
 
   useEffect(evaluate, [evaluate]);
   useEffect(() => {
@@ -125,10 +131,11 @@ export function AdaptationProvider({
 
   const markStepBoundary = useCallback(
     (screenId: string) => {
+      ownRecorder.enterScreen(screenId);
       ownCollector.enterScreen(screenId);
       setAppliedMode(inferredRef.current.mode);
     },
-    [ownCollector],
+    [ownCollector, ownRecorder],
   );
   const commitNow = useCallback(
     (mode?: GuidanceMode) => setAppliedMode(mode ?? inferredRef.current.mode),
@@ -144,17 +151,20 @@ export function AdaptationProvider({
       helpAnswer: inputs.helpAnswer,
       guidanceScore: inferred.score,
       guidanceMode: appliedMode,
+      cleanActionDelays: signals.cleanActionDelays,
     },
     USER_MODEL_CONFIG,
     now,
   );
 
   const resetGuidance = useCallback(() => {
+    ownRecorder.reset();
+    ownCollector.reset();
     resetUserModel();
     hysteresis.current = INITIAL_HYSTERESIS;
     setInferred({ score: 0, mode: 'standard' });
     setAppliedMode('standard');
-  }, [resetUserModel]);
+  }, [ownCollector, ownRecorder, resetUserModel]);
 
   const context = useMemo<Context>(
     () => ({
@@ -197,7 +207,23 @@ export function AdaptationProvider({
     [decision, context, inferred, ownCollector, markStepBoundary, commitNow, resetGuidance],
   );
 
-  return <AdaptationContext.Provider value={value}>{children}</AdaptationContext.Provider>;
+  return (
+    <AdaptationContext.Provider value={value}>
+      <InteractionProvider recorder={ownRecorder}>
+        <TargetedHelpProvider
+          recorder={ownRecorder}
+          // Une seule aide à la fois ; un refus vaut aussi pour les conseils
+          blocked={
+            inputs.helpRequested ||
+            inputs.helpAnswer === 'declined' ||
+            decision.config.dialogue.helpPrompt
+          }
+        >
+          {children}
+        </TargetedHelpProvider>
+      </InteractionProvider>
+    </AdaptationContext.Provider>
+  );
 }
 
 export function useAdaptation(): AdaptationValue {

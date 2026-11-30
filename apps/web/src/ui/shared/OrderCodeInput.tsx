@@ -1,5 +1,6 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { normalizeDraftCode } from '@pastalavista/shared';
+import { useInteractionRecorder } from '../../sensing/interaction/InteractionContext';
 import { useT } from '../../state/SessionProvider';
 import { Button } from './Button';
 
@@ -16,12 +17,18 @@ export function OrderCodeInput({ onSubmit, error, disabled }: Props) {
   const inputId = useId();
   const [value, setValue] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
+  const recorder = useInteractionRecorder();
+
+  useEffect(() => {
+    if (error) recorder?.codeRejected('server');
+  }, [error, recorder]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
     const code = normalizeDraftCode(value);
     if (!code) {
       setLocalError(t('retrieve.invalidCode'));
+      recorder?.codeRejected('format');
       return;
     }
     setLocalError(null);

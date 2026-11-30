@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ProductDto } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
 import {
   COMPOSE_CATEGORY_ID,
@@ -9,6 +10,7 @@ import {
   POPULAR_CATEGORY_ID,
   productsOfCategory,
 } from '../../../domain/catalog/catalog';
+import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
 import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
@@ -110,6 +112,7 @@ export function MenuScreen() {
     );
   };
 
+  const sectionRef = useSectionSensing(`menu:${active}`);
   const products = productsOfCategory(catalog, active);
   const activeName = catalog.categories.find((category) => category.id === active)?.name;
 
@@ -140,6 +143,7 @@ export function MenuScreen() {
             variant="primary"
             className="k-dock__cta"
             disabled={state.cart.length === 0}
+            data-sense-condition={state.cart.length === 0 ? EMPTY_CART : undefined}
             onClick={() => navigate('/kiosk/pay')}
           >
             {t('cart.pay')}
@@ -148,7 +152,7 @@ export function MenuScreen() {
       }
     >
       <h1 className="k-title">{activeName}</h1>
-      <div className="k-grid">
+      <div className="k-grid" ref={sectionRef}>
         {products.map(tile)}
         {active === POPULAR_CATEGORY_ID ? (
           <ProductTile

@@ -7,16 +7,12 @@ import type {
   Locale,
 } from '@pastalavista/shared';
 import type { UserModel } from '../../usermodel/facets/types';
-
-/** Délai entre deux actions du client, avec le délai de référence de l'écran où il a été mesuré. */
-export interface ActionDelay {
-  delayMs: number;
-  referenceMs: number;
-}
+import type { ActionDelay } from '../../usermodel/detectors/actionTiming';
 
 /** Signaux de comportement : conservés le temps de la session seulement, jamais rattachés à une personne. */
 export interface Signals {
   actionDelays: ActionDelay[];
+  cleanActionDelays: ActionDelay[];
   backAndForth: number;
   missedTaps: number;
   screenDwellMs: number;
@@ -63,6 +59,7 @@ export function toFacts(context: Context): Facts {
 
 export const EMPTY_SIGNALS: Signals = {
   actionDelays: [],
+  cleanActionDelays: [],
   backAndForth: 0,
   missedTaps: 0,
   screenDwellMs: 0,
