@@ -104,7 +104,7 @@ export function DoneScreen() {
     );
   }
   return (
-    <KioskLayout step="pay" variant="wide" terminalActive>
+    <KioskLayout step="pay" variant="wide" terminalActive automaticHelpEnabled={false}>
       <div
         style={{
           flex: 1,

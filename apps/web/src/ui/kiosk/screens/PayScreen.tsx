@@ -71,7 +71,13 @@ export function PayScreen() {
   );
 
   return (
-    <KioskLayout step="pay" dock={dock} terminalActive variant="wide">
+    <KioskLayout
+      step="pay"
+      dock={dock}
+      terminalActive
+      variant="wide"
+      automaticHelpEnabled={!checkout.busy}
+    >
       {retrieved && state.draft ? (
         <section
           className="banner-success"

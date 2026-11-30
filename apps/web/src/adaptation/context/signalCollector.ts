@@ -63,7 +63,7 @@ export class SignalCollector {
   /** Classe un appui : bouton (action, éventuellement retour) ou zone morte (tap raté). */
   handlePointerTarget(target: EventTarget | null): void {
     if (!(target instanceof Element)) return;
-    if (target.closest('[data-dev-tools]')) return;
+    if (target.closest('[data-dev-tools], [data-help-offer], [data-inactivity-warning]')) return;
     if (!target.closest(INTERACTIVE_SELECTOR)) {
       this.recordMissedTap();
       return;

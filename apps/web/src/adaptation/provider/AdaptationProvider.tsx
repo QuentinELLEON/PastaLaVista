@@ -95,22 +95,22 @@ export function AdaptationProvider({
     [ownCollector],
   );
 
-  // Écoute globale des appuis : boutons = actions, zones mortes = taps ratés
+  // Attendre le clic laisse se terminer le geste qui déclenche éventuellement l'offre d'aide.
   useEffect(() => {
-    const onPointerDown = (event: PointerEvent) => ownCollector.handlePointerTarget(event.target);
-    document.addEventListener('pointerdown', onPointerDown, true);
-    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+    const onClick = (event: MouseEvent) => ownCollector.handlePointerTarget(event.target);
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
   }, [ownCollector]);
 
   // Recalcule le score et l'hystérésis à chaque signal et à chaque seconde (la sortie dépend du temps)
   const evaluate = useCallback(() => {
-    const { score } = computeGuidanceScore({ language: inputs.language, signals });
+    const { score } = computeGuidanceScore(signals);
     hysteresis.current = nextGuidanceState(hysteresis.current, score, now(), THRESHOLDS);
     const mode = hysteresis.current.mode;
     setInferred((previous) =>
       previous.score === score && previous.mode === mode ? previous : { score, mode },
     );
-  }, [inputs.language, signals, now]);
+  }, [signals, now]);
 
   useEffect(evaluate, [evaluate]);
   useEffect(() => {

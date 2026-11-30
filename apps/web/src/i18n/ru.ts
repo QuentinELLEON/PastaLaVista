@@ -136,6 +136,7 @@ export const ru: Dictionary = {
   'concept.start': 'Начать',
 
   'help.title': 'Нужна помощь?',
+  'help.offerDescription': 'Мы можем помочь вам на каждом шаге. Ваш выбор сохранится.',
   'help.accept': 'Да, подсказки',
   'help.callStaff': 'Позвать сотрудника',
   'help.decline': 'Нет, спасибо',

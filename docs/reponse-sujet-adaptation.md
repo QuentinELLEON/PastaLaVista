@@ -114,9 +114,9 @@ Les maquettes haute fidélité sont dans le canvas Claude Design (privé) et dan
 
 | Parcours | Écrans |
 |---|---|
-| Standard | Accueil, Menu, Composer, Paiement |
-| Jérémy | Accueil reconnu (« Votre habituelle », favoris, panier prérempli), Paiement express (carte enregistrée, une seule suggestion) |
-| Alexovitch (en russe) | Choix de la langue, Découvrir le concept, Composition guidée (étape Protéine, kcal et protéines, offre d'aide), Récapitulatif et « où payer » |
+| Standard | Choix de la langue (écran commun de démarrage), Accueil, Menu, Composer, Paiement |
+| Jérémy | Accueil reconnu (« Votre habituelle », panier prérempli), Mes favoris (historique fictif et classement par fréquence dans la maquette HTML), Paiement express (carte enregistrée, une seule suggestion) |
+| Alexovitch (en russe) | Depuis le sélecteur commun, Découvrir le concept, Composition guidée (étape Protéine, kcal et protéines, offre d’aide), Récapitulatif et « où payer » |
 
 ### Point 5 — Reconnaître dynamiquement un profil
 
@@ -138,9 +138,9 @@ Les maquettes haute fidélité sont dans le canvas Claude Design (privé) et dan
 
 1. Au démarrage : profil standard.
 2. Si compte connu avec au moins 3 commandes : profil **habitué** (Jérémy).
-3. Sinon, calcul d'un **score de guidage** entre 0 et 1, pondéré : langue non française (0,3), lenteur relative (0,3), retours arrière (0,2), taps ratés (0,2).
+3. Calcul d’un **score de guidage** entre 0 et 1 à partir des interactions : lenteur relative (0,4), retours arrière (0,3), taps ratés (0,3). La langue choisie sert à traduire l’interface.
 4. Lenteur **relative** : délai médian sur les 4 dernières actions supérieur à 2 fois le délai de référence de l'écran.
-5. Entrée en mode **guidé** si le score est supérieur ou égal à 0,6. Sortie si le score reste inférieur à 0,3 (**hystérésis**).
+5. À la borne, proposer l’aide dès que le score atteint 0,6. Activer le mode guidé après acceptation. Sortie si le score reste inférieur à 0,3 (**hystérésis**).
 6. On ne bascule qu'**à la fin d'une étape**, jamais au milieu d'un choix.
 
 Précautions : un client qui lit simplement le menu ne doit pas être classé lent (signaux croisés, seuil relatif) ; les données de comportement ne sont gardées que le temps de la session, sans être rattachées à une personne (RGPD). Détail : [adaptation-alexei-lenteur.md](adaptation-alexei-lenteur.md).
@@ -307,8 +307,8 @@ Les adaptations « utilisateur » et « dispositif » sont actives **en même te
 |---|---|---|---|
 | RU1 | Compte connu avec au moins 3 commandes | Profil habitué : habituelle en premier, panier prérempli | Contenu |
 | RU2 | Profil habitué | Parcours en 2 étapes, une seule suggestion, carte enregistrée par défaut | Dialogue |
-| RU3 | Langue choisie différente du français | Interface traduite ; ajout du critère « langue » au score de guidage | Contenu |
-| RU4 | Score de guidage supérieur ou égal à 0,6 | Proposer l'aide ; mode guidé | Dialogue |
+| RU3 | Langue choisie différente du français | Interface traduite et présentation du concept | Contenu |
+| RU4 | Score de guidage supérieur ou égal à 0,6 | Proposer l’aide. À la borne, ouvrir le pop-up sur l’étape en cours. | Dialogue |
 | RU5 | Mode guidé | Descriptions, kcal et protéines visibles ; boutons agrandis ; un sujet par écran | Contenu, présentation |
 | RU6 | Mode guidé sur la borne | Délai d'inactivité allongé (par exemple 30 s → 90 s) avec alerte avant remise à zéro | Dialogue |
 | RU7 | Mode guidé | Ventes additionnelles liées au besoin (XL, protéines), sans pression | Contenu |

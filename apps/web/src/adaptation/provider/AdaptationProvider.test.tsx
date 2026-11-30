@@ -40,6 +40,10 @@ function Probe() {
 }
 
 const state = () => screen.getByTestId('state').textContent;
+const difficultySignals = {
+  actionDelays: slowDelays(THRESHOLDS.slowness.windowSize),
+  backAndForth: THRESHOLDS.backAndForth.saturationCount,
+};
 
 describe('AdaptationProvider : continuité de l’expérience', () => {
   let now = 0;
@@ -78,25 +82,30 @@ describe('AdaptationProvider : continuité de l’expérience', () => {
     expect(api.config.presentation.highContrast).toBe(true);
   });
 
-  it('le guidage déduit du comportement n’est appliqué qu’à la frontière d’étape', () => {
+  it('la borne propose l’aide immédiatement et attend une réponse pour changer le parcours', () => {
     renderProvider({ ...baseInputs, language: 'ru' });
     act(() => api.collector.inject({ actionDelays: slowDelays(THRESHOLDS.slowness.windowSize) }));
-    // Le score atteint 0,6 : le mode est INFÉRÉ mais pas encore APPLIQUÉ, aucune aide n'apparaît au milieu d'un choix
-    expect(api.inferred.mode).toBe('guided');
-    expect(api.context.guidanceMode).toBe('standard');
     expect(api.config.dialogue.helpPrompt).toBe(false);
 
-    act(() => api.markStepBoundary('compose:sauce'));
-    expect(api.context.guidanceMode).toBe('guided');
+    act(() => api.collector.inject(difficultySignals));
+    expect(api.inferred.mode).toBe('guided');
+    expect(api.context.guidanceMode).toBe('standard');
     expect(api.config.dialogue.helpPrompt).toBe(true);
-    // L'aide est proposée, jamais imposée : tant qu'elle n'est pas acceptée, l'IHM reste standard
     expect(api.config.profile).toBe('standard');
+  });
+
+  it('sur smartphone, le guidage inféré attend toujours la frontière d’étape', () => {
+    renderProvider({ ...baseInputs, device: 'smartphone' });
+    act(() => api.collector.inject(difficultySignals));
+    expect(api.config.dialogue.helpPrompt).toBe(false);
+    act(() => api.markStepBoundary('menu'));
+    expect(api.config.dialogue.helpPrompt).toBe(true);
   });
 
   it('accepter l’aide bascule tout de suite en mode guidé ; la refuser revient au standard', () => {
     const { rerender } = renderProvider({ ...baseInputs, language: 'ru' });
-    act(() => api.collector.inject({ actionDelays: slowDelays(THRESHOLDS.slowness.windowSize) }));
-    act(() => api.markStepBoundary('menu'));
+    act(() => api.collector.inject(difficultySignals));
+    act(() => api.commitNow('guided'));
     rerender(
       <AdaptationProvider
         inputs={{ ...baseInputs, language: 'ru', helpAnswer: 'accepted' }}
@@ -120,11 +129,11 @@ describe('AdaptationProvider : continuité de l’expérience', () => {
 
   it('hystérésis : la sortie du mode guidé exige un score bas tenu 20 s, puis une frontière d’étape', () => {
     const { rerender } = renderProvider({ ...baseInputs, language: 'ru' });
-    act(() => api.collector.inject({ actionDelays: slowDelays(THRESHOLDS.slowness.windowSize) }));
+    act(() => api.collector.inject(difficultySignals));
     act(() => api.markStepBoundary('a'));
     expect(api.context.guidanceMode).toBe('guided');
 
-    // Le client passe au français et accélère : le score tombe à 0, sous le seuil de sortie
+    // Les indices de difficulté disparaissent : le score tombe sous le seuil de sortie.
     act(() => api.collector.reset());
     rerender(
       <AdaptationProvider inputs={{ ...baseInputs, language: 'fr' }} now={() => now}>

@@ -62,10 +62,9 @@ describe('thresholds.config', () => {
       exitStabilityMs: 20_000,
     });
     expect(THRESHOLDS.guidance.weights).toEqual({
-      language: 0.3,
-      slowness: 0.3,
-      backAndForth: 0.2,
-      missedTaps: 0.2,
+      slowness: 0.4,
+      backAndForth: 0.3,
+      missedTaps: 0.3,
     });
     expect(THRESHOLDS.slowness.factor).toBe(2);
     expect(THRESHOLDS.inactivity).toMatchObject({ standardMs: 30_000, guidedMs: 90_000 });

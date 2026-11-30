@@ -13,15 +13,13 @@ Alexei n'a pas de compte : la borne doit le déduire de son comportement, en cro
 | Temps passé sur un même écran | Il lit, il cherche à comprendre |
 | Retours arrière et allers-retours entre produits | Hésitation |
 | Taps ratés (en dehors d'un bouton) ou répétés | Peu d'aisance avec le tactile |
-| Langue choisie différente du français | Besoin de guidage et d'explications |
-| Aucun QR code scanné, donc pas de compte | Client inconnu (profil « invité ») |
+| Langue choisie | Langue de l'interface et des consignes |
 
 Quand décider :
 - **Seuil relatif** : « lent » signifie plus lent qu'un client moyen (par exemple deux fois le temps médian sur le même écran). Il faut donc un temps de référence.
 - **Plusieurs observations** : on attend 3 ou 4 actions lentes avant de conclure, pas une seule.
 - **Hystérésis** : le seuil d'entrée dans le mode accompagné est différent du seuil de sortie, pour éviter de basculer sans cesse d'un mode à l'autre.
-- **Profil de départ** : le choix d'une langue non française donne déjà une présomption, que la borne affine ensuite (profilage dynamique).
-- Pour Alexei la lenteur est **persistante** : on adapte en profondeur.
+- **Score de guidage** : lenteur relative (0,4), retours arrière (0,3) et taps ratés (0,3). Le seuil de proposition est de 0,6. Les pondérations restent à calibrer en test.
 
 ## 2. Adapter la borne (contenu, présentation, dialogue)
 
@@ -33,7 +31,7 @@ Quand décider :
 
 ## 3. Passer de l'IHM standard à l'IHM adaptée
 
-- **Proposer plutôt qu'imposer** : un message du type « Voulez-vous plus d'aide ? ». En l'absence de réponse, la borne passe en mode guidé mais le retour à l'IHM standard reste possible.
+- **Proposer dès la détection** : le pop-up « Besoin d’aide ? » s’affiche sur l’étape courante. « Oui, des conseils » active le guidage. « Non merci » ferme le pop-up pour la session. Tant que le client n'a pas répondu, le parcours en cours est conservé.
 - **Arrivée progressive mais visible** des éléments d'aide, sans clignotement.
 - **Structure conservée** : les boutons critiques (valider, retour, payer) restent au même endroit.
 - **État conservé** : le panier et l'écran en cours ne sont pas perdus.
