@@ -63,6 +63,10 @@ export const orderApi = {
       body,
       headers: draftHeader(token),
     }).then((r) => r.draft),
+  getDraft: (id: string, token: string) =>
+    request<{ draft: OrderDraftDto }>(`/order-drafts/${id}`, { headers: draftHeader(token) }).then(
+      (r) => r.draft,
+    ),
   retrieveDraft: (body: RetrieveDraftRequest) =>
     request<DraftWithTokenResponse>('/order-drafts/retrieve', { method: 'POST', body }),
   pay: (id: string, token: string, body: PayDraftRequest) =>

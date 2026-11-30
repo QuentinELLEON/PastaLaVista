@@ -10,15 +10,16 @@ import { Icon } from '../../shared/Icon';
 import { OrderCodeInput } from '../../shared/OrderCodeInput';
 import { KioskLayout } from '../KioskLayout';
 import { useRetrieveDraft } from '../kioskHooks';
+import { ResumeChoiceDialog } from '../ResumeChoiceDialog';
 
-/** Retrouver une commande préparée sur smartphone : lecture du QR code (ou simulation) ou saisie du code PL-xxxx. */
+/** Terminer une commande préparée sur smartphone : lecture du QR code (ou simulation) ou saisie du code PL-xxxx. */
 export function RetrieveScreen() {
   useStepBoundary('retrieve');
   const { state, t } = useSession();
   const config = useUiConfig();
   const endSession = useEndSession();
   const [params] = useSearchParams();
-  const { retrieve, error, busy } = useRetrieveDraft();
+  const { retrieve, error, busy, awaitingChoice, choose, cancelChoice } = useRetrieveDraft();
   const tokenFromUrl = params.get(QUERY_PARAMS.token);
   const scannedOnce = useRef(false);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
@@ -34,7 +35,12 @@ export function RetrieveScreen() {
   const restart = () => endSession();
 
   return (
-    <KioskLayout variant="wide">
+    <KioskLayout
+      variant="wide"
+      overlay={
+        awaitingChoice ? <ResumeChoiceDialog onChoose={choose} onCancel={cancelChoice} /> : null
+      }
+    >
       <h1 className="k-title">{t('retrieve.title')}</h1>
       <section
         className="card"

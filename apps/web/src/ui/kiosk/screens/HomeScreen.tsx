@@ -11,6 +11,7 @@ import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { Icon } from '../../shared/Icon';
 import { QrCode } from '../../shared/QrCode';
+import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { useKioskLogin } from '../kioskHooks';
 import { KIOSK_PATHS } from '../kioskPaths';
@@ -27,6 +28,7 @@ export function HomeScreen() {
   const { addUsualOrder, startPlateFrom } = useCartActions();
   const login = useKioskLogin(!state.customer);
   const usual = state.customer?.usualOrder;
+  const inProgress = useInProgressOrder();
   const showUsual = config.content.showUsualFirst && usual;
 
   function chooseMode(mode: 'dine-in' | 'takeaway') {
@@ -42,7 +44,14 @@ export function HomeScreen() {
 
   return (
     <KioskLayout variant="bare">
-      {showUsual && usualLine && usualLabel ? (
+      {inProgress ? (
+        <section className="k-hero k-hero--usual">
+          {state.customer ? (
+            <h1>{t('home.hello', { name: state.customer.displayName.split(' ')[0] ?? '' })}</h1>
+          ) : null}
+          <InProgressCard />
+        </section>
+      ) : showUsual && usualLine && usualLabel ? (
         <section className="k-hero k-hero--usual" aria-label={t('home.usual')}>
           <h1>{t('home.hello', { name: state.customer?.displayName.split(' ')[0] ?? '' })}</h1>
           <div className="k-usual">
@@ -115,7 +124,8 @@ export function HomeScreen() {
             {t('favorites.title')}
           </Button>
         ) : null}
-        {config.dialogue.codeEntryFallback ? (
+        {/* Commande déjà reprise : un second bouton « Terminer » prêterait à confusion */}
+        {config.dialogue.codeEntryFallback && !inProgress ? (
           <Button block onClick={() => navigate('/kiosk/retrieve')}>
             <Icon name="phone" size={40} />
             {t('home.retrieve')}

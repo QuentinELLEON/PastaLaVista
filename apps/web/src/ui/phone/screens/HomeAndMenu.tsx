@@ -14,6 +14,7 @@ import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { LanguageGrid } from '../../shared/LanguageGrid';
 import { NutritionBadge } from '../../shared/NutritionBadge';
+import { PhoneInProgressCard } from '../PhoneInProgressCard';
 import { PhoneLayout } from '../PhoneLayout';
 import { useDemoLogin } from '../phoneHooks';
 
@@ -100,6 +101,7 @@ export function PhoneHome() {
           : t('phone.hello')}
       </h1>
       <ModeSwitch />
+      <PhoneInProgressCard />
 
       {config.content.showUsualFirst && usual ? (
         <section className="p-card" aria-label={t('home.usual')}>

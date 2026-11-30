@@ -13,6 +13,7 @@ import { Button } from '../../shared/Button';
 import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { QtyStepper } from '../../shared/QtyStepper';
+import { InProgressBanner } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { KIOSK_PATHS } from '../kioskPaths';
 import { readReturnState } from '../navigationState';
@@ -87,18 +88,7 @@ export function PayScreen() {
       automaticHelpEnabled={!checkout.busy}
     >
       {retrieved && state.draft ? (
-        <section
-          className="banner-success"
-          aria-label={t('pay.retrievedBanner', { code: state.draft.code })}
-        >
-          <ProductPhoto productId={state.cart[0]?.productId ?? ''} size={92} />
-          <div style={{ flex: 1 }}>
-            <h1 style={{ fontSize: 40, lineHeight: 1.08, color: 'var(--green)' }}>
-              {t('pay.retrievedBanner', { code: state.draft.code })}
-            </h1>
-            <p style={{ fontSize: 26 }}>{t('pay.retrievedSub')}</p>
-          </div>
-        </section>
+        <InProgressBanner draft={state.draft} />
       ) : (
         <h1 className="k-title">{t('pay.title')}</h1>
       )}
@@ -293,6 +283,12 @@ export function PayScreen() {
         <p role="alert" style={{ color: 'var(--red)', fontSize: 26, fontWeight: 800 }}>
           {checkout.error}
         </p>
+      ) : null}
+
+      {retrieved ? (
+        <Button onClick={() => navigate(KIOSK_PATHS.menu)} style={{ height: 72, fontSize: 24 }}>
+          {t('pay.addMore')}
+        </Button>
       ) : null}
 
       {config.dialogue.codeEntryFallback ? (
