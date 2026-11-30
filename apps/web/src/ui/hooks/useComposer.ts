@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useUiConfig } from '../../adaptation/provider/AdaptationProvider';
+import type { DisabledCondition } from '../../adaptation/rules/targetedHelp.data';
 import {
   PLATE_STEPS,
   isPlateComplete,
@@ -38,6 +39,13 @@ export function useComposer() {
         ? state.plate.sauceId !== null
         : true;
   const canFinish = isPlateComplete(state.plate);
+  const advanceDisabled = isLast ? !canFinish : !canProceed;
+  // Ce qui manque pour avancer, à expliquer si le client insiste sur le bouton inactif
+  const missing: DisabledCondition | null = !advanceDisabled
+    ? null
+    : state.plate.pastaId === null
+      ? 'choose-pasta'
+      : 'choose-sauce';
 
   const goTo = useCallback(
     (next: ComposeStep) => dispatch({ type: 'setPlateStep', step: next }),
@@ -60,6 +68,8 @@ export function useComposer() {
     isLast,
     canProceed,
     canFinish,
+    advanceDisabled,
+    missing,
     totals: plateTotals(state.plate, catalog),
     summary: summarizePlate(state.plate, catalog),
     goTo,

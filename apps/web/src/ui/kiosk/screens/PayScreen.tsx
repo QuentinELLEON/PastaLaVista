@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PaymentMethod } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartTotals, describeLine } from '../../../domain/cart/cart';
 import { pickUpsell } from '../../../domain/cart/upsell';
 import { formatNumber, formatPrice, formatSurcharge } from '../../../shared/format';
@@ -72,6 +73,7 @@ export function PayScreen() {
         variant="primary"
         style={{ width: 340 }}
         disabled={state.cart.length === 0 || checkout.busy}
+        data-sense-condition={state.cart.length === 0 ? EMPTY_CART : undefined}
         onClick={() => void checkout.pay(savedMode ? 'card' : method, savedMode)}
       >
         {checkout.busy ? t('pay.processing') : t('pay.confirm')}

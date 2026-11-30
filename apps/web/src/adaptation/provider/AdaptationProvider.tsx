@@ -27,6 +27,7 @@ import type { Context } from '../context/types';
 import { StaticRulesEngine, type AdaptationEngine } from '../engine/engine';
 import { STANDARD_UI_CONFIG } from '../engine/defaultConfig';
 import { THRESHOLDS } from '../rules/thresholds.config';
+import { TargetedHelpProvider } from './TargetedHelpProvider';
 
 /** Ce que l'application sait du client et de son appareil : l'unique entrée du fournisseur. */
 export interface AdaptationInputs {
@@ -208,7 +209,19 @@ export function AdaptationProvider({
 
   return (
     <AdaptationContext.Provider value={value}>
-      <InteractionProvider recorder={ownRecorder}>{children}</InteractionProvider>
+      <InteractionProvider recorder={ownRecorder}>
+        <TargetedHelpProvider
+          recorder={ownRecorder}
+          // Une seule aide à la fois ; un refus vaut aussi pour les conseils
+          blocked={
+            inputs.helpRequested ||
+            inputs.helpAnswer === 'declined' ||
+            decision.config.dialogue.helpPrompt
+          }
+        >
+          {children}
+        </TargetedHelpProvider>
+      </InteractionProvider>
     </AdaptationContext.Provider>
   );
 }

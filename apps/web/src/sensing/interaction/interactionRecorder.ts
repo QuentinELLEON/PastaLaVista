@@ -4,6 +4,7 @@ import {
   DISABLED_SELECTOR,
   IGNORED_ZONES_SELECTOR,
   INTERACTIVE_SELECTOR,
+  REPEATABLE_SELECTOR,
   SENSING_CONFIG,
   type SensingConfig,
 } from './sensing.config';
@@ -12,6 +13,8 @@ interface Press {
   x: number;
   y: number;
   at: number;
+  /** Instant du premier appui de la série. */
+  since: number;
   count: number;
 }
 
@@ -66,19 +69,34 @@ export class InteractionRecorder {
   pointerDown(target: EventTarget | null, x: number, y: number): void {
     this.repeatedPress = false;
     if (!(target instanceof Element) || target.closest(IGNORED_ZONES_SELECTOR)) return;
+    const disabled = target.closest(DISABLED_SELECTOR);
+    // Appuyer plusieurs fois sur une quantité est attendu ; sur un élément inactif, non
+    if (!disabled && target.closest(REPEATABLE_SELECTOR)) this.lastPress = null;
+    else this.trackRepetition(x, y, disabled !== null);
+
+    if (disabled) {
+      this.record({
+        type: 'disabledTap',
+        target: this.describe(disabled),
+        condition: disabled.getAttribute('data-sense-condition'),
+      });
+    }
+  }
+
+  private trackRepetition(x: number, y: number, onDisabled: boolean): void {
     const at = this.now();
     const last = this.lastPress;
     const repeats =
       last !== null &&
       at - last.at <= this.config.repeatWindowMs &&
       Math.hypot(x - last.x, y - last.y) <= this.config.repeatRadiusPx;
+    const since = repeats ? last.since : at;
     const count = repeats ? last.count + 1 : 1;
     this.repeatedPress = repeats;
-    this.lastPress = { x, y, at, count };
-    if (count > 1) this.record({ type: 'repeatedTap', count });
-
-    const disabled = target.closest(DISABLED_SELECTOR);
-    if (disabled) this.record({ type: 'disabledTap', target: this.describe(disabled) });
+    this.lastPress = { x, y, at, since, count };
+    if (count > 1) {
+      this.record({ type: 'repeatedTap', count, spanMs: at - since, x, y, onDisabled });
+    }
   }
 
   /** Appui abouti (doigt, souris ou clavier). */

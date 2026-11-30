@@ -4,9 +4,17 @@ export type BackOrigin = 'button' | 'rail' | 'history' | 'revisit';
 export type InteractionDetail =
   | { type: 'tap'; repeated?: true }
   | { type: 'missedTap' }
-  /** Appuis rapprochés au même endroit ; `count` vaut au moins 2. */
-  | { type: 'repeatedTap'; count: number }
-  | { type: 'disabledTap'; target: string }
+  /** Appuis rapprochés au même endroit ; `count` vaut au moins 2, `spanMs` part du premier. */
+  | {
+      type: 'repeatedTap';
+      count: number;
+      spanMs: number;
+      x: number;
+      y: number;
+      onDisabled: boolean;
+    }
+  /** `condition` : ce que l'élément déclare attendre pour s'activer (`data-sense-condition`). */
+  | { type: 'disabledTap'; target: string; condition: string | null }
   | { type: 'back'; origin: BackOrigin }
   /** Changement de sens du défilement ; `distancePx` est la longueur du mouvement abandonné. */
   | { type: 'scrollReversal'; distancePx: number }

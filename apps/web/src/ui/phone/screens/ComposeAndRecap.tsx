@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
 import { formatNumber, formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
@@ -25,7 +26,6 @@ export function PhoneCompose() {
     current: composer.index + 1,
     total: composer.steps.length,
   });
-  const disabled = composer.isLast ? !composer.canFinish : !composer.canProceed;
 
   function advance() {
     if (!composer.isLast) return composer.next();
@@ -43,7 +43,13 @@ export function PhoneCompose() {
           >
             {t('common.back')}
           </Button>
-          <Button variant="primary" grow disabled={disabled} onClick={advance}>
+          <Button
+            variant="primary"
+            grow
+            disabled={composer.advanceDisabled}
+            data-sense-condition={composer.missing ?? undefined}
+            onClick={advance}
+          >
             {composer.isLast ? t('compose.finish') : t('phone.next')}
           </Button>
         </>
@@ -104,6 +110,7 @@ export function PhoneRecap() {
             variant="primary"
             grow
             disabled={state.cart.length === 0 || draft.busy}
+            data-sense-condition={state.cart.length === 0 ? EMPTY_CART : undefined}
             onClick={() => void draft.save()}
           >
             {draft.busy ? t('phone.saving') : t('phone.generateQr')}

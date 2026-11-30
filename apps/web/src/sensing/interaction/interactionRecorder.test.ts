@@ -23,6 +23,11 @@ beforeEach(() => {
     <button id="back" data-signal="back">Retour</button>
     <button id="rail" data-sense-back="rail">1 Pâtes</button>
     <div data-help-offer><button id="help">Aide</button></div>
+    <div data-sense-repeatable>
+      <button id="plus">+</button>
+      <button id="max" disabled data-sense-condition="max-quantity">+</button>
+    </div>
+    <input id="typed-free" />
     <div data-dev-tools><button id="dev">Dev</button></div>
     <input id="typed" value="PL-4821" aria-disabled="true" aria-label="Code" />`;
 });
@@ -46,7 +51,27 @@ describe('appuis', () => {
     recorder.pointerDown(element('ok'), 105, 102);
     advance(300);
     recorder.pointerDown(element('ok'), 101, 99);
-    expect(ofType('repeatedTap').map((event) => event.count)).toEqual([2, 3]);
+    expect(ofType('repeatedTap').map((event) => [event.count, event.spanMs])).toEqual([
+      [2, 300],
+      [3, 600],
+    ]);
+  });
+
+  it('ne compte pas les répétitions attendues : quantité, tuile « + », saisie', () => {
+    for (const id of ['plus', 'typed-free']) {
+      for (let tap = 0; tap < 3; tap += 1) recorder.pointerDown(element(id), 10, 10);
+    }
+    expect(ofType('repeatedTap')).toEqual([]);
+  });
+
+  it('note la condition déclarée par un élément inactif, même sur une quantité', () => {
+    recorder.pointerDown(element('max'), 10, 10);
+    recorder.pointerDown(element('max'), 10, 10);
+    expect(ofType('disabledTap').map((event) => event.condition)).toEqual([
+      'max-quantity',
+      'max-quantity',
+    ]);
+    expect(ofType('repeatedTap').map((event) => event.onDisabled)).toEqual([true]);
   });
 
   it('ne parle pas de répétition si l’appui est plus tard ou ailleurs', () => {

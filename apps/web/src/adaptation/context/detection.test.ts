@@ -126,6 +126,19 @@ describe('SignalCollector', () => {
     expect(collector.snapshot().cleanActionDelays).toHaveLength(0);
   });
 
+  it('conserve les appuis rapides sur un sélecteur de quantité actif', () => {
+    const { collector, recorder, advance } = makeCollector();
+    const quantity = document.createElement('button');
+    quantity.dataset.senseRepeatable = '';
+    for (let index = 0; index < 4; index += 1) {
+      advance(200);
+      recorder.pointerDown(quantity, 100, 100);
+      recorder.click(quantity);
+    }
+    expect(collector.snapshot().cleanActionDelays).toHaveLength(4);
+    expect(recorder.events().every((event) => event.type === 'tap')).toBe(true);
+  });
+
   it('reset efface les signaux de la session et notifie les abonnés', () => {
     const { collector, recorder } = makeCollector();
     let notified = 0;

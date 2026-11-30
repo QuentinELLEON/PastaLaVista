@@ -55,7 +55,6 @@ export function ComposeScreen() {
     current: composer.index + 1,
     total: composer.steps.length,
   });
-  const advanceDisabled = composer.isLast ? !composer.canFinish : !composer.canProceed;
 
   return (
     <KioskLayout
@@ -89,7 +88,8 @@ export function ComposeScreen() {
           <Button
             variant="primary"
             className="k-dock__cta"
-            disabled={advanceDisabled}
+            disabled={composer.advanceDisabled}
+            data-sense-condition={composer.missing ?? undefined}
             onClick={advance}
           >
             {composer.isLast ? t('compose.finish') : t('compose.next')}

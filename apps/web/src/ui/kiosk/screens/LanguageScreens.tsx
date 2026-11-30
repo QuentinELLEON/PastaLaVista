@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { LOCALES, type Locale } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { CHOOSE_LANGUAGE, LANGUAGE_UNAVAILABLE } from '../../../adaptation/rules/targetedHelp.data';
 import { translate } from '../../../i18n';
 import { useSession } from '../../../state/SessionProvider';
 import { Button } from '../../shared/Button';
@@ -71,7 +72,14 @@ export function LanguageScreen() {
           {translate(labelLocale, 'common.back')}
         </Button>
       ) : null}
-      <Button variant="primary" grow lang={labelLocale} disabled={!selected} onClick={confirm}>
+      <Button
+        variant="primary"
+        grow
+        lang={labelLocale}
+        disabled={!selected}
+        data-sense-condition={selected ? undefined : CHOOSE_LANGUAGE}
+        onClick={confirm}
+      >
         {translate(labelLocale, 'language.continue')}
       </Button>
     </section>
@@ -112,6 +120,7 @@ export function LanguageScreen() {
             className="k-language__choice"
             lang={code}
             disabled={!isTranslated(code)}
+            data-sense-condition={isTranslated(code) ? undefined : LANGUAGE_UNAVAILABLE}
             aria-pressed={isTranslated(code) ? selected === code : undefined}
             onClick={isTranslated(code) ? () => select(code) : undefined}
           >

@@ -1,3 +1,7 @@
+import type { DisabledCondition } from '../../adaptation/rules/targetedHelp.data';
+
+const MAX_REACHED: DisabledCondition = 'max-quantity';
+
 interface Props {
   value: number;
   onChange: (next: number) => void;
@@ -17,7 +21,7 @@ export function QtyStepper({
   increaseLabel,
 }: Props) {
   return (
-    <div className="qty" role="group">
+    <div className="qty" role="group" data-sense-repeatable>
       <button
         type="button"
         className="qty__btn"
@@ -35,6 +39,7 @@ export function QtyStepper({
         className="qty__btn"
         aria-label={increaseLabel}
         disabled={value >= max}
+        data-sense-condition={value >= max ? MAX_REACHED : undefined}
         onClick={() => onChange(value + 1)}
       >
         +

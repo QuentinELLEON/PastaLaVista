@@ -1,0 +1,86 @@
+/* Conseil ciblé (A15) : discret, dans le flux, entre le contenu et la barre d'action */
+.targeted-help-live {
+  flex: none;
+}
+.targeted-help {
+  margin: 0 12px 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 3px solid var(--green);
+  border-radius: 16px;
+  background: var(--green-soft);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  animation: plv-rise var(--adapt-ms) var(--adapt-ease) both;
+}
+.targeted-help__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.targeted-help .btn {
+  --btn-h: 44px;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+.targeted-help__recap {
+  max-height: 140px;
+  overflow-y: auto;
+  list-style: none;
+  font-weight: 600;
+}
+.targeted-help__recap li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+/* Borne : texte et cibles à la taille d'un écran debout */
+.kiosk .targeted-help {
+  margin: 0 22px 14px;
+  padding: 12px 16px;
+  font-size: 24px;
+}
+.kiosk .targeted-help .btn {
+  --btn-h: 72px;
+  min-height: 72px;
+  min-width: 180px;
+  font-size: 22px;
+}
+.kiosk .targeted-help__recap {
+  max-height: 180px;
+}
+
+/* Retour visuel des appuis répétés : une onde qui s'efface, jamais un obstacle */
+.tap-echo {
+  position: fixed;
+  z-index: 50;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 4px solid var(--green);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: plv-tap-echo 900ms ease-out both;
+}
+@keyframes plv-tap-echo {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-echo {
+    display: none;
+  }
+}
