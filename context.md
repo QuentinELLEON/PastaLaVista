@@ -24,8 +24,11 @@ If this file conflicts with the instructors' PDFs (`subject_definition/`), the P
 16. Glossary (FR/EN)
 17. Open questions, risks, assumptions
 18. Do and don't for AI agents
+19. Team notes of 2026-11-30 and consolidated design
 
 ---
+
+> **Read section 19 too.** It records the team notes of 2026-11-30, the consolidated design in `docs/conception/`, and where older sections are out of date.
 
 ## 1. Project identity and rules of engagement
 
@@ -126,6 +129,7 @@ Source: `IHMAdaptativesCours1-20262027.pdf`.
 | 2026-11-23 | High-fidelity prototype built in a Claude Design canvas and exported as a standalone HTML file |
 | 2026-11-23 | Human docs in French, AI files in English; never AI co-author; never push to `main` |
 | 2026-11-23 | Help is offered; with no answer the UI stays on the current journey. |
+| 2026-11-30 | Team notes added (section 19) and a consolidated design written in `docs/conception/`. Team decided D1-D11 (section 19.6). D5 supersedes the 2026-11-26 rule that language is independent of the score |
 | 2026-11-26 | The kiosk offers help in a modal as soon as interaction signals reach the threshold. Language is independent of the score. Guidance starts after acceptance. |
 | 2026-11-23 | **Full-stack implementation**: npm-workspaces monorepo (`apps/web`, `apps/api`, `packages/shared`), TypeScript strict everywhere, Fastify API, no database yet (in-memory repositories behind domain ports), Vitest. See section 12 and `docs/architecture.md` |
 
@@ -610,3 +614,64 @@ The standalone HTML started as a canvas export and includes local interaction de
 **Do:** read this file and the relevant code first; keep the standard UI working without adaptation; express adaptation as data; reuse components; write docs for humans in French and AI files in English; verify and report honestly; ask on open questions.
 
 **Don't:** add an AI co-author; push or commit on `main`; build the Environment axis; hard-code thresholds in components; invent menu items as if real; modify `subject_definition/`; add unrequested features, dependencies or documentation; present assumptions as facts.
+
+## 19. Team notes of 2026-11-30 and consolidated design
+
+### 19.1 Where the design lives
+
+`docs/conception/` (French) is the consolidated entry point: `README.md` (index and status of older docs), `01-contexte` (current state and code gaps E1-E13), `02-adaptations` (user-model dimensions, adaptation sheets A01-A17, compositions), `03-detection` (signals, identification delays, KLM/GOMS, inference limits), `04-parcours` (phone to kiosk), `05-alimentation` (nutrition, allergens, diets), `06-camera-vie-privee`, `07-architecture` (target architecture and migration), `08-soutenance` (before/after, oral), `09-reste-a-faire` (note coverage N01-N26, open decisions D1-D11, work packages L01-L24).
+
+**Status:** design. Nothing in it is implemented unless marked done. Decisions D1-D11 were made by the team on 2026-11-30 (19.6); thresholds remain hypotheses and D3 awaits the instructors. GitHub issues are to be created in a later step, one per validated work package, each with a self-contained implementation prompt as its description (template in `09-reste-a-faire.md`, section 6). Do not create them before the user asks.
+
+### 19.2 Team notes (translated; the user's own requests)
+
+- Gluten-free option; whole-wheat pasta; favourites list; flags for languages; more adaptations for the regular customer.
+- How long does identification take? Signals: time before first tap, mean time between actions, time on one screen, back-and-forth between screens or products, missed or repeated taps, non-French language, no scanned QR (guest). **Use KLM** and compare with GOMS-KLM.
+- Besides calories: allergens and dietary regime.
+- Discover user information without being told and adapt interactions dynamically and passively (interests, specific needs); asking the user is also allowed.
+- No click and collect.
+- Adapt an order started on the phone; make validating a pre-prepared order very easy; do not confuse Jérémy's **in-progress order** with **re-ordering a past order**.
+- Pictures for flags and every dish.
+- Camera looking at the customer's face to recommend meals.
+- Track time per screen (is scrolling hesitation?), errors and back navigation, up-and-down scrolling without leaving the page; time spent on a section to suggest dishes by presumed diet (veggie, carnivore and beef/creatine, halal, poultry, gluten/lactose/egg/soy free); error detection.
+- Use the webcam to tell whether the customer is accompanied, then subtly (without saying so) propose multi-dish offers, e.g. 2 mains and 2 drinks cheaper than separately.
+- Refactor the app and the suggestion system around the user.
+- For the oral: why each adaptation exists; before/after (standard vs hurried, standard vs logged in, standard vs protein information, etc.); present clearly each adaptation's role and need, never mixing up **logged in** and **in a hurry**.
+- All food shows kcal and protein on a toggle, also offered from the "?" button.
+
+### 19.3 Key proposals (see the French docs for detail)
+
+- Replace the single `UiConfig.profile` notion as the description of a customer with **independent facets**: identity, pace, guidance, language, nutrition display, dietary filters, affinities, party, plus device, order state and accessibility. Each facet has a source (`explicit` > `account` > `inferred` > `default`), a confidence and evidence.
+- Target front layers: `sensing/`, `usermodel/`, `adaptation/`, `suggestion/`.
+- Never infer health or religious information (allergens, gluten, lactose, halal); explicit filters only. A session-only veggie/meat tendency is allowed for suggestions (D4, safeguards in `03-detection.md` section 6). No face analysis for recommendations (D1). Presence detection only as an on-device, announced, optional head-count with a button fallback (D2, D3).
+- KLM gives an expert error-free baseline, not a novice classifier. Touch timings are unverified hypotheses (choice tap 2.65 s, anticipated confirmation 1.30 s).
+
+### 19.4 Verified code gaps (2026-11-30)
+
+- E1 (kept on purpose, D11): slowness alone scores 0.4, below the 0.6 threshold, so a slow but accurate customer is never offered help. E2: waiting before the first tap changes nothing. (Both reproduced with a temporary test.)
+- E5: rule RU2 forces the express journey on every regular and overrides accepted guidance, mixing identity with hurry.
+- E7/E8: the phone draft carries the cart but not the plate being composed; the kiosk cannot re-edit a retrieved line.
+- Full list: `docs/conception/01-contexte.md`, section 5.
+
+### 19.5 Corrections to earlier sections
+
+Sections 1, 11.5, 11.7, 15 and 17 predate later changes. Current code: `main` has merged pull requests 1, 2, 3 and 5; `/kiosk` opens on the language choice and the home is `/kiosk/home`; a favourites screen exists (`/kiosk/favorites`) fed by `recentOrders`; the kiosk "?" opens contextual help topics; product art is `ProductPhoto` with 21 licensed WebP photos (`BowlIllustration` was removed). The on-screen rendering of the 2026-11-30 changes has not been visually verified.
+
+### 19.6 Team decisions (2026-11-30)
+
+| ID | Decision |
+|---|---|
+| D1 | No face analysis to recommend meals |
+| D2 | Presence: simulator first, then on-device webcam head-count, announced and optional, with an "Are you several?" button fallback |
+| D3 | Present the accompanied customer under the Users axis; **to be confirmed by the instructors**, drop it if refused |
+| D4 | Infer product affinities and a veggie or meat tendency: suggestions only, never a filter, nothing hidden, no label on screen, session only. Never halal, allergies, gluten, lactose or veganism |
+| D5 | Non-French language adds a small bonus to the guidance score (0.1, hypothesis). It must stay below 0.2 to respect D11. Supersedes the 2026-11-26 decision. Not implemented yet |
+| D6 | Fast gestures make the kiosk **offer** the hurried mode; it applies only after acceptance. Regulars are no longer put in express automatically |
+| D7 | Duo offer: 10 % off 2 mains + 2 drinks, price computed by the API |
+| D8 | No click and collect: nothing remote; payment and kitchen launch at the kiosk only, no pickup time |
+| D9 | Products excluded by a dietary filter stay visible and flagged; adding needs confirmation; never suggested |
+| D10 | Add one gluten-free pasta to the mock menu, with photo and "may contain" information (photo download needs the user's approval) |
+| D11 | Slowness alone never triggers the help offer; at least one back or missed tap is also required |
+
+Where they conflict, these decisions **supersede** sections 7.4 and 7.5 (guidance score, regular journey) and rules RU2 and RU4 of section 10. The code on `main` still implements the previous behaviour until the corresponding work packages (L02, L04, L17) are done.
+
