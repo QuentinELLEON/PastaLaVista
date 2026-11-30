@@ -32,8 +32,16 @@ API REST JSON, préfixe **`/api/v1`**. Par défaut : `http://localhost:3001`. CO
 | Endpoint | Réponse |
 |---|---|
 | `GET /catalog/categories?locale=` | `{ categories: [{ id, name, sortOrder }] }` |
-| `GET /catalog/products?locale=&kind=&categoryId=` | `{ products: [...] }` : `id, kind, categoryId, name, description, priceCents, kcal, proteinG, xlKcal, xlProteinG, isSlowCarb, compositionItems` (la **nutrition** est dans chaque produit) |
+| `GET /catalog/products?locale=&kind=&categoryId=` | `{ products: [...] }` : `id, kind, categoryId, name, description, priceCents, kcal, proteinG, xlKcal, xlProteinG, isSlowCarb, compositionItems, allergenStatus, allergens, dietTags` |
 | `GET /catalog/compositions?locale=` | `{ compositions: [...] }` : compositions populaires (La Classique, La Veggie, La Protéinée) |
+
+Les deux réponses exposent les mêmes champs alimentaires. Les données du menu de démonstration
+sont fictives. L'équipe doit valider les données par produit avant la fusion.
+
+- `allergenStatus` vaut `declared` pour une déclaration complète et `unknown` si des données manquent. Une déclaration inconnue peut contenir des présences déjà connues. Une liste vide avec `unknown` signifie que l'information est indisponible.
+- `allergens` liste les couples `{ code, presence }`. Les 14 codes correspondent aux catégories de l'[annexe II du règlement INCO](https://eur-lex.europa.eu/eli/reg/2011/1169/oj/fra/pdf). `presence` vaut `contains` ou `may-contain`. Si les deux mentions existent pour un même code, `contains` l'emporte dans le cumul.
+- Les compositions cumulent les allergènes de leurs ingrédients. Le calcul partagé `computeAllergens` couvre également une assiette avec ses options. Un ingrédient sans déclaration complète rend le cumul `unknown`.
+- `dietTags` contient les étiquettes renseignées dans le catalogue (`vegetarian`, `vegan`, `pork-free`, `meat`, `poultry`, `halal`). `halal` exige un champ `certification` renseigné sur la base d'une certification réelle. Le catalogue fictif n'en comporte aucune.
 
 `kind` : `pasta`, `sauce`, `topping`, `extra`, `drink`, `dessert`, `composition`.
 

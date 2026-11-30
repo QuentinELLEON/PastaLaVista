@@ -1,5 +1,12 @@
 import { z } from 'zod';
 import {
+  ALLERGEN_CODES,
+  ALLERGEN_PRESENCES,
+  ALLERGEN_STATUSES,
+  UNCERTIFIED_DIET_CODES,
+  type ProductDietaryData,
+} from './catalog';
+import {
   DRAFT_CODE_DIGITS,
   DRAFT_CODE_PREFIX,
   MAX_CHAT_MESSAGE_LENGTH,
@@ -10,6 +17,19 @@ import { LOCALES } from './locale';
 import { DRAFT_ORIGINS, ORDER_MODES, PAYMENT_METHODS } from './order';
 
 export const localeSchema = z.enum(LOCALES);
+
+export const productDietaryDataSchema = z.object({
+  allergenStatus: z.enum(ALLERGEN_STATUSES),
+  allergens: z.array(
+    z.object({ code: z.enum(ALLERGEN_CODES), presence: z.enum(ALLERGEN_PRESENCES) }),
+  ),
+  dietTags: z.array(
+    z.union([
+      z.object({ code: z.enum(UNCERTIFIED_DIET_CODES) }),
+      z.object({ code: z.literal('halal'), certification: z.string().trim().min(1) }),
+    ]),
+  ),
+}) satisfies z.ZodType<ProductDietaryData>;
 
 // Quatre chiffres (DRAFT_CODE_DIGITS), préfixe « PL » et tiret facultatifs
 const DRAFT_CODE_PATTERN = new RegExp(`^(?:PL-?)?([0-9]{${DRAFT_CODE_DIGITS}})$`);

@@ -11,6 +11,49 @@ export const PRODUCT_KINDS = [
 ] as const;
 export type ProductKind = (typeof PRODUCT_KINDS)[number];
 
+export const ALLERGEN_CODES = [
+  'gluten',
+  'crustaceans',
+  'eggs',
+  'fish',
+  'peanuts',
+  'soy',
+  'milk',
+  'tree-nuts',
+  'celery',
+  'mustard',
+  'sesame',
+  'sulphites',
+  'lupin',
+  'molluscs',
+] as const;
+export const ALLERGEN_STATUSES = ['declared', 'unknown'] as const;
+export const ALLERGEN_PRESENCES = ['contains', 'may-contain'] as const;
+export const UNCERTIFIED_DIET_CODES = [
+  'vegetarian',
+  'vegan',
+  'pork-free',
+  'meat',
+  'poultry',
+] as const;
+
+export interface ProductAllergen {
+  code: (typeof ALLERGEN_CODES)[number];
+  presence: (typeof ALLERGEN_PRESENCES)[number];
+}
+
+export interface AllergenDeclaration {
+  allergenStatus: (typeof ALLERGEN_STATUSES)[number];
+  allergens: ProductAllergen[];
+}
+
+export type DietTag =
+  { code: (typeof UNCERTIFIED_DIET_CODES)[number] } | { code: 'halal'; certification: string };
+
+export interface ProductDietaryData extends AllergenDeclaration {
+  dietTags: DietTag[];
+}
+
 /** Ligne d'une composition populaire : produit de base et quantité. */
 export interface CompositionItem {
   productId: string;
@@ -18,7 +61,7 @@ export interface CompositionItem {
 }
 
 /** Produit localisé tel qu'exposé par l'API (une ligne de table + libellés dans la langue demandée). */
-export interface ProductDto {
+export interface ProductDto extends ProductDietaryData {
   id: string;
   kind: ProductKind;
   categoryId: string | null;

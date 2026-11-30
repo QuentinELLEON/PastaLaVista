@@ -6,6 +6,7 @@ import type {
   OrderLine,
   OrderMode,
   PaymentMethod,
+  ProductDietaryData,
   ProductKind,
   TranslatedText,
 } from '@pastalavista/shared';
@@ -19,7 +20,7 @@ export interface Category {
   translations: TranslatedText[];
 }
 
-export interface Product {
+export interface Product extends ProductDietaryData {
   id: string;
   kind: ProductKind;
   categoryId: string | null;

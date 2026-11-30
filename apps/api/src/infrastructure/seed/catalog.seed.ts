@@ -1,7 +1,8 @@
-import type { ProductKind, TranslatedText } from '@pastalavista/shared';
+import type { ProductAllergen, ProductKind, TranslatedText } from '@pastalavista/shared';
 import type { Category, Product } from '../../domain/entities';
 
-// Données FICTIVES (menu, prix, kcal, protéines). Les textes russes sont à faire relire par un locuteur natif.
+// Données FICTIVES, y compris les allergènes et régimes, à valider par l'équipe avant fusion.
+// Les textes russes sont à faire relire par un locuteur natif.
 
 type Texts = [fr: [string, string], en: [string, string], ru: [string, string]];
 
@@ -71,6 +72,8 @@ interface ProductSeedInput {
   xl?: [kcal: number, proteinG: number];
   slowCarb?: boolean;
   items?: Product['compositionItems'];
+  allergens?: Product['allergens'];
+  dietTags?: Product['dietTags'];
   text: Texts;
 }
 
@@ -88,7 +91,14 @@ function product(order: number, input: ProductSeedInput): Product {
     sortOrder: order,
     translations: texts(input.text),
     compositionItems: input.items ?? [],
+    allergenStatus: input.allergens === undefined ? 'unknown' : 'declared',
+    allergens: input.allergens ?? [],
+    dietTags: input.dietTags ?? [],
   };
+}
+
+function contains(...codes: ProductAllergen['code'][]): ProductAllergen[] {
+  return codes.map((code) => ({ code, presence: 'contains' }));
 }
 
 const COMPOSER = 'cat-composer';
@@ -101,6 +111,8 @@ const seeds: ProductSeedInput[] = [
     kcal: 420,
     proteinG: 14,
     xl: [630, 21],
+    allergens: [...contains('gluten'), { code: 'eggs', presence: 'may-contain' }],
+    dietTags: [{ code: 'vegetarian' }, { code: 'vegan' }, { code: 'pork-free' }],
     text: [
       ['Penne', 'Pâtes tubulaires classiques'],
       ['Penne', 'Classic tube-shaped pasta'],
@@ -115,6 +127,8 @@ const seeds: ProductSeedInput[] = [
     kcal: 410,
     proteinG: 14,
     xl: [615, 21],
+    allergens: contains('gluten'),
+    dietTags: [{ code: 'vegetarian' }, { code: 'vegan' }, { code: 'pork-free' }],
     text: [
       ['Spaghetti', 'Longues pâtes fines'],
       ['Spaghetti', 'Long thin pasta'],
@@ -129,6 +143,8 @@ const seeds: ProductSeedInput[] = [
     kcal: 430,
     proteinG: 15,
     xl: [645, 22],
+    allergens: contains('gluten', 'eggs'),
+    dietTags: [{ code: 'vegetarian' }, { code: 'pork-free' }],
     text: [
       ['Tagliatelle', 'Rubans de pâtes larges'],
       ['Tagliatelle', 'Wide ribbon pasta'],
@@ -143,6 +159,8 @@ const seeds: ProductSeedInput[] = [
     kcal: 480,
     proteinG: 19,
     xl: [720, 28],
+    allergens: contains('gluten'),
+    dietTags: [{ code: 'vegetarian' }, { code: 'vegan' }, { code: 'pork-free' }],
     slowCarb: true,
     text: [
       ['Complètes', 'Pâtes complètes : sucres lents'],
@@ -157,6 +175,8 @@ const seeds: ProductSeedInput[] = [
     priceCents: 0,
     kcal: 80,
     proteinG: 2,
+    allergens: [],
+    dietTags: [{ code: 'vegetarian' }, { code: 'vegan' }, { code: 'pork-free' }],
     text: [
       ['Tomate basilic', 'Sauce tomate et basilic, incluse'],
       ['Tomato basil', 'Tomato and basil sauce, included'],
@@ -170,6 +190,8 @@ const seeds: ProductSeedInput[] = [
     priceCents: 100,
     kcal: 250,
     proteinG: 14,
+    allergens: contains('celery'),
+    dietTags: [{ code: 'meat' }, { code: 'pork-free' }],
     text: [
       ['Bolognaise', 'Sauce tomate et bœuf haché'],
       ['Bolognese', 'Tomato and minced beef sauce'],
@@ -183,6 +205,7 @@ const seeds: ProductSeedInput[] = [
     priceCents: 100,
     kcal: 190,
     proteinG: 4,
+    allergens: [...contains('milk'), { code: 'tree-nuts', presence: 'may-contain' }],
     text: [
       ['Pesto', 'Basilic, pignons et parmesan'],
       ['Pesto', 'Basil, pine nuts and parmesan'],
@@ -196,6 +219,7 @@ const seeds: ProductSeedInput[] = [
     priceCents: 100,
     kcal: 210,
     proteinG: 4,
+    allergens: contains('milk'),
     text: [
       ['Crème champignons', 'Sauce crémeuse aux champignons'],
       ['Mushroom cream', 'Creamy mushroom sauce'],
@@ -209,6 +233,8 @@ const seeds: ProductSeedInput[] = [
     priceCents: 250,
     kcal: 165,
     proteinG: 31,
+    allergens: [],
+    dietTags: [{ code: 'poultry' }, { code: 'pork-free' }],
     text: [
       ['Poulet grillé', 'Blanc de poulet grillé'],
       ['Grilled chicken', 'Grilled chicken breast'],
@@ -222,6 +248,7 @@ const seeds: ProductSeedInput[] = [
     priceCents: 200,
     kcal: 110,
     proteinG: 24,
+    allergens: contains('fish'),
     text: [
       ['Thon', 'Thon au naturel'],
       ['Tuna', 'Tuna in its own juice'],
@@ -235,6 +262,8 @@ const seeds: ProductSeedInput[] = [
     priceCents: 100,
     kcal: 78,
     proteinG: 6,
+    allergens: contains('eggs'),
+    dietTags: [{ code: 'vegetarian' }, { code: 'pork-free' }],
     text: [
       ['Œuf', 'Un œuf dur'],
       ['Egg', 'One hard-boiled egg'],
@@ -248,6 +277,7 @@ const seeds: ProductSeedInput[] = [
     priceCents: 150,
     kcal: 85,
     proteinG: 6,
+    allergens: contains('milk'),
     text: [
       ['Mozzarella', 'Boules de mozzarella'],
       ['Mozzarella', 'Mozzarella pearls'],
@@ -261,6 +291,8 @@ const seeds: ProductSeedInput[] = [
     priceCents: 150,
     kcal: 60,
     proteinG: 2,
+    allergens: [],
+    dietTags: [{ code: 'vegetarian' }, { code: 'vegan' }, { code: 'pork-free' }],
     text: [
       ['Légumes grillés', 'Courgette, poivron, aubergine'],
       ['Grilled vegetables', 'Zucchini, pepper, aubergine'],
@@ -274,6 +306,7 @@ const seeds: ProductSeedInput[] = [
     priceCents: 50,
     kcal: 40,
     proteinG: 4,
+    allergens: contains('milk'),
     text: [
       ['Parmesan', 'Parmesan râpé'],
       ['Parmesan', 'Grated parmesan'],
@@ -287,6 +320,7 @@ const seeds: ProductSeedInput[] = [
     priceCents: 150,
     kcal: 150,
     proteinG: 3,
+    allergens: contains('gluten', 'milk'),
     text: [
       ['Pain à l’ail', 'Deux tranches de pain à l’ail'],
       ['Garlic bread', 'Two slices of garlic bread'],
@@ -300,6 +334,7 @@ const seeds: ProductSeedInput[] = [
     priceCents: 150,
     kcal: 0,
     proteinG: 0,
+    allergens: [],
     text: [
       ['Eau', 'Eau plate 50 cl'],
       ['Water', 'Still water 50 cl'],
@@ -326,6 +361,7 @@ const seeds: ProductSeedInput[] = [
     priceCents: 200,
     kcal: 110,
     proteinG: 2,
+    allergens: [],
     text: [
       ['Jus d’orange', 'Jus d’orange pressé 33 cl'],
       ['Orange juice', 'Pressed orange juice 33 cl'],

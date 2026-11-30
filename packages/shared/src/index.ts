@@ -1,4 +1,5 @@
 export * from './adaptation';
+export * from './allergens';
 export * from './api';
 export * from './catalog';
 export * from './constants';

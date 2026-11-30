@@ -227,6 +227,9 @@ describe('API : parcours smartphone -> borne (intégration HTTP)', () => {
       kcal: 165,
       proteinG: 31,
       priceCents: 250,
+      allergenStatus: 'declared',
+      allergens: [],
+      dietTags: [{ code: 'poultry' }, { code: 'pork-free' }],
     });
     const compositions = await app.inject({
       method: 'GET',
@@ -237,6 +240,19 @@ describe('API : parcours smartphone -> borne (intégration HTTP)', () => {
       'La Veggie',
       'La Protéinée',
     ]);
+    expect(compositions.json().compositions[0]).toMatchObject({
+      id: 'comp-classique',
+      allergenStatus: 'declared',
+      allergens: [
+        { code: 'gluten', presence: 'contains' },
+        { code: 'eggs', presence: 'may-contain' },
+      ],
+      dietTags: [],
+    });
+    const drinks = await app.inject({ method: 'GET', url: `${API}/catalog/products?kind=drink` });
+    expect(drinks.json().products).toContainEqual(
+      expect.objectContaining({ id: 'drink-limonade', allergenStatus: 'unknown', allergens: [] }),
+    );
     const categories = await app.inject({
       method: 'GET',
       url: `${API}/catalog/categories?locale=en`,
