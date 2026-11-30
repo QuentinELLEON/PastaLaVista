@@ -17,6 +17,9 @@ import type {
   UiConfig,
 } from '@pastalavista/shared';
 import { ADAPTATION_TICK_MS } from '../../shared/constants';
+import { attachInteractionListeners } from '../../sensing/interaction/domListeners';
+import { InteractionProvider } from '../../sensing/interaction/InteractionContext';
+import { InteractionRecorder } from '../../sensing/interaction/interactionRecorder';
 import { useUserModel } from '../../usermodel/provider/useUserModel';
 import { INITIAL_HYSTERESIS, computeGuidanceScore, nextGuidanceState } from '../context/guidance';
 import { SignalCollector } from '../context/signalCollector';
@@ -71,6 +74,7 @@ interface Props {
   children: ReactNode;
   engine?: AdaptationEngine;
   collector?: SignalCollector;
+  recorder?: InteractionRecorder;
   now?: () => number;
 }
 
@@ -85,8 +89,11 @@ export function AdaptationProvider({
   children,
   engine = defaultEngine,
   collector,
+  recorder,
   now = Date.now,
 }: Props) {
+  const ownRecorder = useMemo(() => recorder ?? new InteractionRecorder(now), [recorder, now]);
+  useEffect(() => attachInteractionListeners(ownRecorder), [ownRecorder]);
   const ownCollector = useMemo(() => collector ?? new SignalCollector(now), [collector, now]);
   const [signals, setSignals] = useState(() => ownCollector.snapshot());
   const [inferred, setInferred] = useState<Guidance>({ score: 0, mode: 'standard' });
@@ -125,10 +132,11 @@ export function AdaptationProvider({
 
   const markStepBoundary = useCallback(
     (screenId: string) => {
+      ownRecorder.enterScreen(screenId);
       ownCollector.enterScreen(screenId);
       setAppliedMode(inferredRef.current.mode);
     },
-    [ownCollector],
+    [ownCollector, ownRecorder],
   );
   const commitNow = useCallback(
     (mode?: GuidanceMode) => setAppliedMode(mode ?? inferredRef.current.mode),
@@ -150,11 +158,12 @@ export function AdaptationProvider({
   );
 
   const resetGuidance = useCallback(() => {
+    ownRecorder.reset();
     resetUserModel();
     hysteresis.current = INITIAL_HYSTERESIS;
     setInferred({ score: 0, mode: 'standard' });
     setAppliedMode('standard');
-  }, [resetUserModel]);
+  }, [ownRecorder, resetUserModel]);
 
   const context = useMemo<Context>(
     () => ({
@@ -197,7 +206,11 @@ export function AdaptationProvider({
     [decision, context, inferred, ownCollector, markStepBoundary, commitNow, resetGuidance],
   );
 
-  return <AdaptationContext.Provider value={value}>{children}</AdaptationContext.Provider>;
+  return (
+    <AdaptationContext.Provider value={value}>
+      <InteractionProvider recorder={ownRecorder}>{children}</InteractionProvider>
+    </AdaptationContext.Provider>
+  );
 }
 
 export function useAdaptation(): AdaptationValue {

@@ -5,6 +5,7 @@ import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/Adapt
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
 import { POPULAR_CATEGORY_ID, productsOfCategory } from '../../../domain/catalog/catalog';
 import { DEMO_ACCOUNTS } from '../../../mock/demoAccounts';
+import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
 import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
@@ -185,6 +186,7 @@ export function PhoneMenu() {
   const count = cartItemCount(state.cart);
   const categories = catalog.categories.filter((category) => category.id !== 'cat-composer');
   const products = productsOfCategory(catalog, active);
+  const sectionRef = useSectionSensing(`menu:${active}`);
   return (
     <PhoneLayout
       footer={
@@ -219,7 +221,11 @@ export function PhoneMenu() {
       {products.length === 0 ? (
         <p className="p-sub">{t('menu.empty')}</p>
       ) : (
-        products.map((product) => <ProductRow key={product.id} product={product} />)
+        <div className="p-list" ref={sectionRef}>
+          {products.map((product) => (
+            <ProductRow key={product.id} product={product} />
+          ))}
+        </div>
       )}
     </PhoneLayout>
   );

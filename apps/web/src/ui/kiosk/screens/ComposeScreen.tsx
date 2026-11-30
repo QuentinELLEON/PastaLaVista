@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
 import { formatNumber, formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
@@ -21,6 +22,7 @@ export function ComposeScreen() {
   const navigate = useNavigate();
   const composer = useComposer();
   useStepBoundary(`compose:${composer.step}`);
+  const sectionRef = useSectionSensing(`compose:${composer.step}`);
 
   const entries = composer.steps.map((step, index) => ({
     id: step,
@@ -130,13 +132,15 @@ export function ComposeScreen() {
           </p>
         </section>
       ) : (
-        <PlateStepChoices
-          step={composer.step}
-          plate={composer.plate}
-          catalog={catalog}
-          config={config}
-          onPatch={composer.patch}
-        />
+        <div className="k-section" ref={sectionRef}>
+          <PlateStepChoices
+            step={composer.step}
+            plate={composer.plate}
+            catalog={catalog}
+            config={config}
+            onPatch={composer.patch}
+          />
+        </div>
       )}
     </KioskLayout>
   );
