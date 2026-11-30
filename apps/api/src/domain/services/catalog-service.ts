@@ -1,4 +1,5 @@
 import {
+  computeAllergens,
   DEFAULT_LOCALE,
   indexProducts,
   type CategoryDto,
@@ -40,6 +41,9 @@ export function toProductDto(product: Product, locale: Locale): ProductDto {
     isSlowCarb: product.isSlowCarb,
     sortOrder: product.sortOrder,
     compositionItems: product.compositionItems.map((item) => ({ ...item })),
+    allergenStatus: product.allergenStatus,
+    allergens: product.allergens.map((allergen) => ({ ...allergen })),
+    dietTags: product.dietTags.map((tag) => ({ ...tag })),
   };
 }
 
@@ -62,11 +66,19 @@ export class CatalogService {
 
   async listProducts(locale: Locale, filter: ProductFilter = {}): Promise<ProductDto[]> {
     const products = await this.products.list();
+    const byId = new Map(products.map((product) => [product.id, product]));
     return products
       .filter((p) => (filter.kind ? p.kind === filter.kind : true))
       .filter((p) => (filter.categoryId ? p.categoryId === filter.categoryId : true))
       .sort((a, b) => a.sortOrder - b.sortOrder)
-      .map((product) => toProductDto(product, locale));
+      .map((product) =>
+        toProductDto(
+          product.kind === 'composition'
+            ? { ...product, ...computeAllergens({ productId: product.id, options: [] }, byId) }
+            : product,
+          locale,
+        ),
+      );
   }
 
   /** Compositions populaires (produits de type « composition »). */

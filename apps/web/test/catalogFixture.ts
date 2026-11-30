@@ -2,6 +2,9 @@ import type { ProductDto } from '@pastalavista/shared';
 import { buildCatalog, type Catalog } from '../src/domain/catalog/catalog';
 
 const base: Omit<ProductDto, 'id' | 'kind' | 'name'> = {
+  allergenStatus: 'unknown',
+  allergens: [],
+  dietTags: [],
   categoryId: 'cat-composer',
   description: '',
   priceCents: 0,
