@@ -1,9 +1,12 @@
+import {
+  IGNORED_ZONES_SELECTOR,
+  INTERACTIVE_SELECTOR,
+} from '../../sensing/interaction/sensing.config';
 import { THRESHOLDS, type Thresholds } from '../rules/thresholds.config';
 import type { Signals } from './types';
 
 export type Listener = () => void;
 
-const INTERACTIVE_SELECTOR = 'button, a, input, select, textarea, label, [role="button"]';
 const BACK_SELECTOR = '[data-signal="back"]';
 
 /**
@@ -63,7 +66,7 @@ export class SignalCollector {
   /** Classe un appui : bouton (action, éventuellement retour) ou zone morte (tap raté). */
   handlePointerTarget(target: EventTarget | null): void {
     if (!(target instanceof Element)) return;
-    if (target.closest('[data-dev-tools], [data-help-offer], [data-inactivity-warning]')) return;
+    if (target.closest(IGNORED_ZONES_SELECTOR)) return;
     if (!target.closest(INTERACTIVE_SELECTOR)) {
       this.recordMissedTap();
       return;

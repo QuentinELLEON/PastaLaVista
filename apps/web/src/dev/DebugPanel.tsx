@@ -5,6 +5,7 @@ import { THRESHOLDS } from '../adaptation/rules/thresholds.config';
 import { authApi } from '../services/api';
 import { useSession } from '../state/SessionProvider';
 import { useDeviceOverride } from './DeviceOverride';
+import { InteractionEvents } from './InteractionEvents';
 import './debug.css';
 
 const SLOW_RATIO = THRESHOLDS.slowness.factor + 1;
@@ -132,6 +133,7 @@ export default function DebugPanel() {
             <dt>Règles</dt>
             <dd>{firedRuleIds.join(', ') || '—'}</dd>
           </dl>
+          <InteractionEvents />
           <details>
             <summary>UiConfig</summary>
             <pre>{JSON.stringify(config, null, 1)}</pre>

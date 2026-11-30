@@ -9,6 +9,7 @@ import {
   POPULAR_CATEGORY_ID,
   productsOfCategory,
 } from '../../../domain/catalog/catalog';
+import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
 import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
@@ -110,6 +111,7 @@ export function MenuScreen() {
     );
   };
 
+  const sectionRef = useSectionSensing(`menu:${active}`);
   const products = productsOfCategory(catalog, active);
   const activeName = catalog.categories.find((category) => category.id === active)?.name;
 
@@ -148,7 +150,7 @@ export function MenuScreen() {
       }
     >
       <h1 className="k-title">{activeName}</h1>
-      <div className="k-grid">
+      <div className="k-grid" ref={sectionRef}>
         {products.map(tile)}
         {active === POPULAR_CATEGORY_ID ? (
           <ProductTile
