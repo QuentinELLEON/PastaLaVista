@@ -6,6 +6,7 @@ import type {
   HelpAnswer,
   Locale,
 } from '@pastalavista/shared';
+import type { UserModel } from '../../usermodel/facets/types';
 
 /** Délai entre deux actions du client, avec le délai de référence de l'écran où il a été mesuré. */
 export interface ActionDelay {
@@ -21,8 +22,13 @@ export interface Signals {
   screenDwellMs: number;
 }
 
-/** Contexte d'usage normalisé : entrée du moteur d'adaptation. */
+/**
+ * Contexte d'usage normalisé : entrée du moteur d'adaptation. Il réunit les observations
+ * et `user`, le modèle à dimensions indépendantes qui en est déduit. Le dispositif,
+ * l'état de la commande et l'accessibilité restent à côté de ce modèle.
+ */
 export interface Context {
+  user: UserModel;
   device: Device;
   language: Locale;
   customerId: string | null;

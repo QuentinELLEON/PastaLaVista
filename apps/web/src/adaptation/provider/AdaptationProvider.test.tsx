@@ -155,6 +155,23 @@ describe('AdaptationProvider : continuité de l’expérience', () => {
     expect(api.context.guidanceMode).toBe('standard');
   });
 
+  it('expose le modèle utilisateur de la session et l’oublie à la remise à zéro', () => {
+    const regular = { ...baseInputs, customerId: 'cust-jeremy', customerOrderCount: 5 };
+    const { rerender } = renderProvider(regular);
+    expect(api.context.user.identity.value).toBe('regular');
+    const identifiedAt = api.context.user.identity.since;
+
+    now += 5000;
+    act(() => api.resetGuidance());
+    rerender(
+      <AdaptationProvider inputs={baseInputs} now={() => now}>
+        <Probe />
+      </AdaptationProvider>,
+    );
+    expect(api.context.user.identity).toMatchObject({ value: 'guest', source: 'default' });
+    expect(api.context.user.identity.since).toBeGreaterThan(identifiedAt);
+  });
+
   it('préserve l’état saisi quand la configuration change (aucun remontage)', () => {
     const { rerender } = renderProvider(baseInputs);
     const input = screen.getByTestId('typed') as HTMLInputElement;

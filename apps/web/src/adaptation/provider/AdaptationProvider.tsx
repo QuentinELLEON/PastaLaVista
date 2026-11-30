@@ -17,6 +17,7 @@ import type {
   UiConfig,
 } from '@pastalavista/shared';
 import { ADAPTATION_TICK_MS } from '../../shared/constants';
+import { useUserModel } from '../../usermodel/provider/useUserModel';
 import { INITIAL_HYSTERESIS, computeGuidanceScore, nextGuidanceState } from '../context/guidance';
 import { SignalCollector } from '../context/signalCollector';
 import type { Context } from '../context/types';
@@ -60,6 +61,10 @@ export interface AdaptationValue {
 
 const AdaptationContext = createContext<AdaptationValue | null>(null);
 const defaultEngine = new StaticRulesEngine();
+const USER_MODEL_CONFIG = {
+  regularMinOrders: THRESHOLDS.regularMinOrders,
+  guidanceEnterScore: THRESHOLDS.guidance.enterScore,
+};
 
 interface Props {
   inputs: AdaptationInputs;
@@ -130,14 +135,30 @@ export function AdaptationProvider({
     [],
   );
 
+  const { user, reset: resetUserModel } = useUserModel(
+    {
+      device: inputs.device,
+      language: inputs.language,
+      customerId: inputs.customerId,
+      customerOrderCount: inputs.customerOrderCount,
+      helpAnswer: inputs.helpAnswer,
+      guidanceScore: inferred.score,
+      guidanceMode: appliedMode,
+    },
+    USER_MODEL_CONFIG,
+    now,
+  );
+
   const resetGuidance = useCallback(() => {
+    resetUserModel();
     hysteresis.current = INITIAL_HYSTERESIS;
     setInferred({ score: 0, mode: 'standard' });
     setAppliedMode('standard');
-  }, []);
+  }, [resetUserModel]);
 
   const context = useMemo<Context>(
     () => ({
+      user,
       device: inputs.device,
       language: inputs.language,
       customerId: inputs.customerId,
@@ -151,7 +172,7 @@ export function AdaptationProvider({
       handoverReceived: inputs.handoverReceived,
       draftProblem: inputs.draftProblem,
     }),
-    [inputs, signals, inferred.score, appliedMode],
+    [user, inputs, signals, inferred.score, appliedMode],
   );
 
   const decision = useMemo(() => {
