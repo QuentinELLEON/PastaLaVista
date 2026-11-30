@@ -2,13 +2,14 @@ import { DEFAULT_LOCALE, type Locale } from '@pastalavista/shared';
 import { arbitrate } from './arbitration/arbitrate';
 import { detectGuidance, type GuidanceObservation } from './detectors/guidance';
 import { detectIdentity } from './detectors/identity';
+import { detectPace, type PaceThresholds } from './detectors/pace';
+import type { ActionDelay } from './detectors/actionTiming';
 import { defaultFacet, facet } from './facets/facet';
 import type {
   Facet,
   FacetName,
   Guidance,
   NutritionDisplay,
-  Pace,
   Party,
   UserModel,
 } from './facets/types';
@@ -19,12 +20,14 @@ export interface UserObservations extends GuidanceObservation {
   customerId: string | null;
   customerOrderCount: number;
   nutritionChoice?: boolean | null;
+  cleanActionDelays?: readonly ActionDelay[];
 }
 
 /** Seuils fournis par la couche d'adaptation, qui les centralise en configuration. */
 export interface UserModelConfig {
   regularMinOrders: number;
   guidanceEnterScore: number;
+  pace: PaceThresholds;
 }
 
 /** La langue de départ n'est pas un choix ; toute autre langue en est un. */
@@ -67,8 +70,12 @@ export function deriveUserModel(
       observations.customerOrderCount,
       config.regularMinOrders,
     ),
-    // Dimensions sans détecteur pour l'instant : valeur de départ
-    pace: defaultFacet<Pace>('free'),
+    pace: detectPace(
+      observations.device,
+      observations.cleanActionDelays,
+      config.pace,
+      previous?.pace,
+    ),
     dietary: defaultFacet({ avoidedAllergens: [], diets: [] }),
     affinities: defaultFacet([]),
     party: defaultFacet<Party>('unknown'),

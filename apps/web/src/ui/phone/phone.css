@@ -70,6 +70,11 @@
   flex-direction: column;
   gap: 16px;
 }
+.p-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 .p-body > * {
   /* Le corps défile : aucun bloc ne doit être écrasé pour tenir dans l'écran */
   flex-shrink: 0;

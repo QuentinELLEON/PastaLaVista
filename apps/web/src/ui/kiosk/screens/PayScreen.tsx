@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PaymentMethod } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartTotals, describeLine } from '../../../domain/cart/cart';
 import { pickUpsell } from '../../../domain/cart/upsell';
 import { formatPrice, formatSurcharge } from '../../../shared/format';
@@ -13,6 +14,7 @@ import { Button } from '../../shared/Button';
 import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { QtyStepper } from '../../shared/QtyStepper';
+import { InProgressBanner } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { KIOSK_PATHS } from '../kioskPaths';
 import { readReturnState } from '../navigationState';
@@ -71,6 +73,7 @@ export function PayScreen() {
         variant="primary"
         style={{ width: 340 }}
         disabled={state.cart.length === 0 || checkout.busy}
+        data-sense-condition={state.cart.length === 0 ? EMPTY_CART : undefined}
         onClick={() => void checkout.pay(savedMode ? 'card' : method, savedMode)}
       >
         {checkout.busy ? t('pay.processing') : t('pay.confirm')}
@@ -86,20 +89,10 @@ export function PayScreen() {
       terminalActive
       variant="wide"
       automaticHelpEnabled={!checkout.busy}
+      inactivityPaused={checkout.busy}
     >
       {retrieved && state.draft ? (
-        <section
-          className="banner-success"
-          aria-label={t('pay.retrievedBanner', { code: state.draft.code })}
-        >
-          <ProductPhoto productId={state.cart[0]?.productId ?? ''} size={92} />
-          <div style={{ flex: 1 }}>
-            <h1 style={{ fontSize: 40, lineHeight: 1.08, color: 'var(--green)' }}>
-              {t('pay.retrievedBanner', { code: state.draft.code })}
-            </h1>
-            <p style={{ fontSize: 26 }}>{t('pay.retrievedSub')}</p>
-          </div>
-        </section>
+        <InProgressBanner draft={state.draft} />
       ) : (
         <h1 className="k-title">{t('pay.title')}</h1>
       )}
@@ -274,6 +267,12 @@ export function PayScreen() {
         <p role="alert" style={{ color: 'var(--red)', fontSize: 26, fontWeight: 800 }}>
           {checkout.error}
         </p>
+      ) : null}
+
+      {retrieved ? (
+        <Button onClick={() => navigate(KIOSK_PATHS.menu)} style={{ height: 72, fontSize: 24 }}>
+          {t('pay.addMore')}
+        </Button>
       ) : null}
 
       {config.dialogue.codeEntryFallback ? (

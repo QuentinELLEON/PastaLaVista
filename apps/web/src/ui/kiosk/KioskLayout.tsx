@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import type { Locale } from '@pastalavista/shared';
 import { THRESHOLDS } from '../../adaptation/rules/thresholds.config';
 import { useAdaptation } from '../../adaptation/provider/AdaptationProvider';
@@ -8,11 +9,13 @@ import { useEndSession } from '../hooks/useEndSession';
 import { useInactivity } from '../hooks/useInactivity';
 import { Button } from '../shared/Button';
 import { NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
+import { TargetedHelp } from '../shared/TargetedHelp';
 import { HelpGuide } from './help/HelpGuide';
 import { useHelpTutorial } from './help/HelpTutorialProvider';
 import { KioskHelpHost } from './help/KioskHelpDialog';
 import { TOPIC_TARGETS } from './help/helpTopics';
 import { StepIndicator, TerminalStrip, TopBar, type KioskStep } from './KioskParts';
+import { KIOSK_PATHS } from './kioskPaths';
 import './kiosk.css';
 import './kiosk-screens.css';
 import './help/help.css';
@@ -75,6 +78,9 @@ interface Props {
   terminalActive?: boolean;
   automaticHelpEnabled?: boolean;
   nutrition?: 'choice' | 'toppings';
+  inactivityPaused?: boolean;
+  /** Question propre à l'écran, par-dessus toute la borne (l'inactivité reste au-dessus). */
+  overlay?: ReactNode;
   /** Écran de choix de la langue : la barre du haut n'affiche que la langue choisie. */
   languageEntry?: { selected: Locale | null };
   /** wide : contenu pleine largeur (sans rail) ; bare : aucun cadre, l'écran gère sa mise en page (accueil). */
@@ -93,7 +99,9 @@ export function KioskLayout({
   terminalActive = false,
   automaticHelpEnabled = true,
   nutrition,
+  inactivityPaused = false,
   languageEntry,
+  overlay,
   variant = 'default',
   children,
 }: Props) {
@@ -101,16 +109,24 @@ export function KioskLayout({
   const { state } = useSession();
   const { config } = useAdaptation();
   const endSession = useEndSession();
+  const { pathname } = useLocation();
   const { tutorial } = useHelpTutorial();
   // Montré depuis un autre écran, le paiement ou la récupération se limite à un aperçu
   const helpPreview =
     (tutorial?.topic === 'payment' || tutorial?.topic === 'retrieve') &&
     tutorial.origin.path !== TOPIC_TARGETS[tutorial.topic].path;
+  const hasCart = state.cart.length > 0;
+  const inactivity = hasCart
+    ? THRESHOLDS.inactivity.withCart
+    : {
+        timeoutMs: config.dialogue.inactivityTimeoutMs,
+        warningMs: THRESHOLDS.inactivity.warningMs,
+      };
   const { secondsLeft, stay } = useInactivity({
-    timeoutMs: config.dialogue.inactivityTimeoutMs,
-    warningMs: THRESHOLDS.inactivity.warningMs,
-    enabled: state.cart.length > 0 || state.customer !== null,
-    onReset: () => endSession(),
+    ...inactivity,
+    enabled:
+      !inactivityPaused && (pathname !== KIOSK_PATHS.start || hasCart || state.customer !== null),
+    onReset: endSession,
   });
   return (
     <NutritionDefault.Provider value={nutrition === 'toppings'}>
@@ -137,9 +153,11 @@ export function KioskLayout({
             {secondsLeft === null ? <KioskHelpHost automaticOffer={automaticHelpEnabled} /> : null}
           </div>
           <HelpGuide />
+          <TargetedHelp suspended={tutorial !== null || secondsLeft !== null} />
           {dock}
           <TerminalStrip active={terminalActive} />
           <StaffNotice />
+          {overlay}
           {secondsLeft !== null ? (
             <InactivityOverlay secondsLeft={secondsLeft} stay={stay} />
           ) : null}

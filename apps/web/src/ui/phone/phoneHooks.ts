@@ -69,6 +69,7 @@ export function usePhoneDraft() {
           code: created.draft.code,
           token: created.token,
           expiresAt: created.draft.expiresAt,
+          createdAt: created.draft.createdAt,
         };
         rememberTicketForDev(created.token);
       } else {

@@ -31,6 +31,8 @@ export function ProductTile({
       type="button"
       className={classes}
       aria-pressed={selected === undefined ? undefined : selected}
+      // Chaque appui sur une tuile « + » ajoute un article : la répétition est voulue
+      data-sense-repeatable={showAdd ? true : undefined}
       onClick={onClick}
     >
       {selected ? (

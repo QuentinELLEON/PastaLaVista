@@ -142,14 +142,17 @@ interface RailProps {
 
 /** Rail de gauche : catégories du menu OU étapes de composition (mêmes composants). */
 export function CategoryRail({ entries, activeId, ariaLabel, onSelect }: RailProps) {
+  const activeIndex = entries.findIndex((entry) => entry.id === activeId);
   return (
     <nav className="k-rail" aria-label={ariaLabel}>
-      {entries.map((entry) => (
+      {entries.map((entry, index) => (
         <button
           key={entry.id}
           type="button"
           className="rail-item"
           data-done={entry.done ? 'true' : undefined}
+          // Seules les étapes numérotées ont un ordre : les catégories du menu n'en ont pas
+          data-sense-back={entry.number !== undefined && index < activeIndex ? 'rail' : undefined}
           aria-current={entry.id === activeId ? 'step' : undefined}
           onClick={() => onSelect(entry.id)}
         >

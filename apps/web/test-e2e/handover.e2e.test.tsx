@@ -162,7 +162,9 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     openApp('/kiosk/retrieve');
     fireEvent.change(await screen.findByLabelText('Code de commande'), { target: { value: code } });
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
-    expect(await screen.findByText(`Commande ${code} retrouvée`)).not.toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Votre commande en cours' })).not.toBeNull();
+    expect(screen.getByText(/Préparée sur votre téléphone à .*Pas encore payée/)).not.toBeNull();
+    expect(screen.getByText(code!, { selector: 'b' })).not.toBeNull();
     expect(screen.getByText('Jérémy M.')).not.toBeNull();
     expect(screen.getByText('Carte •••• 4242')).not.toBeNull();
 
@@ -252,21 +254,23 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     const favorites = await screen.findByRole('button', { name: 'Mes favoris' }, { timeout: 5000 });
     fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
     fireEvent.click(favorites);
-    const reorder = await screen.findAllByRole('button', { name: /^Recommander / });
+    const reorder = await screen.findAllByRole('button', { name: /^Commander à nouveau : / });
     expect(reorder.map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Recommander Penne · 3 commande(s)',
-      'Recommander La Protéinée · 1 commande(s)',
-      'Recommander La Classique · 1 commande(s)',
+      'Commander à nouveau : Penne · 3 commande(s)',
+      'Commander à nouveau : La Protéinée · 1 commande(s)',
+      'Commander à nouveau : La Classique · 1 commande(s)',
     ]);
     for (const favorite of within(screen.getByRole('tabpanel')).getAllByRole('listitem')) {
       expect(within(favorite).getByText(nutritionLine)).toBeTruthy();
     }
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Historique récent' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Déjà commandés' }));
     expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(5);
 
     fireEvent.click(screen.getByRole('tab', { name: 'Les plus commandés' }));
-    fireEvent.click(screen.getAllByRole('button', { name: /^Recommander La Protéinée/ })[0]!);
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /^Commander à nouveau : La Protéinée/ })[0]!,
+    );
     expect((await screen.findAllByText(/13,00/)).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Retour' }));
     expect(await screen.findByRole('tablist')).not.toBeNull();

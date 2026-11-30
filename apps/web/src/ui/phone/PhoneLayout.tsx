@@ -5,6 +5,7 @@ import { useSession } from '../../state/SessionProvider';
 import { HelpPrompt } from '../shared/HelpPrompt';
 import { Icon, Logo } from '../shared/Icon';
 import { NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
+import { TargetedHelp } from '../shared/TargetedHelp';
 import './phone.css';
 
 function PhoneHelp() {
@@ -109,6 +110,7 @@ export function PhoneLayout({ children, footer, fill, showUrlBar, nutrition }: P
           {nutrition && !state.helpRequested ? <NutritionToggle /> : null}
           {children}
         </main>
+        <TargetedHelp />
         {footer ? <div className="p-bar">{footer}</div> : null}
       </div>
     </NutritionDefault.Provider>

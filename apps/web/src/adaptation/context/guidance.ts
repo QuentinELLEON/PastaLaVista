@@ -1,18 +1,11 @@
-import type { GuidanceMode } from '@pastalavista/shared';
+import { DEFAULT_LOCALE, type GuidanceMode, type Locale } from '@pastalavista/shared';
+import { medianActionRatio } from '../../usermodel/detectors/actionTiming';
 import { SCORE_EPSILON, THRESHOLDS, type Thresholds } from '../rules/thresholds.config';
 import type { Signals } from './types';
 
 export interface GuidanceScore {
   score: number;
-  parts: { slowness: number; backAndForth: number; missedTaps: number };
-}
-
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  const low = sorted[middle - 1] ?? 0;
-  const high = sorted[middle] ?? 0;
-  return sorted.length % 2 === 0 ? (low + high) / 2 : high;
+  parts: { slowness: number; backAndForth: number; missedTaps: number; languageBonus: number };
 }
 
 /**
@@ -21,10 +14,8 @@ function median(values: number[]): number {
  */
 export function isSlow(signals: Signals, thresholds: Thresholds = THRESHOLDS): boolean {
   const { windowSize, factor } = thresholds.slowness;
-  if (signals.actionDelays.length < windowSize) return false;
-  const recent = signals.actionDelays.slice(-windowSize);
-  const ratios = recent.map((sample) => sample.delayMs / sample.referenceMs);
-  return median(ratios) > factor;
+  const ratio = medianActionRatio(signals.actionDelays, windowSize);
+  return ratio !== null && ratio > factor;
 }
 
 function saturate(count: number, saturationCount: number): number {
@@ -34,6 +25,7 @@ function saturate(count: number, saturationCount: number): number {
 /** Score de guidage dans [0, 1] à partir des interactions de la session. */
 export function computeGuidanceScore(
   signals: Signals,
+  language: Locale = DEFAULT_LOCALE,
   thresholds: Thresholds = THRESHOLDS,
 ): GuidanceScore {
   const { weights } = thresholds.guidance;
@@ -41,11 +33,15 @@ export function computeGuidanceScore(
     slowness: isSlow(signals, thresholds) ? 1 : 0,
     backAndForth: saturate(signals.backAndForth, thresholds.backAndForth.saturationCount),
     missedTaps: saturate(signals.missedTaps, thresholds.missedTaps.saturationCount),
+    languageBonus: language === DEFAULT_LOCALE ? 0 : thresholds.guidance.languageBonus,
   };
-  const score =
+  const score = Math.min(
+    1,
     parts.slowness * weights.slowness +
-    parts.backAndForth * weights.backAndForth +
-    parts.missedTaps * weights.missedTaps;
+      parts.backAndForth * weights.backAndForth +
+      parts.missedTaps * weights.missedTaps +
+      parts.languageBonus,
+  );
   return { score, parts };
 }
 

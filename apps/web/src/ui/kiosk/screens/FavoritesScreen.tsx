@@ -10,6 +10,7 @@ import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
 import { Button } from '../../shared/Button';
 import { NutritionBadge } from '../../shared/NutritionBadge';
+import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { KIOSK_PATHS } from '../kioskPaths';
 import { returnStateFrom } from '../navigationState';
@@ -69,6 +70,7 @@ export function FavoritesScreen() {
   const { addInputLines } = useCartActions();
   const [active, setActive] = useState<TabId>('mostOrdered');
   const tabs = useRef(new Map<TabId, HTMLButtonElement>());
+  const inProgress = useInProgressOrder();
 
   if (!state.customer) return <Navigate to={KIOSK_PATHS.home} replace />;
   const orders = state.customer.recentOrders;
@@ -117,6 +119,7 @@ export function FavoritesScreen() {
   return (
     <KioskLayout step="choose" variant="wide" dock={dock} nutrition="choice">
       <h1 className="k-title">{t('favorites.title')}</h1>
+      {inProgress ? <InProgressCard /> : null}
       <div className="k-tabs" role="tablist" aria-label={t('favorites.tabs')}>
         {TABS.map((tab, index) => (
           <button

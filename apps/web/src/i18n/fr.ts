@@ -16,7 +16,7 @@ export const fr = {
   'home.alreadyCustomer': 'Déjà client ?',
   'home.scanHint': 'Scannez ce code avec votre téléphone.',
   'home.simulateScan': 'Prototype : toucher pour simuler',
-  'home.retrieve': 'Retrouver ma commande',
+  'home.retrieve': 'Terminer ma commande du téléphone',
   'home.hello': 'Bonjour {name}',
   'home.usual': 'Votre habituelle',
   'home.usualOneTouch': 'Commander en 1 touche',
@@ -96,10 +96,10 @@ export const fr = {
   'pay.where1': 'Appuyez sur « Payer ».',
   'pay.where2': 'Approchez votre carte du terminal en bas.',
   'pay.where3': 'Prenez le ticket avec votre numéro de commande.',
-  'pay.retrievedBanner': 'Commande {code} retrouvée',
-  'pay.retrievedSub': 'Préparée sur votre smartphone. Rien à ressaisir.',
+  'pay.retrievedBanner': 'Votre commande en cours',
+  'pay.retrievedSub': 'Préparée sur votre téléphone à {time}. Pas encore payée.',
   'pay.failed': 'Le paiement a échoué : {message}',
-  'pay.otherOrder': 'Autre commande à retrouver ?',
+  'pay.otherOrder': 'Terminer une autre commande du téléphone ?',
 
   'done.title': 'Merci !',
   'done.number': 'Votre numéro de commande',
@@ -107,7 +107,7 @@ export const fr = {
   'done.pickup': 'Récupérez votre plat au comptoir quand votre numéro est appelé.',
   'done.new': 'Nouvelle commande',
 
-  'retrieve.title': 'Retrouver ma commande',
+  'retrieve.title': 'Terminer ma commande du téléphone',
   'retrieve.hint': 'Présentez le QR code de votre smartphone devant le lecteur.',
   'retrieve.codeTitle': 'Téléphone déchargé ? Saisissez votre code de commande.',
   'retrieve.codeLabel': 'Code de commande',
@@ -119,7 +119,7 @@ export const fr = {
   'retrieve.expired': 'Cette commande a expiré.',
   'retrieve.alreadyPaid': 'Cette commande a déjà été payée.',
   'retrieve.otherKiosk': 'Cette commande a été récupérée sur une autre borne.',
-  'retrieve.generic': 'Impossible de retrouver la commande.',
+  'retrieve.generic': 'Impossible de charger votre commande en cours.',
   'retrieve.restart': 'Recommencer une commande',
 
   'language.title': 'Choisissez votre langue',
@@ -143,6 +143,22 @@ export const fr = {
   'help.staffCalled': 'Un employé arrive.',
   'help.activeTitle': 'L’aide est activée',
 
+  'targetedHelp.repeatedTap': 'Un souci à cet endroit ? Nous pouvons vous aider.',
+  'targetedHelp.choosePasta': 'Pour continuer, touchez d’abord un type de pâtes.',
+  'targetedHelp.chooseSauce': 'Pour continuer, touchez d’abord une sauce.',
+  'targetedHelp.chooseLanguage': 'Pour continuer, touchez d’abord une langue.',
+  'targetedHelp.languageUnavailable':
+    'Cette langue n’est pas encore disponible. Touchez-en une autre.',
+  'targetedHelp.emptyCart': 'Pour continuer, ajoutez d’abord un article à votre commande.',
+  'targetedHelp.maxQuantity': 'Vous avez atteint la quantité maximale.',
+  'targetedHelp.hesitantScroll': 'Vous cherchez quelque chose ?',
+  'targetedHelp.addRemove': 'Besoin de faire le point sur votre commande ?',
+  'targetedHelp.codeFormat':
+    'Exemple de code : {example}, soit {prefix} suivi de {digits} chiffres.',
+  'targetedHelp.openHelp': 'Ouvrir l’aide',
+  'targetedHelp.showRecap': 'Voir ma commande',
+  'targetedHelp.recapEmpty': 'Votre commande est vide pour le moment.',
+
   'inactivity.title': 'Êtes-vous toujours là ?',
   'inactivity.body': 'La commande sera remise à zéro dans {seconds} s.',
   'inactivity.stay': 'Je suis là',
@@ -160,8 +176,8 @@ export const fr = {
   'phone.generateQr': 'Obtenir mon QR code',
   'phone.saving': 'Enregistrement…',
   'phone.draftError': 'Impossible d’enregistrer la commande : {message}',
-  'phone.ticketTitle': 'Votre commande est prête',
-  'phone.ticketHint': 'Présentez ce code à la borne pour payer et lancer la préparation.',
+  'phone.ticketTitle': 'Votre commande en cours',
+  'phone.ticketHint': 'Présentez ce code à la borne pour terminer : paiement puis préparation.',
   'phone.payAtKiosk': 'Le paiement se fait uniquement à la borne.',
   'phone.code': 'Code de commande',
   'phone.expires': 'Valable jusqu’à {time}',
@@ -190,12 +206,12 @@ export const fr = {
   'favorites.title': 'Mes favoris',
   'favorites.tabs': 'Vos plats et commandes',
   'favorites.mostOrdered': 'Les plus commandés',
-  'favorites.history': 'Historique récent',
+  'favorites.history': 'Déjà commandés',
   'favorites.mostOrderedHint': 'Vos plats classés par nombre de commandes.',
-  'favorites.historyHint': 'Vos dernières commandes, de la plus récente à la plus ancienne.',
+  'favorites.historyHint': 'Vos commandes passées, de la plus récente à la plus ancienne.',
   'favorites.orderCount': '{count} commande(s)',
-  'favorites.reorder': 'Recommander',
-  'favorites.reorderLabel': 'Recommander {name} · {meta}',
+  'favorites.reorder': 'Commander à nouveau',
+  'favorites.reorderLabel': 'Commander à nouveau : {name} · {meta}',
   'favorites.backHome': 'Retour à l’accueil',
   'compose.perPortion': '{price} par portion',
   'compose.included': 'Incluse',
@@ -209,7 +225,7 @@ export const fr = {
   'kioskHelp.topic.portion': 'Comment ajouter une portion de plus ?',
   'kioskHelp.topic.nutrition': 'Comment comparer les protéines ?',
   'kioskHelp.topic.payment': 'Où puis-je payer par carte ?',
-  'kioskHelp.topic.retrieve': 'Comment reprendre ma commande du téléphone ?',
+  'kioskHelp.topic.retrieve': 'Comment terminer ma commande du téléphone ?',
   'kioskHelp.return': 'Revenir à ma commande',
   'kioskHelp.guide.sauceEmpty': 'Touchez une sauce, puis passez aux garnitures.',
   'kioskHelp.guide.sauceCurrent':
@@ -224,6 +240,17 @@ export const fr = {
     'Au moment de payer, vérifiez le total, puis approchez votre carte du lecteur indiqué en bas de la borne.',
   'kioskHelp.guide.retrieve':
     'Présentez le QR code de votre smartphone au lecteur. Vous pouvez aussi saisir le code PL-… dans le champ encadré.',
+
+  'pay.addMore': 'Ajouter autre chose',
+  'inProgress.finish': 'Terminer ma commande',
+  'resume.title': 'Cette borne a déjà un panier',
+  'resume.body':
+    'Panier de la borne : {count} article(s), {total}. Que faire avec la commande de votre téléphone ?',
+  'resume.merge': 'Ajouter à ce panier',
+  'resume.replace': 'Remplacer ce panier',
+  'resume.cancel': 'Annuler',
+  'phone.inProgressHint': 'Code {code}. Pas encore payée : terminez-la à la borne.',
+  'phone.showQr': 'Voir mon QR code',
 } as const;
 
 export type DictionaryKey = keyof typeof fr;

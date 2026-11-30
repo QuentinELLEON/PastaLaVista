@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ProductDto } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
 import { POPULAR_CATEGORY_ID, productsOfCategory } from '../../../domain/catalog/catalog';
 import { DEMO_ACCOUNTS } from '../../../mock/demoAccounts';
+import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
 import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
@@ -13,6 +15,7 @@ import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { LanguageGrid } from '../../shared/LanguageGrid';
 import { NutritionBadge } from '../../shared/NutritionBadge';
+import { PhoneInProgressCard } from '../PhoneInProgressCard';
 import { PhoneLayout } from '../PhoneLayout';
 import { useDemoLogin } from '../phoneHooks';
 
@@ -99,6 +102,7 @@ export function PhoneHome() {
           : t('phone.hello')}
       </h1>
       <ModeSwitch />
+      <PhoneInProgressCard />
 
       {config.content.showUsualFirst && usual && usualTotals ? (
         <section className="p-card" aria-label={t('home.usual')}>
@@ -186,6 +190,7 @@ export function PhoneMenu() {
   const count = cartItemCount(state.cart);
   const categories = catalog.categories.filter((category) => category.id !== 'cat-composer');
   const products = productsOfCategory(catalog, active);
+  const sectionRef = useSectionSensing(`menu:${active}`);
   return (
     <PhoneLayout
       nutrition="choice"
@@ -198,6 +203,7 @@ export function PhoneMenu() {
             variant="primary"
             grow
             disabled={count === 0}
+            data-sense-condition={count === 0 ? EMPTY_CART : undefined}
             onClick={() => navigate('/m/recap')}
           >
             {t('phone.viewOrder')} · {count}
@@ -221,7 +227,11 @@ export function PhoneMenu() {
       {products.length === 0 ? (
         <p className="p-sub">{t('menu.empty')}</p>
       ) : (
-        products.map((product) => <ProductRow key={product.id} product={product} />)
+        <div className="p-list" ref={sectionRef}>
+          {products.map((product) => (
+            <ProductRow key={product.id} product={product} />
+          ))}
+        </div>
       )}
     </PhoneLayout>
   );

@@ -1,4 +1,5 @@
-import type { ActionDelay, Context } from '../src/adaptation/context/types';
+import type { Context } from '../src/adaptation/context/types';
+import type { ActionDelay } from '../src/usermodel/detectors/actionTiming';
 import { EMPTY_SIGNALS } from '../src/adaptation/context/types';
 import { THRESHOLDS } from '../src/adaptation/rules/thresholds.config';
 import { deriveUserModel } from '../src/usermodel/deriveUserModel';
@@ -22,6 +23,7 @@ export function makeContext(overrides: Partial<Omit<Context, 'user'>> = {}): Con
   const config = {
     regularMinOrders: THRESHOLDS.regularMinOrders,
     guidanceEnterScore: THRESHOLDS.guidance.enterScore,
+    pace: THRESHOLDS.pace,
   };
   return { ...observed, user: deriveUserModel(observed, config, null, 0) };
 }
