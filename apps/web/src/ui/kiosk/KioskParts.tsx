@@ -1,15 +1,33 @@
 import { Fragment, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import type { Locale } from '@pastalavista/shared';
 import { useSession } from '../../state/SessionProvider';
 import { Icon, Logo } from '../shared/Icon';
+import { KIOSK_PATHS } from './kioskPaths';
+import { returnStateFrom } from './navigationState';
 
 export type KioskStep = 'choose' | 'order' | 'pay';
 const STEPS: readonly KioskStep[] = ['choose', 'order', 'pay'];
 
 /** Barre du haut : logo, badge du client reconnu OU langue, accessibilité, aide. */
-export function TopBar() {
+export function TopBar({ languageEntry }: { languageEntry?: { selected: Locale | null } }) {
   const { state, dispatch, t } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
+  if (languageEntry) {
+    return (
+      <header className="k-top">
+        <div className="k-logo">
+          <Logo />
+          {t('app.name')}
+        </div>
+        <span className="tool-btn k-language__current" aria-hidden="true">
+          <Icon name="globe" />
+          {languageEntry.selected?.toUpperCase()}
+        </span>
+      </header>
+    );
+  }
   return (
     <header className="k-top">
       <div className="k-logo">
@@ -23,7 +41,10 @@ export function TopBar() {
             {abbreviate(state.customer.displayName)}
           </span>
         ) : (
-          <ToolButton label={t('tool.language')} onClick={() => navigate('/kiosk/language')}>
+          <ToolButton
+            label={t('tool.language')}
+            onClick={() => navigate(KIOSK_PATHS.language, { state: returnStateFrom(location) })}
+          >
             <Icon name="globe" />
             {state.language.toUpperCase()}
           </ToolButton>

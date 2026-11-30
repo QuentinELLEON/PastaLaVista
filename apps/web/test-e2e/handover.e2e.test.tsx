@@ -50,6 +50,13 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     );
   }
 
+  async function chooseFrench() {
+    const next = await screen.findByRole('button', { name: 'Continuer' });
+    expect(next).toHaveProperty('disabled', true);
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+    fireEvent.click(next);
+  }
+
   it('Jérémy prépare sur son smartphone puis finit à la borne avec son code', async () => {
     // --- Smartphone ---
     const phone = openApp('/m');
@@ -95,13 +102,16 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
 
   it('parcours standard à la borne sans rien avoir préparé : composer, payer, numéro de commande', async () => {
     openApp('/kiosk');
+    await chooseFrench();
     fireEvent.click(await screen.findByRole('button', { name: 'Sur place' }));
     fireEvent.click(await screen.findByRole('button', { name: /Composer mon assiette/ }));
     fireEvent.click(await screen.findByRole('button', { name: /Penne/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Étape suivante' }));
     fireEvent.click(await screen.findByRole('button', { name: /Tomate basilic/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Étape suivante' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Poulet grillé/ }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Ajouter une portion de Poulet grillé' }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Étape suivante' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter à ma commande' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Payer' }));
@@ -110,4 +120,70 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Payer' }));
     expect(await screen.findByText(/^A0[0-9]{2}$/)).not.toBeNull();
   });
+
+  it('changer de langue en cours de commande garde le panier ; « Retour » annule le choix', async () => {
+    openApp('/kiosk');
+    await chooseFrench();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sur place' }));
+    fireEvent.click(await screen.findByRole('button', { name: /La Classique/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Changer de langue' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Русский' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
+    expect(await screen.findByText('Ma commande · 1 article(s)')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(await screen.findByRole('button', { name: 'Continuer' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    expect(screen.queryByRole('button', { name: 'Retour' })).toBeNull();
+  });
+
+  it('aide « ? » : le tutoriel montre le paiement puis ramène à l’assiette intacte', async () => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    openApp('/kiosk/compose');
+    fireEvent.click(await screen.findByRole('button', { name: /Penne/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aide' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, aidez-moi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Où puis-je payer par carte ?' }));
+    expect(await screen.findByText(/Au moment de payer/)).not.toBeNull();
+    expect(document.querySelector('.kiosk[data-help-preview]')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Revenir à ma commande' }));
+    expect(
+      (await screen.findByRole('button', { name: /Penne/ })).getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(screen.queryByText(/Au moment de payer/)).toBeNull();
+    expect(document.querySelector('.kiosk[data-help-topic]')).toBeNull();
+  });
+
+  it('Jérémy recommande un favori et « Retour » ramène à la liste', async () => {
+    openApp('/kiosk/home');
+    // Le bouton de simulation du scan n'est actif qu'une fois la session de connexion créée
+    await screen.findByRole('img', { name: 'Déjà client ?' });
+    fireEvent.click(screen.getByRole('button', { name: 'Prototype : toucher pour simuler' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mes favoris' }, { timeout: 5000 }));
+    const reorder = await screen.findAllByRole('button', { name: /^Recommander / });
+    expect(reorder.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Recommander Penne · 3 commande(s)',
+      'Recommander La Protéinée · 1 commande(s)',
+      'Recommander La Classique · 1 commande(s)',
+    ]);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Historique récent' }));
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(5);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Les plus commandés' }));
+    fireEvent.click(screen.getAllByRole('button', { name: /^Recommander La Protéinée/ })[0]!);
+    expect((await screen.findAllByText(/13,00/)).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Retour' }));
+    expect(await screen.findByRole('tablist')).not.toBeNull();
+  }, 15_000);
 });

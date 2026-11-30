@@ -53,6 +53,8 @@ export function RetrieveScreen() {
       {config.dialogue.codeEntryFallback ? (
         <section
           className="card"
+          data-help-keep
+          data-help-target="retrieve"
           style={{
             padding: '22px 24px',
             display: 'flex',

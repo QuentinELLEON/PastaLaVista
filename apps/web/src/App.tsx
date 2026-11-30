@@ -7,7 +7,9 @@ import { DEV_TOOLS_ENABLED } from './shared/env';
 import { SessionProvider } from './state/SessionProvider';
 import { AdaptiveRoot } from './ui/AdaptiveRoot';
 import { CatalogGate } from './ui/shared/CatalogGate';
+import { HelpTutorialProvider } from './ui/kiosk/help/HelpTutorialProvider';
 import { ComposeScreen } from './ui/kiosk/screens/ComposeScreen';
+import { FavoritesScreen } from './ui/kiosk/screens/FavoritesScreen';
 import { HomeScreen } from './ui/kiosk/screens/HomeScreen';
 import { ConceptScreen, LanguageScreen } from './ui/kiosk/screens/LanguageScreens';
 import { MenuScreen } from './ui/kiosk/screens/MenuScreen';
@@ -24,17 +26,21 @@ const gated = (screen: ReactElement) => <CatalogGate>{screen}</CatalogGate>;
 
 function KioskRoutes() {
   return (
-    <Routes>
-      <Route index element={gated(<HomeScreen />)} />
-      <Route path="language" element={gated(<LanguageScreen />)} />
-      <Route path="concept" element={gated(<ConceptScreen />)} />
-      <Route path="menu" element={gated(<MenuScreen />)} />
-      <Route path="compose" element={gated(<ComposeScreen />)} />
-      <Route path="pay" element={gated(<PayScreen />)} />
-      <Route path="retrieve" element={gated(<RetrieveScreen />)} />
-      <Route path="done" element={gated(<DoneScreen />)} />
-      <Route path="*" element={<Navigate to="/kiosk" replace />} />
-    </Routes>
+    <HelpTutorialProvider>
+      <Routes>
+        <Route index element={gated(<LanguageScreen />)} />
+        <Route path="home" element={gated(<HomeScreen />)} />
+        <Route path="favorites" element={gated(<FavoritesScreen />)} />
+        <Route path="language" element={gated(<LanguageScreen />)} />
+        <Route path="concept" element={gated(<ConceptScreen />)} />
+        <Route path="menu" element={gated(<MenuScreen />)} />
+        <Route path="compose" element={gated(<ComposeScreen />)} />
+        <Route path="pay" element={gated(<PayScreen />)} />
+        <Route path="retrieve" element={gated(<RetrieveScreen />)} />
+        <Route path="done" element={gated(<DoneScreen />)} />
+        <Route path="*" element={<Navigate to="/kiosk" replace />} />
+      </Routes>
+    </HelpTutorialProvider>
   );
 }
 

@@ -1,60 +1,128 @@
-import { useNavigate } from 'react-router-dom';
-import { LOCALES } from '@pastalavista/shared';
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { LOCALES, type Locale } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { translate } from '../../../i18n';
 import { useSession } from '../../../state/SessionProvider';
 import { Button } from '../../shared/Button';
-import { Icon } from '../../shared/Icon';
 import { KioskLayout } from '../KioskLayout';
+import { KIOSK_PATHS } from '../kioskPaths';
+import { LanguageFlag, type FlagCode } from '../LanguageFlag';
+import { readReturnState } from '../navigationState';
 
-const LANGUAGE_NAMES = { fr: 'Français', en: 'English', ru: 'Русский' } as const;
+/** Langues affichées ; seules celles qui ont un dictionnaire (LOCALES) sont sélectionnables. */
+const DISPLAYED_LANGUAGES: ReadonlyArray<{ code: FlagCode; name: string }> = [
+  { code: 'fr', name: 'Français' },
+  { code: 'en', name: 'English' },
+  { code: 'ru', name: 'Русский' },
+  { code: 'es', name: 'Español' },
+  { code: 'de', name: 'Deutsch' },
+  { code: 'it', name: 'Italiano' },
+  { code: 'zh', name: '中文' },
+  { code: 'pt', name: 'Português' },
+];
+const SUBTITLE_LOCALES: readonly Locale[] = ['en', 'ru'];
 
-/** Choix de la langue : grands boutons, affichés dans toutes les langues (le client ne lit pas encore la sienne). */
+const isTranslated = (code: FlagCode): code is Locale =>
+  (LOCALES as readonly string[]).includes(code);
+
+/**
+ * Choix de la langue : premier écran de chaque commande, et écran de changement en cours de commande
+ * (le bouton « Retour » n'existe que dans ce second cas ; le panier est conservé).
+ */
 export function LanguageScreen() {
   useStepBoundary('language');
-  const { state, dispatch, t } = useSession();
+  const { state, dispatch } = useSession();
   const config = useUiConfig();
   const navigate = useNavigate();
+  const origin = readReturnState(useLocation().state);
+  const [initialLanguage] = useState(state.language);
+  const [selected, setSelected] = useState<Locale | null>(origin ? initialLanguage : null);
+  const labelLocale = selected ?? initialLanguage;
+
+  function select(locale: Locale) {
+    setSelected(locale);
+    dispatch({ type: 'setLanguage', language: locale });
+  }
+
+  function returnToOrigin() {
+    if (origin) navigate(origin.from, { state: origin.fromState });
+  }
+
+  function confirm() {
+    if (!selected) return;
+    if (origin && selected === initialLanguage) returnToOrigin();
+    // Après le choix d'une langue non française, la borne présente le concept (règle RU3)
+    else navigate(config.content.conceptIntro ? KIOSK_PATHS.concept : KIOSK_PATHS.home);
+  }
+
+  const dock = (
+    <section className="k-dock k-dock--checkout">
+      {origin ? (
+        <Button
+          signal="back"
+          lang={labelLocale}
+          style={{ width: 260 }}
+          onClick={() => {
+            dispatch({ type: 'setLanguage', language: initialLanguage });
+            returnToOrigin();
+          }}
+        >
+          {translate(labelLocale, 'common.back')}
+        </Button>
+      ) : null}
+      <Button variant="primary" grow lang={labelLocale} disabled={!selected} onClick={confirm}>
+        {translate(labelLocale, 'language.continue')}
+      </Button>
+    </section>
+  );
 
   return (
-    <KioskLayout variant="wide">
-      <h1 className="k-title pre-line" style={{ fontSize: 48, lineHeight: 1.2 }}>
-        {t('language.title')}
-      </h1>
+    <KioskLayout
+      step="choose"
+      variant="wide"
+      dock={dock}
+      languageEntry={{ selected }}
+      automaticHelpEnabled={false}
+    >
+      <div>
+        {/* Le client ne lit pas encore forcément le français : le titre est répété dans d'autres langues */}
+        <h1 id="language-title" className="k-title k-language__title" lang="fr">
+          {translate('fr', 'language.title')}
+        </h1>
+        <p className="k-language__subtitle">
+          {SUBTITLE_LOCALES.map((locale, index) => (
+            <span key={locale} lang={locale}>
+              {index > 0 ? ' · ' : ''}
+              {translate(locale, 'language.title')}
+            </span>
+          ))}
+        </p>
+      </div>
       <div
-        className="k-stack"
+        className="k-grid k-language"
         role="group"
-        aria-label={t('language.group')}
-        style={{ marginTop: 20 }}
+        aria-labelledby="language-title"
+        aria-describedby="language-available"
       >
-        {LOCALES.map((locale) => (
+        {DISPLAYED_LANGUAGES.map(({ code, name }) => (
           <button
-            key={locale}
+            key={code}
             type="button"
-            className="k-choice"
-            style={{ height: 200, flexDirection: 'row', fontSize: 56 }}
-            aria-pressed={state.language === locale}
-            lang={locale}
-            onClick={() => dispatch({ type: 'setLanguage', language: locale })}
+            className="k-language__choice"
+            lang={code}
+            disabled={!isTranslated(code)}
+            aria-pressed={isTranslated(code) ? selected === code : undefined}
+            onClick={isTranslated(code) ? () => select(code) : undefined}
           >
-            <Icon name="globe" size={80} />
-            {LANGUAGE_NAMES[locale]}
-            <span style={{ fontSize: 36, color: 'var(--muted)' }}>{locale.toUpperCase()}</span>
+            <LanguageFlag code={code} />
+            <span>{name}</span>
           </button>
         ))}
       </div>
-      <div style={{ marginTop: 'auto', display: 'flex', gap: 16 }}>
-        <Button grow signal="back" onClick={() => navigate('/kiosk')}>
-          {t('common.back')}
-        </Button>
-        <Button
-          variant="primary"
-          grow
-          // Après le choix d'une langue non française, la borne présente le concept (règle RU3)
-          onClick={() => navigate(config.content.conceptIntro ? '/kiosk/concept' : '/kiosk')}
-        >
-          {t('language.continue')}
-        </Button>
-      </div>
+      <p id="language-available" className="k-subtitle" lang={labelLocale}>
+        {translate(labelLocale, 'language.available')}
+      </p>
     </KioskLayout>
   );
 }
@@ -85,10 +153,14 @@ export function ConceptScreen() {
         {t('concept.nutrition')}
       </p>
       <div style={{ marginTop: 'auto', display: 'flex', gap: 16 }}>
-        <Button grow signal="back" onClick={() => navigate('/kiosk/language')}>
+        <Button
+          grow
+          signal="back"
+          onClick={() => navigate(KIOSK_PATHS.language, { state: { from: KIOSK_PATHS.concept } })}
+        >
           {t('common.back')}
         </Button>
-        <Button variant="primary" grow onClick={() => navigate('/kiosk/menu')}>
+        <Button variant="primary" grow onClick={() => navigate(KIOSK_PATHS.menu)}>
           {t('concept.start')}
         </Button>
       </div>

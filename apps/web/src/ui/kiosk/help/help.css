@@ -1,0 +1,85 @@
+/* Aide de la borne : boîte de dialogue, bandeau de tutoriel et mise en évidence dans le contexte */
+.k-help-dialog {
+  width: min(660px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 28px;
+  border: 4px solid var(--green);
+  border-radius: 28px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 20%);
+}
+.k-help-dialog::backdrop {
+  background: rgb(0 0 0 / 32%);
+}
+.k-help-dialog h2 {
+  font-size: clamp(24px, 4vw, 38px);
+}
+.k-help-dialog p {
+  margin: 12px 0 20px;
+  font-size: clamp(18px, 3.2vw, 26px);
+}
+.k-help-dialog .btn {
+  --btn-h: auto;
+  min-height: 72px;
+  padding: 10px 16px;
+  font-size: clamp(18px, 3vw, 26px);
+}
+.k-help-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.k-help-dialog__actions .btn {
+  flex: 1 1 220px;
+}
+.k-help-dialog__questions {
+  display: grid;
+  gap: 12px;
+}
+.k-help-dialog .k-help-dialog__close {
+  justify-self: start;
+  min-height: 58px;
+}
+
+.k-guide {
+  flex: none;
+  margin: 0 22px 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 3px solid var(--green);
+  border-radius: 16px;
+  background: var(--green-soft);
+  font-size: 24px;
+  font-weight: 700;
+  animation: plv-rise var(--adapt-ms) var(--adapt-ease) both;
+}
+.k-guide p {
+  flex: 1;
+}
+.k-guide .btn {
+  --btn-h: 72px;
+  max-width: 260px;
+  font-size: 22px;
+}
+
+/* Mise en évidence de l'élément dont parle le tutoriel (contour, jamais la couleur seule) */
+.kiosk[data-help-topic='sauce'] [data-compose-step='sauce'],
+.kiosk[data-help-topic='portion'] [data-compose-step='toppings'] .qty__btn:last-child,
+.kiosk[data-help-topic='nutrition'] [data-compose-step='toppings'] .nutrition,
+.kiosk[data-help-topic='retrieve'] [data-help-target='retrieve'] input {
+  outline: 5px solid var(--green);
+  outline-offset: 5px;
+}
+.kiosk[data-help-topic='payment'] .k-terminal {
+  outline: 5px solid #fff;
+  outline-offset: -10px;
+}
+
+/* Aperçu depuis un autre écran : on ne montre que l'endroit utile, sans permettre de payer */
+.kiosk[data-help-preview] .k-dock,
+.kiosk[data-help-preview] .k-content > :not([data-help-keep]) {
+  display: none;
+}

@@ -11,8 +11,6 @@
   --touch-min: 72px;
   --qty-size: 72px;
   --radius: 20px;
-  --lang-h: 72px;
-  --help-btn-h: 72px;
   --nutrition-font: 20px;
   --k-top: 112px;
   --k-steps: 72px;
@@ -34,7 +32,6 @@
 }
 /* Adaptation « confortable » (mode guidé) : cibles et textes plus grands, même ossature */
 .kiosk[data-density='comfortable'] {
-  --help-btn-h: 84px;
   --row-h: 160px;
 }
 
@@ -207,35 +204,6 @@
   flex-direction: column;
   gap: 14px;
 }
-.k-help {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 18px;
-  z-index: 5;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
-.k-help-dialog {
-  width: min(640px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
-  padding: 0;
-  border: 0;
-  border-radius: 24px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
-}
-
-.k-help-dialog::backdrop {
-  background: rgb(0 0 0 / 32%);
-}
-
-.k-help-dialog .help-prompt__description {
-  margin: 0;
-  font-size: clamp(18px, 3.2vw, 26px);
-}
-
 .k-dock {
   height: var(--k-dock);
   flex: none;

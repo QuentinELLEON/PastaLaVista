@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import type { Locale } from '@pastalavista/shared';
 import { THRESHOLDS } from '../../adaptation/rules/thresholds.config';
 import { useAdaptation } from '../../adaptation/provider/AdaptationProvider';
 import { KIOSK_HEIGHT_PX, KIOSK_WIDTH_PX, STAFF_CALLED_NOTICE_MS } from '../../shared/constants';
@@ -6,10 +7,14 @@ import { useSession } from '../../state/SessionProvider';
 import { useEndSession } from '../hooks/useEndSession';
 import { useInactivity } from '../hooks/useInactivity';
 import { Button } from '../shared/Button';
-import { HelpPrompt } from '../shared/HelpPrompt';
+import { HelpGuide } from './help/HelpGuide';
+import { useHelpTutorial } from './help/HelpTutorialProvider';
+import { KioskHelpHost } from './help/KioskHelpDialog';
+import { TOPIC_TARGETS } from './help/helpTopics';
 import { StepIndicator, TerminalStrip, TopBar, type KioskStep } from './KioskParts';
 import './kiosk.css';
 import './kiosk-screens.css';
+import './help/help.css';
 
 /** Met la borne 810 x 1440 à l'échelle de la fenêtre (rendu réaliste sur n'importe quel écran). */
 function useFitScale(): number {
@@ -22,86 +27,6 @@ function useFitScale(): number {
     return () => window.removeEventListener('resize', update);
   }, []);
   return scale;
-}
-
-function HelpOfferDialog({
-  onAccept,
-  onDecline,
-  onCallStaff,
-}: {
-  onAccept: () => void;
-  onDecline: () => void;
-  onCallStaff: () => void;
-}) {
-  const { state, t } = useSession();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    element.showModal();
-    element.querySelector<HTMLElement>('[data-help-dismiss]')?.focus();
-    return () => element.close();
-  }, []);
-
-  return (
-    <dialog
-      ref={dialog}
-      className="k-help-dialog"
-      data-help-offer
-      aria-label={t('help.title')}
-      aria-describedby="kiosk-help-description"
-      lang={state.language}
-      onCancel={(event) => {
-        event.preventDefault();
-        onDecline();
-      }}
-    >
-      <HelpPrompt
-        offered
-        active={false}
-        descriptionId="kiosk-help-description"
-        onAccept={onAccept}
-        onDecline={onDecline}
-        onCallStaff={onCallStaff}
-        onClose={onDecline}
-      />
-    </dialog>
-  );
-}
-
-function HelpHost({ automaticOffer }: { automaticOffer: boolean }) {
-  const { state, dispatch } = useSession();
-  const { config, commitNow } = useAdaptation();
-  const answer = (value: 'accepted' | 'declined') => {
-    dispatch({ type: 'answerHelp', answer: value });
-    commitNow(value === 'accepted' ? 'guided' : 'standard');
-  };
-  const callStaff = () => dispatch({ type: 'callStaff', called: true });
-  if (automaticOffer && config.dialogue.helpPrompt) {
-    return (
-      <HelpOfferDialog
-        onAccept={() => answer('accepted')}
-        onDecline={() => answer('declined')}
-        onCallStaff={() => {
-          answer('declined');
-          callStaff();
-        }}
-      />
-    );
-  }
-  if (!state.helpRequested) return null;
-
-  return (
-    <HelpPrompt
-      className="k-help"
-      offered={false}
-      active={config.profile === 'guided'}
-      onAccept={() => answer('accepted')}
-      onDecline={() => answer('declined')}
-      onCallStaff={config.dialogue.callStaffOffer ? callStaff : undefined}
-      onClose={() => dispatch({ type: 'requestHelp', requested: false })}
-    />
-  );
 }
 
 function StaffNotice() {
@@ -148,6 +73,8 @@ interface Props {
   dock?: ReactNode;
   terminalActive?: boolean;
   automaticHelpEnabled?: boolean;
+  /** Écran de choix de la langue : la barre du haut n'affiche que la langue choisie. */
+  languageEntry?: { selected: Locale | null };
   /** wide : contenu pleine largeur (sans rail) ; bare : aucun cadre, l'écran gère sa mise en page (accueil). */
   variant?: 'default' | 'wide' | 'bare';
   children: ReactNode;
@@ -163,6 +90,7 @@ export function KioskLayout({
   dock,
   terminalActive = false,
   automaticHelpEnabled = true,
+  languageEntry,
   variant = 'default',
   children,
 }: Props) {
@@ -170,6 +98,11 @@ export function KioskLayout({
   const { state } = useSession();
   const { config } = useAdaptation();
   const endSession = useEndSession();
+  const { tutorial } = useHelpTutorial();
+  // Montré depuis un autre écran, le paiement ou la récupération se limite à un aperçu
+  const helpPreview =
+    (tutorial?.topic === 'payment' || tutorial?.topic === 'retrieve') &&
+    tutorial.origin.path !== TOPIC_TARGETS[tutorial.topic].path;
   const { secondsLeft, stay } = useInactivity({
     timeoutMs: config.dialogue.inactivityTimeoutMs,
     warningMs: THRESHOLDS.inactivity.warningMs,
@@ -182,9 +115,11 @@ export function KioskLayout({
         className="kiosk"
         data-density={config.presentation.density}
         data-profile={config.profile}
+        data-help-topic={tutorial?.topic}
+        data-help-preview={helpPreview ? true : undefined}
         style={{ ['--kiosk-scale' as string]: scale }}
       >
-        <TopBar />
+        <TopBar languageEntry={languageEntry} />
         {step ? <StepIndicator current={step} /> : null}
         <div className="k-mid">
           {rail}
@@ -194,8 +129,9 @@ export function KioskLayout({
           >
             {children}
           </main>
-          {secondsLeft === null ? <HelpHost automaticOffer={automaticHelpEnabled} /> : null}
+          {secondsLeft === null ? <KioskHelpHost automaticOffer={automaticHelpEnabled} /> : null}
         </div>
+        <HelpGuide />
         {dock}
         <TerminalStrip active={terminalActive} />
         <StaffNotice />
