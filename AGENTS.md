@@ -60,6 +60,11 @@ The repository is an **npm-workspaces monorepo** in **TypeScript (strict)**: Rea
 │   └── composition-root.ts   # the ONLY file choosing implementations
 └── apps/web/src/
     ├── ui/            # Presentation: shared components, kiosk + phone layouts and screens (no business or adaptation logic)
+    ├── usermodel/     # Session user model: independent facets (identity, pace, guidance...)
+    │   ├── facets/    # facet types: value, source, confidence, evidence, since
+    │   ├── detectors/ # pure functions: observations -> proposed facet
+    │   ├── arbitration/ # explicit > account > inferred > default, both directions
+    │   └── provider/  # session-only hook, cleared when the kiosk session ends
     ├── adaptation/    # Adaptation engine
     │   ├── context/   # signals, guidance score + hysteresis, device detection -> normalised Context
     │   ├── rules/     # Adaptation rules as data + thresholds config (derived from the adaptation matrices)
@@ -75,7 +80,7 @@ The repository is an **npm-workspaces monorepo** in **TypeScript (strict)**: Rea
 ```
 
 Rules of thumb
-- Dependencies point inward: `ui` → `adaptation`/`domain`/`state`/`services` → `shared`. `domain` knows nothing about `ui` or `adaptation`. On the API: `http` → `domain/services` → `domain/ports` ← `infrastructure`.
+- Dependencies point inward: `ui` → `adaptation`/`domain`/`state`/`services` → `shared`, and `adaptation` → `usermodel` → `shared`. `usermodel` never imports `adaptation` or `ui` (thresholds are passed in); it is never sent to the API or logged. `domain` knows nothing about `ui` or `adaptation`. Target layers `sensing/` (below `usermodel`) and `suggestion/` (next to `adaptation`) are described in `docs/conception/07-architecture.md`. On the API: `http` → `domain/services` → `domain/ports` ← `infrastructure`.
 - The standard UI must work on its own, with the adaptation engine disabled. Adaptations are an overlay, never a prerequisite.
 - Adaptation rules are **data, not scattered `if` statements** in components. One rule traces back to one row of an adaptation matrix.
 - Context detection and decision making are separate: a detector produces a context value; the engine turns context into an adaptation decision; the UI applies it.
