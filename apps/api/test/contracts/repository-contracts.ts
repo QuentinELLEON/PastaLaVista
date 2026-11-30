@@ -111,6 +111,13 @@ export function runRepositoryContracts(name: string, factory: RepositoriesFactor
       );
     });
 
+    it('commandes : les plus récentes d’un client, limitées', async () => {
+      const { orders } = await factory();
+      const recent = await orders.listRecentByCustomerId('cust-jeremy', 2);
+      expect(recent.map((row) => row.id)).toEqual(['order-seed-jeremy-5', 'order-seed-jeremy-4']);
+      expect(await orders.listRecentByCustomerId('personne', 2)).toEqual([]);
+    });
+
     it('cuisine : conserve l’ordre d’arrivée', async () => {
       const { kitchenQueue } = await factory();
       const ticket = (id: string): KitchenTicket => ({

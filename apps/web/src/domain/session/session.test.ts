@@ -17,6 +17,7 @@ const customer: CustomerProfileDto = {
   locale: 'fr',
   orderCount: 5,
   usualOrder: null,
+  recentOrders: [],
   savedCard: { brand: 'Visa', last4: '4242' },
 };
 

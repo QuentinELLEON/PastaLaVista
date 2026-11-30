@@ -46,14 +46,16 @@ function XlOption({ plate, onPatch }: Pick<Props, 'plate' | 'onPatch'>) {
 /**
  * Choix d'une étape de composition, partagé par la borne et le smartphone.
  * Tuiles (IHM standard de la borne) ou lignes larges avec quantité et nutrition (guidé, smartphone).
+ * Les garnitures sont toujours en lignes : on y règle les portions et on compare les protéines.
  */
 export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceRows }: Props) {
   const { state, t } = useSession();
   const locale = state.language;
   const products = productsOfKind(catalog, KIND_BY_STEP[step]);
-  const asRows = forceRows || config.presentation.optionStyle === 'rows';
-  const isMulti = step === 'toppings' || step === 'extras';
-  const showNutrition = config.content.showNutrition || Boolean(forceRows);
+  const isToppings = step === 'toppings';
+  const asRows = forceRows || isToppings || config.presentation.optionStyle === 'rows';
+  const isMulti = isToppings || step === 'extras';
+  const showNutrition = config.content.showNutrition || isToppings || Boolean(forceRows);
   const showDescription = config.content.showDescriptions || Boolean(forceRows);
 
   const quantityOf = (product: ProductDto): number =>
@@ -77,15 +79,17 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
         ? plate.sauceId === product.id
         : quantityOf(product) > 0;
 
-  // Les pâtes affichent leur prix de base, les autres choix un supplément
-  const priceLabel = (product: ProductDto): string =>
-    step === 'pasta'
-      ? formatPrice(product.priceCents, locale)
-      : formatSurcharge(product.priceCents, locale);
+  // Les pâtes affichent leur prix de base, les autres choix un supplément (par portion pour les garnitures)
+  function priceLabel(product: ProductDto): string {
+    if (step === 'pasta') return formatPrice(product.priceCents, locale);
+    if (step === 'sauce' && product.priceCents === 0) return t('compose.included');
+    const surcharge = formatSurcharge(product.priceCents, locale);
+    return isToppings && surcharge ? t('compose.perPortion', { price: surcharge }) : surcharge;
+  }
 
   if (asRows) {
     return (
-      <div className="k-stack" role="group">
+      <div className="k-stack" role="group" data-compose-step={step}>
         {products.map((product) => (
           <OptionRow
             key={product.id}
@@ -113,7 +117,7 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
 
   return (
     <>
-      <div className="k-grid k-grid--compact" role="group">
+      <div className="k-grid k-grid--compact" role="group" data-compose-step={step}>
         {products.map((product) => (
           <ProductTile
             key={product.id}

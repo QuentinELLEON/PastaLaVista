@@ -16,6 +16,8 @@ import type {
 import type { Clock, IdGenerator } from '../ports/system';
 
 const MS_PER_SECOND = 1000;
+/** Historique volontairement court : on n'expose à la borne que ce que « Mes favoris » affiche. */
+const RECENT_ORDERS_LIMIT = 5;
 
 export interface AuthPolicy {
   mockAuthEnabled: boolean;
@@ -146,10 +148,11 @@ export class AuthService {
 
   private async toProfile(customer: Customer): Promise<CustomerProfileDto> {
     const { orders, savedPaymentMethods } = this.deps;
-    const [orderCount, usual, card] = await Promise.all([
+    const [orderCount, usual, card, recent] = await Promise.all([
       orders.countByCustomerId(customer.id),
       customer.usualOrderId ? orders.findById(customer.usualOrderId) : Promise.resolve(null),
       savedPaymentMethods.findByCustomerId(customer.id),
+      orders.listRecentByCustomerId(customer.id, RECENT_ORDERS_LIMIT),
     ]);
     return {
       id: customer.id,
@@ -158,6 +161,7 @@ export class AuthService {
       orderCount,
       usualOrder: usual ? { mode: usual.mode, lines: usual.lines } : null,
       savedCard: card ? { brand: card.brand, last4: card.last4 } : null,
+      recentOrders: recent.map(({ id, createdAt, lines }) => ({ id, createdAt, lines })),
     };
   }
 }

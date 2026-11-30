@@ -55,6 +55,8 @@ export interface OrderRepository {
   create(order: Order): Promise<Order>;
   findById(id: string): Promise<Order | null>;
   countByCustomerId(customerId: string): Promise<number>;
+  /** Au plus `limit` commandes du client, de la plus récente à la plus ancienne. */
+  listRecentByCustomerId(customerId: string, limit: number): Promise<Order[]>;
   /** Séquence des numéros de commande (séquence SQL plus tard). */
   nextNumber(): Promise<number>;
 }

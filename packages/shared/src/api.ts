@@ -17,6 +17,13 @@ export interface SavedCardDto {
   last4: string;
 }
 
+/** Commande passée, telle qu'affichée dans « Mes favoris » : contenu et date, aucun montant ni paiement. */
+export interface PastOrderDto {
+  id: string;
+  createdAt: string;
+  lines: OrderLine[];
+}
+
 export interface CustomerProfileDto {
   id: string;
   displayName: string;
@@ -25,6 +32,8 @@ export interface CustomerProfileDto {
   orderCount: number;
   usualOrder: { mode: OrderMode; lines: OrderLine[] } | null;
   savedCard: SavedCardDto | null;
+  /** Dernières commandes, de la plus récente à la plus ancienne (historique volontairement court). */
+  recentOrders: PastOrderDto[];
 }
 
 export interface MockLoginResponse {

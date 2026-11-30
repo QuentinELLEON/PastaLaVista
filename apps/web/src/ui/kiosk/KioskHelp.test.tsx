@@ -4,6 +4,7 @@ import { AdaptationProvider, useAdaptation } from '../../adaptation/provider/Ada
 import { THRESHOLDS } from '../../adaptation/rules/thresholds.config';
 import { useSession } from '../../state/SessionProvider';
 import { renderWithSession } from '../../../test/render';
+import { HelpTutorialProvider } from './help/HelpTutorialProvider';
 import { KioskLayout } from './KioskLayout';
 
 function KioskStep() {
@@ -43,7 +44,9 @@ function KioskSession() {
         draftProblem: 'none',
       }}
     >
-      <KioskStep />
+      <HelpTutorialProvider>
+        <KioskStep />
+      </HelpTutorialProvider>
     </AdaptationProvider>
   );
 }
@@ -71,9 +74,11 @@ describe('Offre de guidage à la borne', () => {
     expect(screen.getByRole('dialog', { name: 'Besoin d’aide ?' })).toBeTruthy();
     expect(screen.getByTestId('journey').textContent).toBe('free');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Oui, des conseils' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, aidez-moi' }));
+    expect(screen.getByRole('dialog', { name: 'Que cherchez-vous à faire ?' })).toBeTruthy();
     expect(screen.getByTestId('journey').textContent).toBe('guided');
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(
       (screen.getByRole('textbox', { name: 'Code de commande' }) as HTMLInputElement).value,
     ).toBe('PL-4821');
@@ -88,5 +93,15 @@ describe('Offre de guidage à la borne', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByTestId('journey').textContent).toBe('free');
+  });
+
+  it('l’aide demandée avec « ? » liste les questions sans passer en mode guidé', () => {
+    renderWithSession(<KioskSession />);
+    fireEvent.click(screen.getByRole('button', { name: 'Aide' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, aidez-moi' }));
+
+    expect(screen.getByRole('button', { name: 'Où puis-je payer par carte ?' })).toBeTruthy();
+    expect(screen.getByTestId('journey').textContent).toBe('free');
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
   });
 });

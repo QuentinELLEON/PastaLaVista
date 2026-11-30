@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { describeLine } from '../../../domain/cart/cart';
 import { cartTotals } from '../../../domain/cart/cart';
@@ -10,10 +10,11 @@ import { useCartActions } from '../../hooks/useCartActions';
 import { BowlIllustration } from '../../shared/BowlIllustration';
 import { Button } from '../../shared/Button';
 import { Icon } from '../../shared/Icon';
-import { LanguageGrid } from '../../shared/LanguageGrid';
 import { QrCode } from '../../shared/QrCode';
 import { KioskLayout } from '../KioskLayout';
 import { useKioskLogin } from '../kioskHooks';
+import { KIOSK_PATHS } from '../kioskPaths';
+import { returnStateFrom } from '../navigationState';
 
 /** Accueil. Même ossature pour tous : le bloc du haut devient « Votre habituelle » pour un habitué (RU1). */
 export function HomeScreen() {
@@ -22,6 +23,7 @@ export function HomeScreen() {
   const config = useUiConfig();
   const catalog = useCatalog();
   const navigate = useNavigate();
+  const location = useLocation();
   const { addUsualOrder, startPlateFrom } = useCartActions();
   const login = useKioskLogin(!state.customer);
   const usual = state.customer?.usualOrder;
@@ -59,7 +61,7 @@ export function HomeScreen() {
                 grow
                 onClick={() => {
                   addUsualOrder();
-                  navigate('/kiosk/pay');
+                  navigate(KIOSK_PATHS.pay, { state: returnStateFrom(location) });
                 }}
               >
                 {t('home.usualOneTouch')}
@@ -107,14 +109,20 @@ export function HomeScreen() {
             {t('mode.takeaway')}
           </button>
         </div>
+        {showUsual && state.customer?.recentOrders.length ? (
+          <Button block onClick={() => navigate(KIOSK_PATHS.favorites)}>
+            <Icon name="star" size={40} />
+            {t('favorites.title')}
+          </Button>
+        ) : null}
         {config.dialogue.codeEntryFallback ? (
           <Button block onClick={() => navigate('/kiosk/retrieve')}>
             <Icon name="phone" size={40} />
             {t('home.retrieve')}
           </Button>
         ) : null}
-        <div className="k-bottom-row">
-          {state.customer ? null : (
+        {state.customer ? null : (
+          <div className="k-bottom-row">
             <div className="k-login">
               {login.qrValue ? (
                 <QrCode value={login.qrValue} size={130} label={t('home.alreadyCustomer')} />
@@ -133,14 +141,8 @@ export function HomeScreen() {
                 </DevOnly>
               </div>
             </div>
-          )}
-          <div style={{ width: 290, alignSelf: 'center', marginLeft: 'auto' }}>
-            <LanguageGrid
-              value={state.language}
-              onChange={(language) => dispatch({ type: 'setLanguage', language })}
-            />
           </div>
-        </div>
+        )}
       </section>
     </KioskLayout>
   );

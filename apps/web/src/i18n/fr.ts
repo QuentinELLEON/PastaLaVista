@@ -121,7 +121,7 @@ export const fr = {
   'retrieve.generic': 'Impossible de retrouver la commande.',
   'retrieve.restart': 'Recommencer une commande',
 
-  'language.title': 'Choisissez votre langue\nВыберите язык\nChoose your language',
+  'language.title': 'Choisissez votre langue',
   'language.group': 'Langues',
   'language.continue': 'Continuer',
 
@@ -134,7 +134,6 @@ export const fr = {
   'concept.start': 'Commencer',
 
   'help.title': 'Besoin d’aide ?',
-  'help.offerDescription': 'Nous pouvons vous guider étape par étape. Vos choix sont conservés.',
   'help.accept': 'Oui, des conseils',
   'help.callStaff': 'Appeler un employé',
   'help.decline': 'Non merci',
@@ -185,6 +184,45 @@ export const fr = {
   'chat.added': 'Ajouté à votre commande.',
   'chat.error': 'L’assistant est indisponible pour le moment.',
   'chat.messages': 'Conversation',
+
+  'language.available': 'Disponible en français, anglais et russe.',
+  'favorites.title': 'Mes favoris',
+  'favorites.tabs': 'Vos plats et commandes',
+  'favorites.mostOrdered': 'Les plus commandés',
+  'favorites.history': 'Historique récent',
+  'favorites.mostOrderedHint': 'Vos plats classés par nombre de commandes.',
+  'favorites.historyHint': 'Vos dernières commandes, de la plus récente à la plus ancienne.',
+  'favorites.orderCount': '{count} commande(s)',
+  'favorites.reorder': 'Recommander',
+  'favorites.reorderLabel': 'Recommander {name} · {meta}',
+  'favorites.backHome': 'Retour à l’accueil',
+  'compose.perPortion': '{price} par portion',
+  'compose.included': 'Incluse',
+  'kioskHelp.offerDescription':
+    'Choisissez ensuite la question qui vous concerne. Vos choix sont conservés.',
+  'kioskHelp.accept': 'Oui, aidez-moi',
+  'kioskHelp.questionsTitle': 'Que cherchez-vous à faire ?',
+  'kioskHelp.questionsDescription':
+    'Choisissez une question pour voir l’aide sur l’écran concerné.',
+  'kioskHelp.topic.sauce': 'Comment choisir ou modifier ma sauce ?',
+  'kioskHelp.topic.portion': 'Comment ajouter une portion de plus ?',
+  'kioskHelp.topic.nutrition': 'Comment comparer les protéines ?',
+  'kioskHelp.topic.payment': 'Où puis-je payer par carte ?',
+  'kioskHelp.topic.retrieve': 'Comment reprendre ma commande du téléphone ?',
+  'kioskHelp.return': 'Revenir à ma commande',
+  'kioskHelp.guide.sauceEmpty': 'Touchez une sauce, puis passez aux garnitures.',
+  'kioskHelp.guide.sauceCurrent':
+    '{name} est votre sauce actuelle. Touchez une option pour la modifier.',
+  'kioskHelp.guide.portion':
+    'Touchez « + » à côté de la garniture souhaitée. Chaque appui ajoute une portion.',
+  'kioskHelp.guide.portionAdded': 'Portions dans votre assiette : {count} · {name}',
+  'kioskHelp.guide.portionRemoved': '{name} a été retiré de votre assiette.',
+  'kioskHelp.guide.nutrition':
+    'Comparez les grammes de protéines par portion, affichés sous chaque garniture.',
+  'kioskHelp.guide.payment':
+    'Au moment de payer, vérifiez le total, puis approchez votre carte du lecteur indiqué en bas de la borne.',
+  'kioskHelp.guide.retrieve':
+    'Présentez le QR code de votre smartphone au lecteur. Vous pouvez aussi saisir le code PL-… dans le champ encadré.',
 } as const;
 
 export type DictionaryKey = keyof typeof fr;

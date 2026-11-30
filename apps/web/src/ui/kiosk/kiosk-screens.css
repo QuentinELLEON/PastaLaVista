@@ -221,3 +221,122 @@
   font-size: 34px;
   flex: none;
 }
+
+/* Choix de la langue : drapeau et nom ; les langues non traduites sont visibles mais inactives */
+.k-language__title {
+  font-size: 52px;
+  line-height: 1.05;
+}
+.k-language__subtitle {
+  font-size: 26px;
+  color: var(--muted);
+}
+.k-language__current {
+  cursor: default;
+}
+.k-language__choice {
+  height: 158px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 24px;
+  border: 3px solid var(--line);
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font-size: 30px;
+  font-weight: 800;
+  transition: var(--adapt-transition);
+}
+.k-language__choice span {
+  flex: 1;
+}
+.k-language__choice[aria-pressed='true'] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--red);
+  background: var(--red-soft);
+}
+.k-language__choice[aria-pressed='true']::after {
+  content: '✓';
+  color: var(--red);
+}
+.k-language__choice:disabled {
+  cursor: default;
+  border-style: dashed;
+  background: var(--bg);
+  color: var(--muted);
+}
+.k-language__flag {
+  width: 88px;
+  height: 60px;
+  flex: none;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+}
+
+/* Mes favoris : deux onglets, une carte par plat ou par commande passée */
+.k-tabs {
+  display: flex;
+  gap: 12px;
+}
+.k-tabs__tab {
+  flex: 1;
+  min-height: 78px;
+  padding: 8px 14px;
+  border: 3px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 800;
+  transition: var(--adapt-transition);
+}
+.k-tabs__tab[aria-selected='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.k-favorites {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.k-favorite {
+  min-height: 142px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 18px;
+}
+.k-favorite__text {
+  min-width: 0;
+}
+.k-favorite h2 {
+  font-size: 29px;
+  line-height: 1.15;
+}
+.k-favorite__meta {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green);
+}
+.k-favorite__details {
+  margin-top: 4px;
+  font-size: 21px;
+  color: var(--muted);
+}
+.k-favorite__action {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  font-size: 28px;
+}
+.k-favorite__action .btn {
+  --btn-h: 72px;
+  font-size: 24px;
+}

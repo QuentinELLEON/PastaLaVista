@@ -124,7 +124,20 @@ describe('LanguageGrid', () => {
 });
 
 describe('PlateStepChoices : variantes standard et guidée', () => {
-  it('IHM standard : tuiles sans kcal ni description ; une garniture se bascule 0/1', () => {
+  it('IHM standard : tuiles de pâtes sans kcal ni description', () => {
+    renderWithSession(
+      <PlateStepChoices
+        step="pasta"
+        plate={EMPTY_PLATE}
+        catalog={catalog}
+        config={standard}
+        onPatch={() => undefined}
+      />,
+    );
+    expect(screen.queryByText(/kcal/)).toBeNull();
+  });
+
+  it('IHM standard : les garnitures se comptent par portion, avec kcal et protéines', () => {
     const onPatch = vi.fn();
     renderWithSession(
       <PlateStepChoices
@@ -135,8 +148,9 @@ describe('PlateStepChoices : variantes standard et guidée', () => {
         onPatch={onPatch}
       />,
     );
-    expect(screen.queryByText(/kcal/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Poulet grillé/ }));
+    expect(screen.getAllByText(/kcal/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/par portion/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter une portion de Poulet grillé' }));
     expect(onPatch).toHaveBeenCalledWith({ toppings: { 'top-poulet': 1 } });
   });
 

@@ -13,6 +13,13 @@ describe('AuthService (authentification simulée)', () => {
     expect(customer.orderCount).toBe(5);
     expect(customer.savedCard).toEqual({ brand: 'Visa', last4: '4242' });
     expect(customer.usualOrder?.lines[0]?.productId).toBe('pasta-penne');
+    expect(customer.recentOrders.map((order) => order.lines[0]?.productId)).toEqual([
+      'pasta-penne',
+      'comp-proteinee',
+      'pasta-penne',
+      'comp-classique',
+      'pasta-penne',
+    ]);
   });
 
   it('Camille n’est pas encore une habituée (1 commande)', async () => {

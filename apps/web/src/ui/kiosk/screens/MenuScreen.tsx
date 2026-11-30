@@ -20,6 +20,7 @@ import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { ProductTile } from '../../shared/ProductTile';
 import { KioskLayout } from '../KioskLayout';
+import { KIOSK_PATHS } from '../kioskPaths';
 import { CartDock, CategoryRail, type RailEntry } from '../KioskParts';
 
 const FAVORITES_ID = 'favorites';
@@ -62,15 +63,17 @@ export function MenuScreen() {
   const config = useUiConfig();
   const catalog = useCatalog();
   const navigate = useNavigate();
-  const { addProduct, addUsualOrder, startPlateFrom } = useCartActions();
+  const { addProduct } = useCartActions();
   const dock = useCartDockProps();
   const endSession = useEndSession();
-  const usual = state.customer?.usualOrder?.lines[0];
-  const showFavorites = config.content.showUsualFirst && Boolean(usual);
-  const [active, setActive] = useState(showFavorites ? FAVORITES_ID : POPULAR_CATEGORY_ID);
+  const showFavorites =
+    config.content.showUsualFirst && Boolean(state.customer?.recentOrders.length);
+  const [active, setActive] = useState<string>(POPULAR_CATEGORY_ID);
 
   const entries: RailEntry[] = [
-    ...(showFavorites ? [{ id: FAVORITES_ID, label: t('home.usual'), icon: 'star' as const }] : []),
+    ...(showFavorites
+      ? [{ id: FAVORITES_ID, label: t('favorites.title'), icon: 'star' as const }]
+      : []),
     ...catalog.categories.map((category) => ({
       id: category.id,
       label: category.name,
@@ -79,7 +82,8 @@ export function MenuScreen() {
   ];
 
   function select(id: string) {
-    if (id === COMPOSE_CATEGORY_ID) navigate('/kiosk/compose');
+    if (id === COMPOSE_CATEGORY_ID) navigate(KIOSK_PATHS.compose);
+    else if (id === FAVORITES_ID) navigate(KIOSK_PATHS.favorites);
     else setActive(id);
   }
 
@@ -107,8 +111,7 @@ export function MenuScreen() {
   };
 
   const products = productsOfCategory(catalog, active);
-  const activeName =
-    catalog.categories.find((category) => category.id === active)?.name ?? t('home.usual');
+  const activeName = catalog.categories.find((category) => category.id === active)?.name;
 
   return (
     <KioskLayout
@@ -144,46 +147,24 @@ export function MenuScreen() {
         </CartDock>
       }
     >
-      <h1 className="k-title">{active === FAVORITES_ID ? t('home.usual') : activeName}</h1>
-      {active === FAVORITES_ID && usual ? (
-        <div className="k-grid">
+      <h1 className="k-title">{activeName}</h1>
+      <div className="k-grid">
+        {products.map(tile)}
+        {active === POPULAR_CATEGORY_ID ? (
           <ProductTile
-            name={t('home.usual')}
-            description={describeLine(usual, catalog).details}
-            priceLabel={formatPrice(cartTotals([usual], catalog).totalCents, state.language)}
-            art={<BowlIllustration productId={usual.productId} size={112} />}
-            showAdd
-            onClick={() => addUsualOrder()}
-          />
-          <ProductTile
-            name={t('home.modify')}
-            art={<Icon name="plus" size={96} />}
+            name={t('menu.composeTile')}
+            description={t('menu.composeHint')}
+            art={<Icon name="plus" size={96} strokeWidth={2.5} />}
             dashed
-            onClick={() => {
-              startPlateFrom(usual);
-              navigate('/kiosk/compose');
-            }}
+            onClick={() => navigate(KIOSK_PATHS.compose)}
           />
-        </div>
-      ) : (
-        <div className="k-grid">
-          {products.map(tile)}
-          {active === POPULAR_CATEGORY_ID ? (
-            <ProductTile
-              name={t('menu.composeTile')}
-              description={t('menu.composeHint')}
-              art={<Icon name="plus" size={96} strokeWidth={2.5} />}
-              dashed
-              onClick={() => navigate('/kiosk/compose')}
-            />
-          ) : null}
-          {products.length === 0 &&
-          active !== POPULAR_CATEGORY_ID &&
-          active !== DRINKS_CATEGORY_ID ? (
-            <p className="k-subtitle">{t('menu.empty')}</p>
-          ) : null}
-        </div>
-      )}
+        ) : null}
+        {products.length === 0 &&
+        active !== POPULAR_CATEGORY_ID &&
+        active !== DRINKS_CATEGORY_ID ? (
+          <p className="k-subtitle">{t('menu.empty')}</p>
+        ) : null}
+      </div>
     </KioskLayout>
   );
 }

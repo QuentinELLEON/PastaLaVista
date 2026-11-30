@@ -122,7 +122,7 @@ export const en: Dictionary = {
   'retrieve.generic': 'Unable to find the order.',
   'retrieve.restart': 'Start a new order',
 
-  'language.title': 'Choisissez votre langue\nВыберите язык\nChoose your language',
+  'language.title': 'Choose your language',
   'language.group': 'Languages',
   'language.continue': 'Continue',
 
@@ -135,7 +135,6 @@ export const en: Dictionary = {
   'concept.start': 'Start',
 
   'help.title': 'Need help?',
-  'help.offerDescription': 'We can guide you step by step. Your choices will be kept.',
   'help.accept': 'Yes, show tips',
   'help.callStaff': 'Call a staff member',
   'help.decline': 'No thanks',
@@ -186,4 +185,40 @@ export const en: Dictionary = {
   'chat.added': 'Added to your order.',
   'chat.error': 'The assistant is unavailable right now.',
   'chat.messages': 'Conversation',
+
+  'language.available': 'Available in French, English and Russian.',
+  'favorites.title': 'My favourites',
+  'favorites.tabs': 'Your dishes and orders',
+  'favorites.mostOrdered': 'Most ordered',
+  'favorites.history': 'Recent history',
+  'favorites.mostOrderedHint': 'Your dishes ranked by number of orders.',
+  'favorites.historyHint': 'Your latest orders, newest first.',
+  'favorites.orderCount': '{count} order(s)',
+  'favorites.reorder': 'Order again',
+  'favorites.reorderLabel': 'Order {name} again · {meta}',
+  'favorites.backHome': 'Back to home',
+  'compose.perPortion': '{price} per portion',
+  'compose.included': 'Included',
+  'kioskHelp.offerDescription':
+    'Next, pick the question that matches your need. Your choices are kept.',
+  'kioskHelp.accept': 'Yes, help me',
+  'kioskHelp.questionsTitle': 'What are you trying to do?',
+  'kioskHelp.questionsDescription': 'Pick a question to see help on the matching screen.',
+  'kioskHelp.topic.sauce': 'How do I choose or change my sauce?',
+  'kioskHelp.topic.portion': 'How do I add an extra portion?',
+  'kioskHelp.topic.nutrition': 'How do I compare protein?',
+  'kioskHelp.topic.payment': 'Where can I pay by card?',
+  'kioskHelp.topic.retrieve': 'How do I get the order I made on my phone?',
+  'kioskHelp.return': 'Back to my order',
+  'kioskHelp.guide.sauceEmpty': 'Tap a sauce, then move on to toppings.',
+  'kioskHelp.guide.sauceCurrent': '{name} is your current sauce. Tap an option to change it.',
+  'kioskHelp.guide.portion': 'Tap “+” next to a topping. Each tap adds one portion.',
+  'kioskHelp.guide.portionAdded': 'Portions on your plate: {count} · {name}',
+  'kioskHelp.guide.portionRemoved': '{name} was removed from your plate.',
+  'kioskHelp.guide.nutrition':
+    'Compare the grams of protein per portion, shown under each topping.',
+  'kioskHelp.guide.payment':
+    'When paying, check the total, then hold your card to the reader shown at the bottom of the kiosk.',
+  'kioskHelp.guide.retrieve':
+    'Show your phone’s QR code to the reader. You can also type the PL-… code in the highlighted field.',
 };

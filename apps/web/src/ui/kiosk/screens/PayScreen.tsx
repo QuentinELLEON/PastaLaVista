@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { PaymentMethod } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { cartTotals, describeLine } from '../../../domain/cart/cart';
@@ -14,6 +14,8 @@ import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { QtyStepper } from '../../shared/QtyStepper';
 import { KioskLayout } from '../KioskLayout';
+import { KIOSK_PATHS } from '../kioskPaths';
+import { readReturnState } from '../navigationState';
 import { CartDock } from '../KioskParts';
 import { useCheckout } from '../kioskHooks';
 
@@ -37,6 +39,7 @@ export function PayScreen() {
   const config = useUiConfig();
   const catalog = useCatalog();
   const navigate = useNavigate();
+  const origin = readReturnState(useLocation().state);
   const { addProduct } = useCartActions();
   const checkout = useCheckout();
   const [method, setMethod] = useState<PaymentMethod>('card');
@@ -56,7 +59,12 @@ export function PayScreen() {
       totalLabel={t('pay.totalDue')}
       totalValue={formatPrice(totals.totalCents, state.language)}
     >
-      <Button signal="back" onClick={() => navigate('/kiosk/menu')}>
+      <Button
+        signal="back"
+        onClick={() =>
+          origin ? navigate(origin.from, { state: origin.fromState }) : navigate(KIOSK_PATHS.menu)
+        }
+      >
         {t('common.back')}
       </Button>
       <Button
@@ -211,7 +219,7 @@ export function PayScreen() {
       ) : null}
 
       {savedMode && savedCard ? (
-        <section className="k-stack" aria-label={t('pay.method')}>
+        <section className="k-stack" aria-label={t('pay.method')} data-help-keep>
           <button
             type="button"
             className="card k-pay"
@@ -238,7 +246,7 @@ export function PayScreen() {
           <Button onClick={() => setUseOtherMethod(true)}>{t('pay.otherMethod')}</Button>
         </section>
       ) : (
-        <section className="k-stack" aria-label={t('pay.method')}>
+        <section className="k-stack" aria-label={t('pay.method')} data-help-keep>
           <h2 className="k-title" style={{ fontSize: 30 }}>
             {t('pay.method')}
           </h2>
