@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ProductDto } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
 import {
   COMPOSE_CATEGORY_ID,
@@ -142,6 +143,7 @@ export function MenuScreen() {
             variant="primary"
             className="k-dock__cta"
             disabled={state.cart.length === 0}
+            data-sense-condition={state.cart.length === 0 ? EMPTY_CART : undefined}
             onClick={() => navigate('/kiosk/pay')}
           >
             {t('cart.pay')}

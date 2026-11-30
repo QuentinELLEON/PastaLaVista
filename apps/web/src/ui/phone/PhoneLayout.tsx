@@ -4,6 +4,7 @@ import { useAdaptation } from '../../adaptation/provider/AdaptationProvider';
 import { useSession } from '../../state/SessionProvider';
 import { HelpPrompt } from '../shared/HelpPrompt';
 import { Icon, Logo } from '../shared/Icon';
+import { TargetedHelp } from '../shared/TargetedHelp';
 import './phone.css';
 
 function PhoneHelp() {
@@ -102,6 +103,7 @@ export function PhoneLayout({ children, footer, fill, showUrlBar }: Props) {
         <PhoneHelp />
         {children}
       </main>
+      <TargetedHelp />
       {footer ? <div className="p-bar">{footer}</div> : null}
     </div>
   );

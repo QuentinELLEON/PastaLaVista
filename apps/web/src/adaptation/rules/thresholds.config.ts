@@ -34,6 +34,18 @@ export const THRESHOLDS = {
     retrieve: 8000,
     done: 10_000,
   },
+  /** Aide ciblée (A15) : seuils propres, sans effet sur le score de guidage. */
+  difficulties: {
+    repeatedTapCount: 3,
+    repeatedTapSpanMs: 1000,
+    disabledTapCount: 2,
+    scrollReversalCount: 3,
+    scrollReversalMinPx: 150,
+    scrollWindowMs: 10_000,
+    /** Un retrait n'est « rapide » que sous 15 s : réglage de la capture (sensing.config.ts). */
+    quickRemoveCount: 2,
+    rejectedCodeCount: 2,
+  },
   inactivity: { standardMs: 30_000, guidedMs: 90_000, warningMs: 10_000 },
   transitionMs: 300,
 } as const;

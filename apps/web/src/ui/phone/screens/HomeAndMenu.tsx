@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ProductDto } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
 import { POPULAR_CATEGORY_ID, productsOfCategory } from '../../../domain/catalog/catalog';
 import { DEMO_ACCOUNTS } from '../../../mock/demoAccounts';
@@ -200,6 +201,7 @@ export function PhoneMenu() {
             variant="primary"
             grow
             disabled={count === 0}
+            data-sense-condition={count === 0 ? EMPTY_CART : undefined}
             onClick={() => navigate('/m/recap')}
           >
             {t('phone.viewOrder')} · {count}
