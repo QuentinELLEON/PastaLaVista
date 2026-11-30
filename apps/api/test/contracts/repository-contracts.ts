@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { productDietaryDataSchema } from '@pastalavista/shared';
 import type { KitchenTicket, Order, OrderDraft } from '../../src/domain/entities';
 import { DuplicateKeyError } from '../../src/domain/errors';
 import type { Repositories } from '../../src/domain/ports/repositories';
@@ -57,10 +58,23 @@ export function runRepositoryContracts(name: string, factory: RepositoriesFactor
       const first = (await products.list())[0];
       expect(first).toBeDefined();
       if (!first) return;
+      const dietaryData = productDietaryDataSchema.parse(first);
       first.priceCents = 1;
+      first.allergens.splice(0);
+      first.dietTags.splice(0);
       const again = await products.findById(first.id);
       expect(again?.priceCents).not.toBe(1);
+      expect(productDietaryDataSchema.parse(again)).toEqual(dietaryData);
       expect(await products.findById('absent')).toBeNull();
+    });
+
+    it('catalogue : distingue une déclaration vide de données inconnues', async () => {
+      const { products } = await factory();
+      const entries = (await products.list()).map((product) =>
+        productDietaryDataSchema.parse(product),
+      );
+      expect(entries).toContainEqual({ allergenStatus: 'declared', allergens: [], dietTags: [] });
+      expect(entries).toContainEqual({ allergenStatus: 'unknown', allergens: [], dietTags: [] });
     });
 
     it('brouillons : create puis findById / findByToken / findByCode', async () => {
