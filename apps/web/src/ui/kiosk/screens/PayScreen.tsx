@@ -8,7 +8,7 @@ import { formatNumber, formatPrice, formatSurcharge } from '../../../shared/form
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
-import { BowlIllustration } from '../../shared/BowlIllustration';
+import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
@@ -91,7 +91,7 @@ export function PayScreen() {
           className="banner-success"
           aria-label={t('pay.retrievedBanner', { code: state.draft.code })}
         >
-          <BowlIllustration art="generic" size={92} />
+          <ProductPhoto productId={state.cart[0]?.productId ?? ''} size={92} />
           <div style={{ flex: 1 }}>
             <h1 style={{ fontSize: 40, lineHeight: 1.08, color: 'var(--green)' }}>
               {t('pay.retrievedBanner', { code: state.draft.code })}
@@ -132,7 +132,7 @@ export function PayScreen() {
               className="card"
               style={{ display: 'flex', alignItems: 'center', gap: 22, padding: '16px 24px' }}
             >
-              <BowlIllustration productId={line.productId} size={84} />
+              <ProductPhoto productId={line.productId} size={84} />
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <h2 style={{ fontSize: 28, fontWeight: 800 }}>{label.title}</h2>
                 {label.details ? (

@@ -4,7 +4,7 @@ import { productsOfKind } from '../../domain/catalog/catalog';
 import { setQuantity, type PlateDraft, type PlateStep } from '../../domain/cart/plate';
 import { formatPrice, formatSurcharge } from '../../shared/format';
 import { useSession } from '../../state/SessionProvider';
-import { BowlIllustration } from './BowlIllustration';
+import { ProductPhoto } from './ProductPhoto';
 import { NutritionBadge } from './NutritionBadge';
 import { OptionRow } from './OptionRow';
 import { ProductTile } from './ProductTile';
@@ -26,7 +26,8 @@ const KIND_BY_STEP = {
   extras: 'extra',
 } as const;
 const ART_SIZE_ROW = 76;
-const ART_SIZE_TILE = 120;
+
+const XL_DEFAULT_PHOTO_ID = 'pasta-penne';
 
 function XlOption({ plate, onPatch }: Pick<Props, 'plate' | 'onPatch'>) {
   const { state, t } = useSession();
@@ -36,7 +37,7 @@ function XlOption({ plate, onPatch }: Pick<Props, 'plate' | 'onPatch'>) {
       priceLabel={t('compose.xlHint', {
         price: formatSurcharge(XL_SURCHARGE_CENTS, state.language),
       })}
-      art={<BowlIllustration art="generic" size={ART_SIZE_ROW} />}
+      art={<ProductPhoto productId={plate.pastaId ?? XL_DEFAULT_PHOTO_ID} size={ART_SIZE_ROW} />}
       selected={plate.extraXl}
       onSelect={() => onPatch({ extraXl: !plate.extraXl })}
     />
@@ -96,7 +97,7 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
             name={product.name}
             description={showDescription ? product.description : undefined}
             priceLabel={priceLabel(product)}
-            art={<BowlIllustration productId={product.id} size={ART_SIZE_ROW} />}
+            art={<ProductPhoto productId={product.id} size={ART_SIZE_ROW} />}
             selected={isSelected(product)}
             nutrition={
               showNutrition
@@ -124,7 +125,7 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
             name={product.name}
             description={showDescription ? product.description : undefined}
             priceLabel={priceLabel(product)}
-            art={<BowlIllustration productId={product.id} size={ART_SIZE_TILE} />}
+            art={<ProductPhoto productId={product.id} variant="cover" />}
             selected={isSelected(product)}
             extra={
               showNutrition ? (

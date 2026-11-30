@@ -1,7 +1,7 @@
 import type { ChatSuggestionDto } from '@pastalavista/shared';
 import { formatPrice } from '../../shared/format';
 import { useSession } from '../../state/SessionProvider';
-import { BowlIllustration } from './BowlIllustration';
+import { ProductPhoto } from './ProductPhoto';
 import { Button } from './Button';
 import { NutritionBadge } from './NutritionBadge';
 
@@ -18,7 +18,7 @@ export function SuggestionCard({ suggestion, onAdd, onModify }: Props) {
   return (
     <section className="suggestion" aria-label={suggestion.title}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <BowlIllustration productId={first?.productId} size={64} />
+        <ProductPhoto productId={first?.productId ?? ''} size={64} />
         <h3 style={{ flex: 1, fontSize: 17, lineHeight: 1.25 }}>{suggestion.title}</h3>
       </div>
       <div

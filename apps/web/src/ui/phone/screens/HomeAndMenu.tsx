@@ -9,7 +9,7 @@ import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
-import { BowlIllustration } from '../../shared/BowlIllustration';
+import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { LanguageGrid } from '../../shared/LanguageGrid';
 import { NutritionBadge } from '../../shared/NutritionBadge';
@@ -45,7 +45,7 @@ export function ProductRow({ product }: { product: ProductDto }) {
   );
   return (
     <div className="p-row">
-      <BowlIllustration productId={product.id} size={56} />
+      <ProductPhoto productId={product.id} size={56} />
       <span className="p-row__text">
         <span className="p-row__name">{product.name}</span>
         <span className="p-row__desc">
@@ -104,7 +104,7 @@ export function PhoneHome() {
         <section className="p-card" aria-label={t('home.usual')}>
           <h2 style={{ fontSize: 18 }}>{t('home.usual')}</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <BowlIllustration productId={usual.productId} size={56} />
+            <ProductPhoto productId={usual.productId} size={56} />
             <div style={{ flex: 1 }}>
               <p className="p-row__name">{describeLine(usual, catalog).title}</p>
               <p className="p-row__desc">{describeLine(usual, catalog).details}</p>
