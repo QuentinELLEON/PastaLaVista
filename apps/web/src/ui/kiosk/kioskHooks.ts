@@ -8,6 +8,7 @@ import { LOGIN_POLL_INTERVAL_MS, QUERY_PARAMS } from '../../shared/constants';
 import { getKioskId } from '../../shared/kioskId';
 import { useSession } from '../../state/SessionProvider';
 import type { DictionaryKey } from '../../i18n';
+import type { ResumeChoice } from './ResumeChoiceDialog';
 
 type LoginStatus = 'creating' | 'pending' | 'authenticated' | 'error';
 
@@ -79,15 +80,22 @@ const RETRIEVE_ERRORS: Record<string, DictionaryKey> = {
   DRAFT_ALREADY_RETRIEVED: 'retrieve.otherKiosk',
 };
 
-/** Récupération d'une commande préparée sur smartphone, par jeton (QR code) ou par code PL-xxxx. */
+type RetrieveInput = { token: string } | { code: string };
+
+/**
+ * Reprise d'une commande préparée sur smartphone, par jeton (QR code) ou par code PL-xxxx.
+ * Avec un panier déjà rempli, le client choisit d'abord quoi en faire : rien n'est envoyé au
+ * serveur avant ce choix, car récupérer la commande la lie à cette borne.
+ */
 export function useRetrieveDraft() {
-  const { dispatch, t } = useSession();
+  const { state, dispatch, t } = useSession();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<RetrieveInput | null>(null);
 
-  const retrieve = useCallback(
-    async (input: { token: string } | { code: string }) => {
+  const load = useCallback(
+    async (input: RetrieveInput, merge: boolean) => {
       setBusy(true);
       setError(null);
       try {
@@ -95,7 +103,7 @@ export function useRetrieveDraft() {
           kioskId: getKioskId(),
           ...input,
         });
-        dispatch({ type: 'receiveDraft', draft, token, customer: customer ?? null });
+        dispatch({ type: 'receiveDraft', draft, token, customer: customer ?? null, merge });
         navigate('/kiosk/pay');
       } catch (cause) {
         const code = cause instanceof ApiError ? cause.code : '';
@@ -109,7 +117,30 @@ export function useRetrieveDraft() {
     },
     [dispatch, navigate, t],
   );
-  return { retrieve, error, busy };
+
+  const hasCart = state.cart.length > 0;
+  const retrieve = useCallback(
+    async (input: RetrieveInput) => {
+      if (hasCart) setPending(input);
+      else await load(input, false);
+    },
+    [hasCart, load],
+  );
+
+  const choose = (choice: ResumeChoice) => {
+    const input = pending;
+    setPending(null);
+    if (input) void load(input, choice === 'merge');
+  };
+
+  return {
+    retrieve,
+    error,
+    busy,
+    awaitingChoice: pending !== null,
+    choose,
+    cancelChoice: () => setPending(null),
+  };
 }
 
 /** Paiement SIMULÉ : enregistre la commande sur le serveur (brouillon de borne) puis la paie. */
@@ -142,6 +173,7 @@ export function useCheckout() {
             code: created.draft.code,
             token: created.token,
             expiresAt: created.draft.expiresAt,
+            createdAt: created.draft.createdAt,
           };
           dispatch({ type: 'setDraft', draft });
         }

@@ -14,18 +14,18 @@
 | Action | « Terminer ma commande » | « Recommander » |
 | Effet sur le panier | La commande **devient** le panier | Les plats **s'ajoutent** au panier |
 
-### Vocabulaire proposé
+### Vocabulaire (validé le 30/11/2026, appliqué par le lot L13)
 
-| Aujourd'hui | Proposé | Raison |
+| Avant | Maintenant | Raison |
 |---|---|---|
 | « Retrouver ma commande » | **« Terminer ma commande du téléphone »** | Dit d'où elle vient et qu'elle n'est pas finie |
 | « Votre habituelle » | Inchangé | Clair |
-| « Mes favoris » | Favoris choisis, et un onglet « Déjà commandés » | Sépare ce qu'on aime de ce qu'on a pris |
+| « Mes favoris », onglet « Historique récent » | Onglet « Déjà commandés » ; les favoris choisis viendront avec le lot L16 | Sépare ce qu'on aime de ce qu'on a pris |
 | « Recommander » | **« Commander à nouveau »** | « Recommander » peut se lire « conseiller » |
 
 Si le client reconnu a une commande en cours **et** un historique, la borne montre la commande en cours **en premier**, avec sa date, son contenu et son origine.
 
-> **À vérifier :** remplacer la commande en cours sur un panier de borne déjà rempli efface ce panier. La borne doit demander : *remplacer* ou *ajouter*.
+Si la borne a déjà un panier, elle demande **avant** de récupérer la commande : *ajouter*, *remplacer* ou *annuler*. Annuler ne change rien, ni sur la borne ni sur le serveur. En cas d'ajout, tout est payé en une fois sous le code du téléphone.
 
 ## 2. Pas de « click and collect »
 

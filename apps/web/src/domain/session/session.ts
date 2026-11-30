@@ -23,6 +23,8 @@ export interface DraftRef {
   code: string;
   token: string;
   expiresAt: string;
+  /** Heure de préparation, affichée à la reprise. */
+  createdAt: string;
 }
 
 /**
@@ -88,6 +90,8 @@ export type SessionAction =
       draft: OrderDraftDto;
       token: string;
       customer: CustomerProfileDto | null;
+      /** Ajouter au panier de la borne au lieu de le remplacer (choix du client). */
+      merge?: boolean;
     }
   | { type: 'setDraftProblem'; problem: DraftProblem }
   | { type: 'setOrder'; order: PayDraftResponse }
@@ -99,7 +103,15 @@ export type SessionAction =
   | { type: 'hydrate'; state: SessionState };
 
 function draftRef(draft: OrderDraftDto, token: string): DraftRef {
-  return { id: draft.id, code: draft.code, token, expiresAt: draft.expiresAt };
+  const { id, code, expiresAt, createdAt } = draft;
+  return { id, code, token, expiresAt, createdAt };
+}
+
+/** Panier après réception de la commande du téléphone. */
+function receivedCart(state: SessionState, draft: OrderDraftDto, merge: boolean): OrderLine[] {
+  if (!merge) return draft.lines;
+  // La même commande déjà reçue ne doit pas être comptée deux fois
+  return state.draft?.id === draft.id ? state.cart : draft.lines.reduce(addLine, state.cart);
 }
 
 export function sessionReducer(state: SessionState, action: SessionAction): SessionState {
@@ -154,10 +166,11 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     case 'setDraft':
       return { ...state, draft: action.draft };
     case 'receiveDraft':
-      // La commande préparée sur le smartphone remplace le panier de la borne, langue et client compris
+      // La commande du téléphone remplace le panier de la borne, ou s'y ajoute si le client l'a choisi ;
+      // le tout sera payé en une fois sous le code du téléphone
       return {
         ...state,
-        cart: action.draft.lines,
+        cart: receivedCart(state, action.draft, action.merge ?? false),
         mode: action.draft.mode,
         language: action.draft.locale,
         customer: action.customer ?? state.customer,

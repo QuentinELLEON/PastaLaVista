@@ -340,3 +340,26 @@
   --btn-h: 72px;
   font-size: 24px;
 }
+
+/* Commande en cours : rappel placé avant l'historique */
+.k-in-progress {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 26px;
+  border-color: var(--green);
+  color: var(--ink);
+  font-size: 26px;
+}
+.k-in-progress h2 {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--green);
+}
+.k-in-progress b {
+  font-size: 36px;
+}
+.k-order-code {
+  white-space: nowrap;
+}

@@ -73,6 +73,8 @@ interface Props {
   dock?: ReactNode;
   terminalActive?: boolean;
   automaticHelpEnabled?: boolean;
+  /** Question propre à l'écran, par-dessus toute la borne (l'inactivité reste au-dessus). */
+  overlay?: ReactNode;
   /** Écran de choix de la langue : la barre du haut n'affiche que la langue choisie. */
   languageEntry?: { selected: Locale | null };
   /** wide : contenu pleine largeur (sans rail) ; bare : aucun cadre, l'écran gère sa mise en page (accueil). */
@@ -91,6 +93,7 @@ export function KioskLayout({
   terminalActive = false,
   automaticHelpEnabled = true,
   languageEntry,
+  overlay,
   variant = 'default',
   children,
 }: Props) {
@@ -135,6 +138,7 @@ export function KioskLayout({
         {dock}
         <TerminalStrip active={terminalActive} />
         <StaffNotice />
+        {overlay}
         {secondsLeft !== null ? <InactivityOverlay secondsLeft={secondsLeft} stay={stay} /> : null}
       </div>
     </div>

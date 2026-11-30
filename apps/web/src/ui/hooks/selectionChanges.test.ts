@@ -55,7 +55,7 @@ describe('selectionChanges', () => {
     expect(changes(full, INITIAL_SESSION)).toEqual([]);
     const received = session({
       cart: [line('b')],
-      draft: { id: 'd1', code: 'PL-1', token: 't', expiresAt: '' },
+      draft: { id: 'd1', code: 'PL-1', token: 't', expiresAt: '', createdAt: '' },
     });
     expect(changes(session(), received)).toEqual([]);
   });
