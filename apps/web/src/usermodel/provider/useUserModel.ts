@@ -22,6 +22,7 @@ export function useUserModel(
     guidanceMode,
     guidanceScore,
     helpAnswer,
+    nutritionChoice,
   } = observations;
   const { regularMinOrders, guidanceEnterScore } = config;
 
@@ -35,6 +36,7 @@ export function useUserModel(
         guidanceMode,
         guidanceScore,
         helpAnswer,
+        nutritionChoice: nutritionChoice ?? null,
       },
       { regularMinOrders, guidanceEnterScore },
       previous.current,
@@ -50,6 +52,7 @@ export function useUserModel(
     guidanceMode,
     guidanceScore,
     helpAnswer,
+    nutritionChoice,
     regularMinOrders,
     guidanceEnterScore,
   ]);

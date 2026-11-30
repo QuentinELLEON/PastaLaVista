@@ -19,7 +19,7 @@ interface Props {
 
 /**
  * Ligne de choix large (mode guidé sur la borne, liste du smartphone) : visuel, description,
- * kcal et protéines visibles sans clic supplémentaire, quantité au pouce.
+ * nutrition selon la préférence courante, quantité au pouce.
  */
 export function OptionRow({
   name,

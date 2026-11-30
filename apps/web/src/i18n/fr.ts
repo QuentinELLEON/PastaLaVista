@@ -71,6 +71,7 @@ export const fr = {
   'compose.qtyPlus': 'Ajouter une portion de {name}',
 
   'nutrition.line': '{kcal} kcal · {protein} g de protéines',
+  'nutrition.toggle': 'Afficher kcal et protéines',
   'nutrition.slowCarbs': 'Sucres lents',
   'nutrition.total': 'Total de l’assiette',
   'nutrition.totalOrder': 'Total de la commande',
@@ -130,7 +131,7 @@ export const fr = {
   'concept.step1': 'Choisissez vos pâtes, votre sauce et vos garnitures',
   'concept.step2': 'Vérifiez votre commande',
   'concept.step3': 'Payez au terminal, puis récupérez votre plat',
-  'concept.nutrition': 'Les calories et les protéines sont indiquées pour chaque choix.',
+  'concept.nutrition': 'Vous pouvez afficher les calories et les protéines pour chaque choix.',
   'concept.start': 'Commencer',
 
   'help.title': 'Besoin d’aide ?',

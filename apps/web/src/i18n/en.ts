@@ -72,6 +72,7 @@ export const en: Dictionary = {
   'compose.qtyPlus': 'Add one portion of {name}',
 
   'nutrition.line': '{kcal} kcal · {protein} g protein',
+  'nutrition.toggle': 'Show kcal and protein',
   'nutrition.slowCarbs': 'Slow carbs',
   'nutrition.total': 'Plate total',
   'nutrition.totalOrder': 'Order total',
@@ -131,7 +132,7 @@ export const en: Dictionary = {
   'concept.step1': 'Choose your pasta, sauce and toppings',
   'concept.step2': 'Check your order',
   'concept.step3': 'Pay at the terminal, then pick up your meal',
-  'concept.nutrition': 'Calories and protein are shown for every choice.',
+  'concept.nutrition': 'You can show calories and protein for every choice.',
   'concept.start': 'Start',
 
   'help.title': 'Need help?',

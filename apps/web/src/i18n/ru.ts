@@ -73,6 +73,7 @@ export const ru: Dictionary = {
   'compose.qtyPlus': 'Добавить порцию: {name}',
 
   'nutrition.line': '{kcal} ккал · {protein} г белка',
+  'nutrition.toggle': 'Показывать калории и белок',
   'nutrition.slowCarbs': 'Медленные углеводы',
   'nutrition.total': 'Всего в блюде',
   'nutrition.totalOrder': 'Всего в заказе',
@@ -132,7 +133,7 @@ export const ru: Dictionary = {
   'concept.step1': 'Выберите пасту, соус и белок',
   'concept.step2': 'Проверьте заказ',
   'concept.step3': 'Оплатите на терминале и заберите блюдо',
-  'concept.nutrition': 'Калории и белок указаны для каждого выбора.',
+  'concept.nutrition': 'Для каждого варианта можно показать калории и количество белка.',
   'concept.start': 'Начать',
 
   'help.title': 'Нужна помощь?',

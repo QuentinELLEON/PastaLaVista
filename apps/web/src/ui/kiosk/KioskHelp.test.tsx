@@ -4,14 +4,16 @@ import { AdaptationProvider, useAdaptation } from '../../adaptation/provider/Ada
 import { THRESHOLDS } from '../../adaptation/rules/thresholds.config';
 import { useSession } from '../../state/SessionProvider';
 import { renderWithSession } from '../../../test/render';
+import { NutritionBadge } from '../shared/NutritionBadge';
 import { HelpTutorialProvider } from './help/HelpTutorialProvider';
 import { KioskLayout } from './KioskLayout';
 
 function KioskStep() {
   const { collector, config } = useAdaptation();
   return (
-    <KioskLayout step="choose">
+    <KioskLayout step="choose" nutrition="choice">
       <output data-testid="journey">{config.dialogue.journey}</output>
+      <NutritionBadge kcal={420} proteinG={14} />
       <input aria-label="Code de commande" defaultValue="PL-4821" />
       <button
         type="button"
@@ -39,6 +41,7 @@ function KioskSession() {
         customerOrderCount: 0,
         helpAnswer: state.helpAnswer,
         helpRequested: state.helpRequested,
+        nutritionChoice: state.nutritionChoice,
         highContrast: false,
         handoverReceived: false,
         draftProblem: 'none',
@@ -93,6 +96,22 @@ describe('Offre de guidage à la borne', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByTestId('journey').textContent).toBe('free');
+  });
+
+  it('active la nutrition en mode guidé et laisse le client la masquer', () => {
+    renderWithSession(<KioskSession />);
+    fireEvent.click(screen.getByRole('button', { name: 'Simuler une difficulté' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, aidez-moi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+
+    const toggle = screen.getByRole('switch', { name: 'Afficher kcal et protéines' });
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByText('420 kcal · 14 g de protéines')).toBeTruthy();
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    expect(screen.queryByText('420 kcal · 14 g de protéines')).toBeNull();
+    expect(screen.getByTestId('journey').textContent).toBe('guided');
   });
 
   it('l’aide demandée avec « ? » liste les questions sans passer en mode guidé', () => {

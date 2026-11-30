@@ -7,6 +7,7 @@ import { useSession } from '../../state/SessionProvider';
 import { useEndSession } from '../hooks/useEndSession';
 import { useInactivity } from '../hooks/useInactivity';
 import { Button } from '../shared/Button';
+import { NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
 import { HelpGuide } from './help/HelpGuide';
 import { useHelpTutorial } from './help/HelpTutorialProvider';
 import { KioskHelpHost } from './help/KioskHelpDialog';
@@ -73,6 +74,7 @@ interface Props {
   dock?: ReactNode;
   terminalActive?: boolean;
   automaticHelpEnabled?: boolean;
+  nutrition?: 'choice' | 'toppings';
   /** Écran de choix de la langue : la barre du haut n'affiche que la langue choisie. */
   languageEntry?: { selected: Locale | null };
   /** wide : contenu pleine largeur (sans rail) ; bare : aucun cadre, l'écran gère sa mise en page (accueil). */
@@ -90,6 +92,7 @@ export function KioskLayout({
   dock,
   terminalActive = false,
   automaticHelpEnabled = true,
+  nutrition,
   languageEntry,
   variant = 'default',
   children,
@@ -110,33 +113,38 @@ export function KioskLayout({
     onReset: () => endSession(),
   });
   return (
-    <div className="kiosk-viewport">
-      <div
-        className="kiosk"
-        data-density={config.presentation.density}
-        data-profile={config.profile}
-        data-help-topic={tutorial?.topic}
-        data-help-preview={helpPreview ? true : undefined}
-        style={{ ['--kiosk-scale' as string]: scale }}
-      >
-        <TopBar languageEntry={languageEntry} />
-        {step ? <StepIndicator current={step} /> : null}
-        <div className="k-mid">
-          {rail}
-          <main
-            className={`k-content${variant === 'default' ? '' : ` k-content--${variant}`}`}
-            lang={state.language}
-          >
-            {children}
-          </main>
-          {secondsLeft === null ? <KioskHelpHost automaticOffer={automaticHelpEnabled} /> : null}
+    <NutritionDefault.Provider value={nutrition === 'toppings'}>
+      <div className="kiosk-viewport">
+        <div
+          className="kiosk"
+          data-density={config.presentation.density}
+          data-profile={config.profile}
+          data-help-topic={tutorial?.topic}
+          data-help-preview={helpPreview ? true : undefined}
+          style={{ ['--kiosk-scale' as string]: scale }}
+        >
+          <TopBar languageEntry={languageEntry} />
+          {step ? <StepIndicator current={step} /> : null}
+          <div className="k-mid">
+            {rail}
+            <main
+              className={`k-content${variant === 'default' ? '' : ` k-content--${variant}`}`}
+              lang={state.language}
+            >
+              {nutrition ? <NutritionToggle /> : null}
+              {children}
+            </main>
+            {secondsLeft === null ? <KioskHelpHost automaticOffer={automaticHelpEnabled} /> : null}
+          </div>
+          <HelpGuide />
+          {dock}
+          <TerminalStrip active={terminalActive} />
+          <StaffNotice />
+          {secondsLeft !== null ? (
+            <InactivityOverlay secondsLeft={secondsLeft} stay={stay} />
+          ) : null}
         </div>
-        <HelpGuide />
-        {dock}
-        <TerminalStrip active={terminalActive} />
-        <StaffNotice />
-        {secondsLeft !== null ? <InactivityOverlay secondsLeft={secondsLeft} stay={stay} /> : null}
       </div>
-    </div>
+    </NutritionDefault.Provider>
   );
 }

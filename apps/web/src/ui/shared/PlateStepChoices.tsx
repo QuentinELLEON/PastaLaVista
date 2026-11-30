@@ -26,18 +26,30 @@ const KIND_BY_STEP = {
   extras: 'extra',
 } as const;
 const ART_SIZE_ROW = 76;
+const ART_SIZE_PHONE_ROW = 48;
 
 const XL_DEFAULT_PHOTO_ID = 'pasta-penne';
 
-function XlOption({ plate, onPatch }: Pick<Props, 'plate' | 'onPatch'>) {
+function XlOption({
+  plate,
+  catalog,
+  onPatch,
+  artSize,
+}: Pick<Props, 'plate' | 'catalog' | 'onPatch'> & { artSize: number }) {
   const { state, t } = useSession();
+  const pasta = plate.pastaId ? catalog.byId.get(plate.pastaId) : undefined;
+  const nutrition =
+    pasta && pasta.xlKcal !== null && pasta.xlProteinG !== null
+      ? { kcal: pasta.xlKcal, proteinG: pasta.xlProteinG, slowCarbs: pasta.isSlowCarb }
+      : undefined;
   return (
     <OptionRow
       name={t('compose.xl')}
       priceLabel={t('compose.xlHint', {
         price: formatSurcharge(XL_SURCHARGE_CENTS, state.language),
       })}
-      art={<ProductPhoto productId={plate.pastaId ?? XL_DEFAULT_PHOTO_ID} size={ART_SIZE_ROW} />}
+      art={<ProductPhoto productId={plate.pastaId ?? XL_DEFAULT_PHOTO_ID} size={artSize} />}
+      nutrition={nutrition}
       selected={plate.extraXl}
       onSelect={() => onPatch({ extraXl: !plate.extraXl })}
     />
@@ -55,8 +67,8 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
   const products = productsOfKind(catalog, KIND_BY_STEP[step]);
   const isToppings = step === 'toppings';
   const asRows = forceRows || isToppings || config.presentation.optionStyle === 'rows';
+  const rowArtSize = forceRows ? ART_SIZE_PHONE_ROW : ART_SIZE_ROW;
   const isMulti = isToppings || step === 'extras';
-  const showNutrition = config.content.showNutrition || isToppings || Boolean(forceRows);
   const showDescription = config.content.showDescriptions || Boolean(forceRows);
 
   const quantityOf = (product: ProductDto): number =>
@@ -97,13 +109,13 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
             name={product.name}
             description={showDescription ? product.description : undefined}
             priceLabel={priceLabel(product)}
-            art={<ProductPhoto productId={product.id} size={ART_SIZE_ROW} />}
+            art={<ProductPhoto productId={product.id} size={rowArtSize} />}
             selected={isSelected(product)}
-            nutrition={
-              showNutrition
-                ? { kcal: product.kcal, proteinG: product.proteinG, slowCarbs: product.isSlowCarb }
-                : undefined
-            }
+            nutrition={{
+              kcal: product.kcal,
+              proteinG: product.proteinG,
+              slowCarbs: product.isSlowCarb,
+            }}
             onSelect={isMulti ? undefined : () => choose(product)}
             quantity={isMulti ? quantityOf(product) : undefined}
             onQuantityChange={isMulti ? (next) => choose(product, next) : undefined}
@@ -111,7 +123,9 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
             increaseLabel={t('compose.qtyPlus', { name: product.name })}
           />
         ))}
-        {step === 'pasta' ? <XlOption plate={plate} onPatch={onPatch} /> : null}
+        {step === 'pasta' ? (
+          <XlOption plate={plate} catalog={catalog} onPatch={onPatch} artSize={rowArtSize} />
+        ) : null}
       </div>
     );
   }
@@ -128,19 +142,19 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
             art={<ProductPhoto productId={product.id} variant="cover" />}
             selected={isSelected(product)}
             extra={
-              showNutrition ? (
-                <NutritionBadge
-                  kcal={product.kcal}
-                  proteinG={product.proteinG}
-                  slowCarbs={product.isSlowCarb}
-                />
-              ) : null
+              <NutritionBadge
+                kcal={product.kcal}
+                proteinG={product.proteinG}
+                slowCarbs={product.isSlowCarb}
+              />
             }
             onClick={() => choose(product)}
           />
         ))}
       </div>
-      {step === 'pasta' ? <XlOption plate={plate} onPatch={onPatch} /> : null}
+      {step === 'pasta' ? (
+        <XlOption plate={plate} catalog={catalog} onPatch={onPatch} artSize={rowArtSize} />
+      ) : null}
     </>
   );
 }

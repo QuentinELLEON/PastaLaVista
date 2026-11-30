@@ -56,6 +56,7 @@ export function AdaptiveRoot({ children }: { children: ReactNode }) {
       customerOrderCount: state.customer?.orderCount ?? 0,
       helpAnswer: state.helpAnswer,
       helpRequested: state.helpRequested,
+      nutritionChoice: state.nutritionChoice,
       highContrast: state.highContrast,
       handoverReceived: state.retrievedFromPhone,
       draftProblem: state.draftProblem,
