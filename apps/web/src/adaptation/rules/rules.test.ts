@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Rule } from '@pastalavista/shared';
+import { KEY_RESOLUTIONS } from './keyResolutions';
 import { RULES } from './rules.data';
 import { THRESHOLDS, resolveThreshold } from './thresholds.config';
 import { validateRules } from './validateRules';
@@ -40,6 +41,38 @@ describe('rules.data', () => {
   it('refuse une règle utilisateur qui écrit la disposition', () => {
     const bad: Rule = { ...RULES[1]!, id: 'BAD', patch: { layout: 'smartphone' } };
     expect(validateRules([bad])).toContain("BAD : l'axe « user » ne peut pas écrire « layout »");
+  });
+
+  it('refuse deux règles qui écrivent la même clé sans résolution déclarée', () => {
+    const rival: Rule = {
+      ...RULES.find((rule) => rule.id === 'RD4')!,
+      id: 'RIVAL',
+      patch: { dialogue: { codeEntryFallback: false } },
+    };
+    expect(validateRules([...RULES, rival])).toContain(
+      'dialogue.codeEntryFallback : écrit par RD4, RIVAL sans résolution déclarée',
+    );
+  });
+
+  it('refuse des priorités contraires à la résolution déclarée', () => {
+    const lowered = RULES.map((rule) => (rule.id === 'RU7' ? { ...rule, priority: 200 } : rule));
+    expect(validateRules(lowered)).toContain(
+      'content.upsell : les priorités ne suivent pas la résolution déclarée',
+    );
+  });
+
+  it('chaque résolution déclarée correspond à un conflit réel', () => {
+    for (const resolution of KEY_RESOLUTIONS) {
+      const [section, key] = resolution.key.split('.');
+      const writers = RULES.filter((rule) => {
+        const patch = rule.patch as Record<string, unknown>;
+        const value = patch[section!];
+        return key === undefined
+          ? value !== undefined
+          : typeof value === 'object' && value !== null && key in value;
+      }).map((rule) => rule.id);
+      expect([...writers].sort()).toEqual([...resolution.weakestToStrongest].sort());
+    }
   });
 
   it('refuse un seuil inexistant et un identifiant en double', () => {
