@@ -4,12 +4,13 @@ import { useAdaptation } from '../adaptation/provider/AdaptationProvider';
 import { THRESHOLDS } from '../adaptation/rules/thresholds.config';
 import { authApi } from '../services/api';
 import { useSession } from '../state/SessionProvider';
+import { actionReferenceMs } from '../usermodel/klm/reference';
 import { useDeviceOverride } from './DeviceOverride';
 import { InteractionEvents } from './InteractionEvents';
 import './debug.css';
 
 const SLOW_RATIO = THRESHOLDS.slowness.factor + 1;
-const REFERENCE_MS = THRESHOLDS.referenceDelaysMs.default;
+const REFERENCE_MS = actionReferenceMs('default', THRESHOLDS.klmScreens);
 
 type Persona = 'standard' | 'jeremy' | 'alexei';
 
@@ -30,7 +31,6 @@ export default function DebugPanel() {
   }));
 
   async function forcePersona(persona: Persona) {
-    collector.reset();
     resetGuidance();
     dispatch({ type: 'reset' });
     if (persona === 'jeremy') {
@@ -128,6 +128,13 @@ export default function DebugPanel() {
             </dd>
             <dt>Aide</dt>
             <dd>{state.helpAnswer}</dd>
+            <dt>Rythme</dt>
+            <dd>
+              {context.user.pace.value}
+              {context.user.pace.evidence.length
+                ? ` · ${context.user.pace.evidence.join(', ')}`
+                : ''}
+            </dd>
             <dt>Profil</dt>
             <dd>{config.profile}</dd>
             <dt>Règles</dt>

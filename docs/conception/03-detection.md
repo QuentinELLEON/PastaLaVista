@@ -17,23 +17,25 @@ On peut toujours **demander**. La bonne question est : *une question courte au b
 | Signal | Ce qu'il peut indiquer | Autre explication possible | Dans le code |
 |---|---|---|---|
 | Temps avant le premier tap | Découverte, ne sait pas quoi faire | Il discute, il n'est pas encore là | Absent du score (E2) |
-| Temps moyen entre deux actions | Lenteur d'interaction | Il lit, il hésite entre deux envies | **Fait** (lenteur relative) |
+| Délai entre deux actions | Lenteur d'interaction | Il lit, il hésite entre deux envies | Médiane des rapports aux références KLM |
 | Temps passé sur un écran | Il lit, cherche à comprendre | Borne abandonnée | Mesuré, non utilisé (E3) |
-| Retours arrière | Hésitation, erreur | Comparaison volontaire | **Partiel** : boutons « retour » seuls |
-| Allers-retours entre produits | Hésitation | Comparaison | À faire |
-| Défilements haut-bas sans changer de page | Cherche quelque chose | Lecture normale | À faire |
+| Retours arrière | Hésitation, erreur | Comparaison volontaire | Score de guidage à partir des retours captés par L03 |
+| Allers-retours entre produits | Hésitation | Comparaison | Les retours sur un choix remontent via L03 |
+| Défilements haut-bas sans changer de page | Cherche quelque chose | Lecture normale | Captés par L03 |
 | Taps hors bouton | Peu à l'aise avec le tactile | Écran sale, manche | **Fait** |
-| Taps répétés au même endroit | Pas de retour visible compris | Habitude | À faire |
-| Appui sur un élément inactif | N'a pas compris la condition | Maladresse | À faire |
-| Ajout puis retrait rapide | Erreur, hésitation | Changement d'avis | À faire |
-| Erreurs de saisie du code | Difficulté de saisie | Mauvais code | À faire |
-| Temps devant une section | Intérêt | Distraction | À faire |
+| Taps répétés au même endroit | Pas de retour visible compris | Habitude | Interrompent la série d'appuis sans erreur |
+| Appui sur un élément inactif | N'a pas compris la condition | Maladresse | Interrompt la série d'appuis sans erreur |
+| Ajout puis retrait rapide | Erreur, hésitation | Changement d'avis | Capté par L03 |
+| Erreurs de saisie du code | Difficulté de saisie | Mauvais code | Interrompent la série d'appuis sans erreur |
+| Temps devant une section | Intérêt | Distraction | Capté par L03 |
 | Langue autre que le français | Besoin de contenu traduit | Francophone qui préfère l'anglais | **Fait** |
 | QR de connexion non scanné | Client **traité comme invité** | A un compte mais ne l'utilise pas | **Fait** (invité par défaut) |
 
-**Sur la langue (D5).** Hors français, elle déclenche la traduction et le concept, et ajoute désormais un **petit bonus de 0,1** au score de guidage (hypothèse). Elle ne déclenche rien à elle seule. Cette décision remplace celle du 26/11 ; le code ne l'applique pas encore.
+**Sur la langue (D5).** Hors français, elle déclenche la traduction et le concept, et ajoute un **bonus de 0,1** au score de guidage (hypothèse). À elle seule, la langue donne un score inférieur au seuil d'entrée.
 
-> **score cible** = 0,4 × lenteur + 0,3 × retours + 0,3 × taps ratés + 0,1 si la langue n'est pas le français (plafonné à 1)
+> **Score** = 0,4 × lenteur + 0,3 × retours + 0,3 × taps ratés + 0,1 hors français, plafonné à 1.
+
+Les termes « retours » et « taps ratés » sont proportionnels au nombre d'événements et saturent chacun à trois. Un retour ou un tap raté ajoute donc 0,1 jusqu'à saturation.
 
 **Sur la lenteur (D11).** La lenteur seule ne fait **pas** proposer l'aide, même hors français (0,5 < 0,6). Il faut au moins un retour ou un tap raté. Conséquence assumée : un Alexovitch lent mais sans aucune erreur ne reçoit pas d'offre ; le bouton « ? » reste son recours. L'attente avant le premier tap ne déclenche rien non plus à elle seule.
 
@@ -52,15 +54,18 @@ On peut toujours **demander**. La bonne question est : *une question courte au b
 | Lenteur | 4 actions observées ; médiane des 4 rapports « délai / référence » supérieure à 2 | Au plus tôt à la 4e action |
 | **Offre d'aide** | Score ≥ 0,6 : par exemple la lenteur plus 2 incidents (retours ou taps ratés), ou, sans lenteur, 3 retours et 3 taps ratés | Variable ; **jamais** avec la lenteur seule (E1) |
 | Sortie du mode guidé | Score < 0,3 pendant 20 s | Au moins 20 s |
-| Inactivité | 30 s (90 s en guidé) puis 10 s d'avertissement, si panier ou compte | 40 s (100 s) |
+| Rythme rapide à la borne (D6) | Médiane des rapports < 0,5 sur 4 appuis consécutifs sans erreur | Dimension `offered` une fois par session |
+| Inactivité avec panier rempli | 5 s puis 5 s d'avertissement, selon le délai total validé | 10 s |
+| Inactivité sans article dans le panier | 30 s (90 s en guidé), puis 10 s d'avertissement | 40 s (100 s) |
 
-Les délais de référence vont de 4 s (accueil, langue) à 10 s (composition, paiement). Pour être jugé lent, il faut donc typiquement mettre **plus de 8 à 20 s** par action, de façon répétée.
+Le délai d'inactivité se mesure depuis le dernier geste. Pendant l'avertissement, « Je suis là » relance le délai sans effacer le panier. La remise à zéro ramène au choix de langue. L'écran initial déjà vide reste disponible et un paiement en cours suspend le décompte.
+
+La dimension rythme reste `offered` jusqu'à la fin de la session. Un retour, un tap raté ou répété, un appui sur un élément inactif ou un code refusé interrompt la série d'appuis utilisée pour la détection. L'interface qui demande au client de confirmer le mode pressé relève de L17.
 
 ### Proposition à tester (hypothèses)
 
 | Détection | Seuil proposé | Réaction |
 |---|---|---|
-| Rythme rapide (D6) | Rapport médian < 0,5 sur 4 actions, sans erreur | Proposer « Vous êtes pressé ? », une seule fois ; rien sans accord |
 | Taps répétés | 3 appuis au même endroit en 1 s | Retour visuel, puis aide ciblée |
 | Élément inactif | 2 appuis | Expliquer la condition manquante |
 | Défilement hésitant | 3 inversions d'au moins 150 px en 10 s, sans choix | Renvoyer vers l'aide « ? » : ni filtre ni comparateur à ce jour |
@@ -74,6 +79,8 @@ Ces valeurs sont des **points de départ**. Elles se règlent en configuration e
 ## 4. KLM : une référence de temps
 
 Le **Keystroke-Level Model** (Card, Moran et Newell) estime la durée d'une tâche en additionnant des opérations élémentaires.
+
+Le guide de David Kieras donne **0,1 s pour une pression ou un relâchement**. Un clic comprend les deux opérations, soit **2B = 0,2 s**. [Using the Keystroke-Level Model to Estimate Execution Times](https://ftp.eecs.umich.edu/people/kieras/GOMS/KLM.pdf)
 
 | Opérateur | Sens | Valeur classique |
 |---|---|---|
@@ -94,8 +101,8 @@ Le **Keystroke-Level Model** (Card, Moran et Newell) estime la durée d'une tâc
 
 | Type d'appui | Formule | Temps |
 |---|---|---|
-| **Choix** (décider puis toucher) | M + P + B | **2,65 s** |
-| **Confirmation attendue** (« Continuer », « Étape suivante ») | P + B | **1,30 s** |
+| **Choix** (décider puis toucher) | M + P + 2B | **2,65 s** |
+| **Confirmation attendue** (« Continuer », « Étape suivante ») | P + 2B | **1,30 s** |
 
 ### Prédictions sur le parcours actuel
 
@@ -112,20 +119,18 @@ Détail des 13 appuis : Français, Continuer ; Sur place ; Composer ; Penne, Ét
 
 ### Comparer l'observé au prédit
 
-> **rapport = temps observé sur l'écran / temps de référence de l'écran**
+> **Référence par appui** = (temps KLM expert de l'écran + budget de lecture) / nombre d'appuis modélisés.
+>
+> **Rapport** = délai avant l'appui / référence par appui de l'écran.
 
 | Rapport | Lecture possible |
 |---|---|
 | Proche du temps expert | Client à l'aise ; cela **ne prouve pas** qu'il est pressé |
 | Nettement au-dessus de la référence « client moyen » | Lenteur, lecture ou hésitation : à croiser avec d'autres signaux |
 
-Méthode proposée :
+La configuration `klmScreens` décrit un parcours représentatif par écran. Par exemple, une étape de composition avec un choix, une confirmation et 9 s de lecture a une référence de **6,475 s par appui**. Aux garnitures, 11 s de lecture portent cette référence à **7,475 s**. Une étape sans paramètre propre utilise la référence de la composition. Le premier appui de chaque écran est mesuré depuis son arrivée sur cet écran, les suivants depuis l'appui précédent. La lecture sans appui ne crée aucune mesure.
 
-1. Calculer le temps **KLM expert** de chaque écran à partir de ses appuis.
-2. Ajouter un **budget de lecture** (nombre de mots et d'options affichés ; hypothèse à mesurer).
-3. Obtenir ainsi la référence « client moyen », qui remplace les valeurs fixes actuelles de `thresholds.config.ts`.
-4. Mesurer quelques personnes pour corriger ces références.
-5. Utiliser aussi KLM pour **évaluer nos adaptations** avant les tests (voir [08](08-soutenance.md)).
+Les budgets de lecture représentent la quantité de texte et d'options à parcourir. Les temps tactiles et les budgets restent des hypothèses à calibrer avec des participants (voir [08](08-soutenance.md)).
 
 KLM ne sert donc pas à classer un novice à lui seul : il donne le **point de comparaison**. La même référence sert à repérer un rythme rapide (D6) : le seuil de 0,5 devra être vérifié une fois les références recalculées.
 

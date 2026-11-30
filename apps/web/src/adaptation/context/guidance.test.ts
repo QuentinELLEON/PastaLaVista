@@ -46,6 +46,27 @@ describe('computeGuidanceScore', () => {
     expect(score).toBeLessThan(THRESHOLDS.guidance.enterScore);
   });
 
+  it.each([
+    ['en', {}, 0.1, false],
+    ['ru', { actionDelays: slowDelays(4) }, 0.5, false],
+    ['en', { actionDelays: slowDelays(4), backAndForth: 1 }, 0.6, true],
+    ['ru', { actionDelays: slowDelays(4), missedTaps: 1 }, 0.6, true],
+    ['fr', { actionDelays: slowDelays(4), backAndForth: 1 }, 0.5, false],
+    ['fr', { actionDelays: slowDelays(4), missedTaps: 1 }, 0.5, false],
+  ] as const)('respecte D5 et D11 (%s, %j)', (language, observations, expected, offersHelp) => {
+    const { score } = computeGuidanceScore(signals(observations), language);
+    expect(score).toBeCloseTo(expected);
+    expect(nextGuidanceState(INITIAL_HYSTERESIS, score, 0).mode).toBe(
+      offersHelp ? 'guided' : 'standard',
+    );
+  });
+
+  it('garantit un bonus inférieur à 0,2 et plafonne le score à 1', () => {
+    expect(THRESHOLDS.guidance.languageBonus).toBeLessThan(0.2);
+    const difficult = signals({ actionDelays: slowDelays(4), backAndForth: 3, missedTaps: 3 });
+    expect(computeGuidanceScore(difficult, 'ru').score).toBe(1);
+  });
+
   it('les retours répétés et les taps ratés atteignent le seuil d’entrée', () => {
     const { score } = computeGuidanceScore(signals({ backAndForth: 3, missedTaps: 3 }));
     expect(score).toBeCloseTo(0.6);

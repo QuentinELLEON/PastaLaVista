@@ -1,13 +1,9 @@
-import {
-  IGNORED_ZONES_SELECTOR,
-  INTERACTIVE_SELECTOR,
-} from '../../sensing/interaction/sensing.config';
+import type { InteractionEvent } from '../../sensing/interaction/events';
+import { actionReferenceMs } from '../../usermodel/klm/reference';
 import { THRESHOLDS, type Thresholds } from '../rules/thresholds.config';
 import type { Signals } from './types';
 
 export type Listener = () => void;
-
-const BACK_SELECTOR = '[data-signal="back"]';
 
 /**
  * Collecte les signaux de comportement (délais entre actions, retours, taps ratés, durée sur l'écran).
@@ -15,6 +11,7 @@ const BACK_SELECTOR = '[data-signal="back"]';
  */
 export class SignalCollector {
   private delays: Signals['actionDelays'] = [];
+  private cleanDelays: Signals['cleanActionDelays'] = [];
   private backCount = 0;
   private missedCount = 0;
   private screenId = 'default';
@@ -42,42 +39,39 @@ export class SignalCollector {
     this.emit();
   }
 
-  /** Action volontaire du client (tap sur un bouton) : mesure le délai depuis l'action ou l'écran précédent. */
-  recordAction(): void {
-    const at = this.now();
-    const delayMs = at - Math.max(this.lastActionAt, this.screenEnteredAt);
-    this.delays = [...this.delays, { delayMs, referenceMs: this.referenceDelay() }].slice(
-      -this.thresholds.slowness.windowSize,
-    );
-    this.lastActionAt = at;
-    this.emit();
-  }
-
-  recordBack(): void {
-    this.backCount += 1;
-    this.emit();
-  }
-
-  recordMissedTap(): void {
-    this.missedCount += 1;
-    this.emit();
-  }
-
-  /** Classe un appui : bouton (action, éventuellement retour) ou zone morte (tap raté). */
-  handlePointerTarget(target: EventTarget | null): void {
-    if (!(target instanceof Element)) return;
-    if (target.closest(IGNORED_ZONES_SELECTOR)) return;
-    if (!target.closest(INTERACTIVE_SELECTOR)) {
-      this.recordMissedTap();
-      return;
+  /** Transforme les faits du journal L03 en signaux sans relire le DOM. */
+  observe(events: readonly InteractionEvent[]): void {
+    let changed = false;
+    for (const event of events) {
+      switch (event.type) {
+        case 'tap':
+          this.recordAction(event.at, !event.repeated);
+          break;
+        case 'back':
+          this.backCount += 1;
+          this.cleanDelays = [];
+          break;
+        case 'missedTap':
+          this.missedCount += 1;
+          this.cleanDelays = [];
+          break;
+        case 'repeatedTap':
+        case 'disabledTap':
+        case 'codeRejected':
+          this.cleanDelays = [];
+          break;
+        default:
+          continue;
+      }
+      changed = true;
     }
-    if (target.closest(BACK_SELECTOR)) this.backCount += 1;
-    this.recordAction();
+    if (changed) this.emit();
   }
 
   snapshot(): Signals {
     return {
       actionDelays: this.delays,
+      cleanActionDelays: this.cleanDelays,
       backAndForth: this.backCount,
       missedTaps: this.missedCount,
       screenDwellMs: this.now() - this.screenEnteredAt,
@@ -86,6 +80,7 @@ export class SignalCollector {
 
   reset(): void {
     this.delays = [];
+    this.cleanDelays = [];
     this.backCount = 0;
     this.missedCount = 0;
     this.lastActionAt = this.now();
@@ -94,18 +89,23 @@ export class SignalCollector {
   }
 
   /** Outil de démonstration : injecte des signaux sans attendre un vrai comportement. */
-  inject(partial: Partial<Omit<Signals, 'screenDwellMs'>>): void {
+  inject(partial: Partial<Pick<Signals, 'actionDelays' | 'backAndForth' | 'missedTaps'>>): void {
     if (partial.actionDelays) this.delays = partial.actionDelays;
     if (partial.backAndForth !== undefined) this.backCount = partial.backAndForth;
     if (partial.missedTaps !== undefined) this.missedCount = partial.missedTaps;
     this.emit();
   }
 
-  private referenceDelay(): number {
-    // « compose:sauce » -> référence de « compose » (l'étape précise ne change pas le délai attendu)
-    const references: Record<string, number> = this.thresholds.referenceDelaysMs;
-    const kind = this.screenId.split(':')[0] ?? 'default';
-    return references[kind] ?? this.thresholds.referenceDelaysMs.default;
+  private recordAction(at: number, clean: boolean): void {
+    const sample = {
+      delayMs: Math.max(0, at - Math.max(this.lastActionAt, this.screenEnteredAt)),
+      referenceMs: actionReferenceMs(this.screenId, this.thresholds.klmScreens),
+    };
+    this.lastActionAt = at;
+    this.delays = [...this.delays, sample].slice(-this.thresholds.slowness.windowSize);
+    this.cleanDelays = clean
+      ? [...this.cleanDelays, sample].slice(-this.thresholds.pace.windowSize)
+      : [];
   }
 
   private emit(): void {

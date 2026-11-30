@@ -68,6 +68,7 @@ const defaultEngine = new StaticRulesEngine();
 const USER_MODEL_CONFIG = {
   regularMinOrders: THRESHOLDS.regularMinOrders,
   guidanceEnterScore: THRESHOLDS.guidance.enterScore,
+  pace: THRESHOLDS.pace,
 };
 
 interface Props {
@@ -108,22 +109,19 @@ export function AdaptationProvider({
     [ownCollector],
   );
 
-  // Attendre le clic laisse se terminer le geste qui déclenche éventuellement l'offre d'aide.
   useEffect(() => {
-    const onClick = (event: MouseEvent) => ownCollector.handlePointerTarget(event.target);
-    document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
-  }, [ownCollector]);
+    return ownRecorder.subscribe((events) => ownCollector.observe(events));
+  }, [ownCollector, ownRecorder]);
 
   // Recalcule le score et l'hystérésis à chaque signal et à chaque seconde (la sortie dépend du temps)
   const evaluate = useCallback(() => {
-    const { score } = computeGuidanceScore(signals);
+    const { score } = computeGuidanceScore(signals, inputs.language);
     hysteresis.current = nextGuidanceState(hysteresis.current, score, now(), THRESHOLDS);
     const mode = hysteresis.current.mode;
     setInferred((previous) =>
       previous.score === score && previous.mode === mode ? previous : { score, mode },
     );
-  }, [signals, now]);
+  }, [signals, inputs.language, now]);
 
   useEffect(evaluate, [evaluate]);
   useEffect(() => {
@@ -153,6 +151,7 @@ export function AdaptationProvider({
       helpAnswer: inputs.helpAnswer,
       guidanceScore: inferred.score,
       guidanceMode: appliedMode,
+      cleanActionDelays: signals.cleanActionDelays,
     },
     USER_MODEL_CONFIG,
     now,
@@ -160,11 +159,12 @@ export function AdaptationProvider({
 
   const resetGuidance = useCallback(() => {
     ownRecorder.reset();
+    ownCollector.reset();
     resetUserModel();
     hysteresis.current = INITIAL_HYSTERESIS;
     setInferred({ score: 0, mode: 'standard' });
     setAppliedMode('standard');
-  }, [ownRecorder, resetUserModel]);
+  }, [ownCollector, ownRecorder, resetUserModel]);
 
   const context = useMemo<Context>(
     () => ({

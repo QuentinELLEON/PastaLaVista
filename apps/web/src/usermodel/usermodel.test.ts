@@ -10,6 +10,7 @@ import { defaultFacet, facet } from './facets/facet';
 const config = {
   regularMinOrders: THRESHOLDS.regularMinOrders,
   guidanceEnterScore: THRESHOLDS.guidance.enterScore,
+  pace: THRESHOLDS.pace,
 };
 
 const observations = (overrides: Partial<UserObservations> = {}): UserObservations => ({

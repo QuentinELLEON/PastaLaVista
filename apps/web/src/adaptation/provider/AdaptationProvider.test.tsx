@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THRESHOLDS } from '../rules/thresholds.config';
@@ -35,6 +35,12 @@ function Probe() {
         {api.inferred.mode}|{api.context.guidanceMode}
       </output>
       <input data-testid="typed" ref={input} defaultValue="" />
+      <button type="button" data-testid="choice">
+        Choisir
+      </button>
+      <button type="button" data-testid="back" data-signal="back">
+        Retour
+      </button>
     </div>
   );
 }
@@ -100,6 +106,46 @@ describe('AdaptationProvider : continuité de l’expérience', () => {
     expect(api.config.dialogue.helpPrompt).toBe(false);
     act(() => api.markStepBoundary('menu'));
     expect(api.config.dialogue.helpPrompt).toBe(true);
+  });
+
+  it('applique le bonus de langue aux retours réels captés par L03', () => {
+    renderProvider({ ...baseInputs, language: 'en' });
+    act(() => api.markStepBoundary('menu'));
+    now += 60_000;
+    act(() => vi.advanceTimersByTime(1000));
+    expect(api.inferred.score).toBe(0.1);
+    expect(api.config.dialogue.helpPrompt).toBe(false);
+
+    for (let i = 0; i < THRESHOLDS.slowness.windowSize; i += 1) {
+      now += 20_000;
+      fireEvent.click(screen.getByTestId('choice'));
+    }
+    expect(api.inferred.score).toBeCloseTo(0.5);
+    expect(api.config.dialogue.helpPrompt).toBe(false);
+    fireEvent.click(screen.getByTestId('back'));
+    expect(api.inferred.score).toBeCloseTo(0.6);
+    expect(api.config.dialogue.helpPrompt).toBe(true);
+  });
+
+  it('propose le rythme une fois par session et ne compte pas un retour comme quatrième geste', () => {
+    renderProvider(baseInputs);
+    act(() => api.markStepBoundary('menu'));
+    const click = (target: string) => {
+      now += 500;
+      fireEvent.click(screen.getByTestId(target));
+    };
+    for (let i = 0; i < 3; i += 1) click('choice');
+    click('back');
+    expect(api.context.user.pace.value).toBe('free');
+    for (let i = 0; i < 4; i += 1) click('choice');
+    const offer = api.context.user.pace;
+    expect(offer).toMatchObject({ value: 'offered', source: 'inferred' });
+    expect(api.config.dialogue.journey).toBe('free');
+    click('back');
+    for (let i = 0; i < 4; i += 1) click('choice');
+    expect(api.context.user.pace).toEqual(offer);
+    act(() => api.resetGuidance());
+    expect(api.context.user.pace.value).toBe('free');
   });
 
   it('accepter l’aide bascule tout de suite en mode guidé ; la refuser revient au standard', () => {

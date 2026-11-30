@@ -1,3 +1,5 @@
+import type { KlmScreens } from '../../usermodel/klm/reference';
+
 /**
  * Seuils et pondérations d'adaptation : AUCUNE de ces valeurs n'est codée dans un composant.
  * Ce sont des hypothèses de maquette à calibrer (voir docs/adaptation-alexei-lenteur.md).
@@ -6,13 +8,15 @@ export const THRESHOLDS = {
   /** Nombre minimal de commandes pour être reconnu comme habitué (RU1). */
   regularMinOrders: 3,
   guidance: {
-    /** Poids du score de guidage, somme = 1. */
+    /** Poids des signaux de comportement, avant le bonus de langue. */
     weights: { slowness: 0.4, backAndForth: 0.3, missedTaps: 0.3 },
+    languageBonus: 0.1,
     /** Hystérésis : entrée à 0,6, sortie sous 0,3 tenue pendant la durée de stabilité. */
     enterScore: 0.6,
     exitScore: 0.3,
     exitStabilityMs: 20_000,
   },
+  pace: { windowSize: 4, maximumRatio: 0.5 },
   slowness: {
     /** Nombre d'actions observées avant de conclure à la lenteur. */
     windowSize: 4,
@@ -22,17 +26,29 @@ export const THRESHOLDS = {
   /** Nombre d'événements pour lequel le critère est considéré comme atteint (poids plein). */
   backAndForth: { saturationCount: 3 },
   missedTaps: { saturationCount: 3 },
-  /** Délais de référence d'un client « moyen », par écran (ms). */
-  referenceDelaysMs: {
-    default: 6000,
-    home: 4000,
-    language: 4000,
-    concept: 8000,
-    menu: 8000,
-    compose: 10_000,
-    pay: 10_000,
-    retrieve: 8000,
-    done: 10_000,
+  /** Appuis d'un parcours représentatif et hypothèses de lecture par écran. */
+  klmScreens: {
+    default: { choices: 1, confirmations: 0, readingMs: 3500 },
+    home: { choices: 1, confirmations: 0, readingMs: 1500 },
+    language: { choices: 1, confirmations: 1, readingMs: 2500 },
+    concept: { choices: 0, confirmations: 1, readingMs: 6500 },
+    menu: { choices: 1, confirmations: 0, readingMs: 5500 },
+    compose: { choices: 1, confirmations: 1, readingMs: 9000 },
+    'compose:toppings': { choices: 1, confirmations: 1, readingMs: 11_000 },
+    'compose:review': { choices: 0, confirmations: 1, readingMs: 8500 },
+    pay: { choices: 1, confirmations: 1, readingMs: 12_000 },
+    retrieve: { choices: 1, confirmations: 1, readingMs: 6500 },
+    done: { choices: 0, confirmations: 1, readingMs: 8500 },
+    login: { choices: 0, confirmations: 1, readingMs: 3500 },
+    recap: { choices: 1, confirmations: 1, readingMs: 8500 },
+    ticket: { choices: 0, confirmations: 1, readingMs: 6500 },
+    chat: { choices: 1, confirmations: 0, readingMs: 6500 },
+  } satisfies KlmScreens,
+  inactivity: {
+    standardMs: 30_000,
+    guidedMs: 90_000,
+    warningMs: 10_000,
+    withCart: { timeoutMs: 5_000, warningMs: 5_000 },
   },
   /** Aide ciblée (A15) : seuils propres, sans effet sur le score de guidage. */
   difficulties: {
@@ -46,7 +62,6 @@ export const THRESHOLDS = {
     quickRemoveCount: 2,
     rejectedCodeCount: 2,
   },
-  inactivity: { standardMs: 30_000, guidedMs: 90_000, warningMs: 10_000 },
   transitionMs: 300,
 } as const;
 
