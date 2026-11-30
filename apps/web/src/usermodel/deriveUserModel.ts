@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, type Locale } from '@pastalavista/shared';
+import type { Party } from '../sensing/presence/PresenceSensor';
 import { EMPTY_DIETARY_FILTERS, hasDietaryFilters, type DietaryFilters } from '../shared/dietary';
 import type { ProductAffinity } from '../shared/affinities';
 import { arbitrate } from './arbitration/arbitrate';
@@ -7,14 +8,7 @@ import { detectIdentity } from './detectors/identity';
 import { detectPace, type PaceThresholds } from './detectors/pace';
 import type { ActionDelay } from './detectors/actionTiming';
 import { defaultFacet, facet } from './facets/facet';
-import type {
-  Facet,
-  FacetName,
-  Guidance,
-  NutritionDisplay,
-  Party,
-  UserModel,
-} from './facets/types';
+import type { Facet, FacetName, Guidance, NutritionDisplay, UserModel } from './facets/types';
 
 /** Ce que l'application observe du client pendant la session. */
 export interface UserObservations extends GuidanceObservation {
@@ -26,6 +20,8 @@ export interface UserObservations extends GuidanceObservation {
   dietaryFilters?: DietaryFilters;
   proteinMode?: boolean;
   affinity?: ProductAffinity | null;
+  inferredParty?: Party;
+  explicitParty?: Exclude<Party, 'unknown'> | null;
 }
 
 /** Seuils fournis par la couche d'adaptation, qui les centralise en configuration. */
@@ -52,6 +48,18 @@ function detectNutrition(
     guidance.value === 'guided' ? facet('detailed', 'inferred', ['guidance:guided']) : null,
     choice == null ? null : facet(choice ? 'detailed' : 'hidden', 'explicit', ['nutrition:toggle']),
     proteinMode ? facet('protein', 'explicit', ['nutrition:protein']) : null,
+  );
+}
+
+function resolveParty({ device, inferredParty, explicitParty }: UserObservations): Facet<Party> {
+  const fallback = defaultFacet<Party>('unknown');
+  if (device !== 'kiosk') return fallback;
+  return arbitrate(
+    fallback,
+    inferredParty && inferredParty !== 'unknown'
+      ? facet<Party>(inferredParty, 'inferred', ['presence:stable'])
+      : null,
+    explicitParty ? facet<Party>(explicitParty, 'explicit', ['presence:choice']) : null,
   );
 }
 
@@ -90,7 +98,7 @@ export function deriveUserModel(
     affinities: observations.affinity
       ? facet([observations.affinity], 'inferred', ['section:duration', 'product:choice'])
       : defaultFacet([]),
-    party: defaultFacet<Party>('unknown'),
+    party: resolveParty(observations),
     guidance,
     language: detectLanguage(observations.language),
     nutrition: detectNutrition(guidance, observations.nutritionChoice, observations.proteinMode),

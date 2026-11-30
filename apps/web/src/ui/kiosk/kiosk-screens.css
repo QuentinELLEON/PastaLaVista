@@ -43,12 +43,15 @@
   font-weight: 800;
 }
 .k-home {
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 0;
   padding: 26px 28px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+.k-party-choice .k-grid .btn {
+  --btn-h: var(--touch-min);
 }
 .k-choice {
   height: 190px;

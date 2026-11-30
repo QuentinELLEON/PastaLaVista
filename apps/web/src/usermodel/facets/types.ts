@@ -1,4 +1,5 @@
 import type { Locale } from '@pastalavista/shared';
+import type { Party } from '../../sensing/presence/PresenceSensor';
 import type { DietaryFilters } from '../../shared/dietary';
 import type { ProductAffinity } from '../../shared/affinities';
 
@@ -21,7 +22,6 @@ export type Identity = 'guest' | 'known' | 'regular';
 export type Pace = 'free' | 'offered' | 'hurried';
 export type Guidance = 'autonomous' | 'offered' | 'guided';
 export type NutritionDisplay = 'hidden' | 'detailed' | 'protein';
-export type Party = 'unknown' | 'alone' | 'accompanied';
 
 /**
  * Dimensions indépendantes du client : chacune répond à une question différente.

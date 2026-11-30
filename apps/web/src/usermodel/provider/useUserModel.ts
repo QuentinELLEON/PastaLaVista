@@ -27,6 +27,8 @@ export function useUserModel(
     dietaryFilters,
     affinity,
     proteinMode,
+    inferredParty,
+    explicitParty,
   } = observations;
   const user = useMemo(() => {
     const model = deriveUserModel(
@@ -43,6 +45,8 @@ export function useUserModel(
         dietaryFilters,
         affinity,
         proteinMode,
+        inferredParty,
+        explicitParty,
       },
       config,
       previous.current,
@@ -63,6 +67,8 @@ export function useUserModel(
     dietaryFilters,
     affinity,
     proteinMode,
+    inferredParty,
+    explicitParty,
     config,
   ]);
 

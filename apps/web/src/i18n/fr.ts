@@ -23,6 +23,9 @@ export const fr = {
   'home.modify': 'Modifier',
   'home.compose': 'Composer autre chose',
   'home.popular': 'Les plus populaires',
+  'presence.question': 'Vous êtes plusieurs ?',
+  'presence.alone': 'Non, une personne',
+  'presence.accompanied': 'Oui, plusieurs',
 
   'tool.language': 'Changer de langue',
   'tool.accessibility': 'Accessibilité : contraste élevé',

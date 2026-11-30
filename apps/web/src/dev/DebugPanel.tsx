@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Device } from '@pastalavista/shared';
 import { useAdaptation } from '../adaptation/provider/AdaptationProvider';
 import { THRESHOLDS } from '../adaptation/rules/thresholds.config';
+import { disabledPresenceSensor } from '../sensing/presence/PresenceSensor';
 import { authApi } from '../services/api';
 import { useSession } from '../state/SessionProvider';
 import { actionReferenceMs } from '../usermodel/klm/reference';
 import { useDeviceOverride } from './DeviceOverride';
 import { InteractionEvents } from './InteractionEvents';
+import { SimulatedPresenceSensor } from './SimulatedPresenceSensor';
 import './debug.css';
 
 const SLOW_RATIO = THRESHOLDS.slowness.factor + 1;
@@ -20,10 +22,26 @@ type Persona = 'standard' | 'jeremy' | 'alexei';
  */
 export default function DebugPanel() {
   const { state, dispatch } = useSession();
-  const { config, context, firedRuleIds, inferred, collector, commitNow, resetGuidance } =
-    useAdaptation();
+  const {
+    config,
+    context,
+    firedRuleIds,
+    inferred,
+    collector,
+    commitNow,
+    resetGuidance,
+    setPresenceSensor,
+  } = useAdaptation();
   const { override, setOverride } = useDeviceOverride();
   const [open, setOpen] = useState(false);
+  const [presenceSensor] = useState(() => new SimulatedPresenceSensor());
+  const isKiosk = context.device === 'kiosk';
+
+  useEffect(() => {
+    if (!isKiosk) return;
+    setPresenceSensor(presenceSensor);
+    return () => setPresenceSensor(disabledPresenceSensor);
+  }, [isKiosk, presenceSensor, setPresenceSensor]);
 
   const slowDelays = Array.from({ length: THRESHOLDS.slowness.windowSize }, () => ({
     delayMs: REFERENCE_MS * SLOW_RATIO,
@@ -118,10 +136,34 @@ export default function DebugPanel() {
               Appliquer maintenant
             </button>
           </div>
+          {isKiosk ? (
+            <>
+              <h2>Présence simulée</h2>
+              <div className="dev-panel__row">
+                <button type="button" onClick={() => presenceSensor.emit('unknown')}>
+                  Indéterminée
+                </button>
+                <button type="button" onClick={() => presenceSensor.emit('alone')}>
+                  Seul
+                </button>
+                <button type="button" onClick={() => presenceSensor.emit('accompanied')}>
+                  Accompagné
+                </button>
+              </div>
+            </>
+          ) : null}
           <h2>État</h2>
           <dl>
             <dt>Appareil</dt>
             <dd>{context.device}</dd>
+            {isKiosk ? (
+              <>
+                <dt>Groupe appliqué</dt>
+                <dd>
+                  {context.user.party.value} ({context.user.party.source})
+                </dd>
+              </>
+            ) : null}
             <dt>Score de guidage</dt>
             <dd>
               {inferred.score.toFixed(2)} ({inferred.mode}, appliqué : {context.guidanceMode})

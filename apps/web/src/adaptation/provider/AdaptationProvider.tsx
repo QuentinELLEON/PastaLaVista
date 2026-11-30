@@ -16,12 +16,14 @@ import type {
   Locale,
   UiConfig,
 } from '@pastalavista/shared';
-import { ADAPTATION_TICK_MS } from '../../shared/constants';
-import type { DietaryFilters } from '../../shared/dietary';
-import type { ProductAffinity } from '../../shared/affinities';
 import { attachInteractionListeners } from '../../sensing/interaction/domListeners';
 import { InteractionProvider } from '../../sensing/interaction/InteractionContext';
 import { InteractionRecorder } from '../../sensing/interaction/interactionRecorder';
+import type { Party, PresenceSensor } from '../../sensing/presence/PresenceSensor';
+import { ADAPTATION_TICK_MS } from '../../shared/constants';
+import type { DietaryFilters } from '../../shared/dietary';
+import type { ProductAffinity } from '../../shared/affinities';
+import { usePartyPresence } from '../../usermodel/provider/usePartyPresence';
 import { useUserModel } from '../../usermodel/provider/useUserModel';
 import { INITIAL_HYSTERESIS, computeGuidanceScore, nextGuidanceState } from '../context/guidance';
 import { SignalCollector } from '../context/signalCollector';
@@ -67,6 +69,8 @@ export interface AdaptationValue {
   commitNow: (mode?: GuidanceMode) => void;
   /** Repart d'un profil neutre (fin de session, changement de persona en démonstration). */
   resetGuidance: () => void;
+  setPartyChoice: (party: Exclude<Party, 'unknown'>) => void;
+  setPresenceSensor: (sensor: PresenceSensor) => void;
 }
 
 const AdaptationContext = createContext<AdaptationValue | null>(null);
@@ -106,6 +110,14 @@ export function AdaptationProvider({
   const [signals, setSignals] = useState(() => ownCollector.snapshot());
   const [inferred, setInferred] = useState<Guidance>({ score: 0, mode: 'standard' });
   const [appliedMode, setAppliedMode] = useState<GuidanceMode>('standard');
+  const {
+    inferred: inferredParty,
+    explicit: explicitParty,
+    setExplicit: setPartyChoice,
+    setSensor: setPresenceSensor,
+    applyAtBoundary: applyPresence,
+    reset: resetPresence,
+  } = usePartyPresence(THRESHOLDS.presence, now);
   const hysteresis = useRef(INITIAL_HYSTERESIS);
   const inferredRef = useRef(inferred);
   inferredRef.current = inferred;
@@ -140,8 +152,9 @@ export function AdaptationProvider({
       ownRecorder.enterScreen(screenId);
       ownCollector.enterScreen(screenId);
       setAppliedMode(inferredRef.current.mode);
+      applyPresence();
     },
-    [ownCollector, ownRecorder],
+    [ownCollector, ownRecorder, applyPresence],
   );
   const commitNow = useCallback(
     (mode?: GuidanceMode) => setAppliedMode(mode ?? inferredRef.current.mode),
@@ -162,6 +175,8 @@ export function AdaptationProvider({
       dietaryFilters: inputs.dietaryFilters,
       affinity: inputs.affinity,
       proteinMode: inputs.proteinMode,
+      inferredParty,
+      explicitParty,
     },
     USER_MODEL_CONFIG,
     now,
@@ -171,10 +186,11 @@ export function AdaptationProvider({
     ownRecorder.reset();
     ownCollector.reset();
     resetUserModel();
+    resetPresence();
     hysteresis.current = INITIAL_HYSTERESIS;
     setInferred({ score: 0, mode: 'standard' });
     setAppliedMode('standard');
-  }, [ownCollector, ownRecorder, resetUserModel]);
+  }, [ownCollector, ownRecorder, resetUserModel, resetPresence]);
 
   const context = useMemo<Context>(
     () => ({
@@ -213,8 +229,20 @@ export function AdaptationProvider({
       markStepBoundary,
       commitNow,
       resetGuidance,
+      setPartyChoice,
+      setPresenceSensor,
     }),
-    [decision, context, inferred, ownCollector, markStepBoundary, commitNow, resetGuidance],
+    [
+      decision,
+      context,
+      inferred,
+      ownCollector,
+      markStepBoundary,
+      commitNow,
+      resetGuidance,
+      setPartyChoice,
+      setPresenceSensor,
+    ],
   );
 
   return (
