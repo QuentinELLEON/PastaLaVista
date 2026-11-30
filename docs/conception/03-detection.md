@@ -63,7 +63,7 @@ Les délais de référence vont de 4 s (accueil, langue) à 10 s (composition, p
 | Rythme rapide (D6) | Rapport médian < 0,5 sur 4 actions, sans erreur | Proposer « Vous êtes pressé ? », une seule fois ; rien sans accord |
 | Taps répétés | 3 appuis au même endroit en 1 s | Retour visuel, puis aide ciblée |
 | Élément inactif | 2 appuis | Expliquer la condition manquante |
-| Défilement hésitant | 3 inversions d'au moins 150 px en 10 s, sans choix | Proposer de filtrer ou comparer |
+| Défilement hésitant | 3 inversions d'au moins 150 px en 10 s, sans choix | Renvoyer vers l'aide « ? » : ni filtre ni comparateur à ce jour |
 | Ajout puis retrait | Moins de 15 s, 2 fois | Proposer un récapitulatif |
 | Saisie du code | 2 refus | Montrer le format, proposer de l'aide |
 | Affinité | 2 signaux concordants, dont 8 s cumulées devant une section | Mise en avant discrète |
