@@ -112,6 +112,8 @@ prototypes/     Prototype HTML haute fidélité (référence visuelle)
 
 ## Documentation
 
+Point d'entrée de la conception (besoins, détection, architecture, reste à faire) : [docs/conception](docs/conception/README.md).
+
 - [Architecture](docs/architecture.md) : couches, API, moteur d'adaptation, partage des composants.
 - [Référence de l'API](docs/api.md)
 - [Migration vers une base de données](docs/migration-base-de-donnees.md)

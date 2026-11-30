@@ -1,0 +1,133 @@
+# 05 — Nutrition, allergènes et régimes
+
+[← Sommaire](README.md)
+
+## 1. Trois informations différentes
+
+| Information | Nature | Affichage | Déduction possible |
+|---|---|---|---|
+| **kcal et protéines** | Information, au choix du client | Interrupteur | On peut proposer de l'activer |
+| **Allergènes** | Information de **sécurité** | Toujours **accessible** ; mise en évidence si le client en évite un | **Jamais** |
+| **Régime** | Choix ou conviction du client | Filtre | **Jamais** comme filtre. Seule une tendance végé ou viande peut orienter les suggestions ([garde-fous](03-detection.md#6-découvrir-sans-demander)) |
+
+## 2. kcal et protéines (A08)
+
+- Interrupteur « Afficher kcal et protéines », accessible depuis **le bouton « ? »** et depuis les écrans de choix.
+- Valable sur **tous** les produits : pâtes (portion XL comprise), sauces, garnitures, extras, boissons, compositions, panier et totaux. Le catalogue fournit déjà ces deux valeurs par produit.
+- Borne **et** smartphone.
+- Effet immédiat, panier et étape conservés.
+- Durée : la session. Pour un client connecté, une préférence enregistrée est possible avec son accord (à décider).
+
+| Situation | Valeur de départ | Le client peut changer |
+|---|---|---|
+| Standard | Masqué | Oui |
+| Mode guidé accepté | Affiché | Oui |
+| Mode protéines | Affiché, protéines en tête | Oui |
+
+Priorité : **dernier choix explicite** > règle automatique.
+
+## 3. Allergènes
+
+La réglementation européenne (règlement INCO n° 1169/2011) liste **14 allergènes** à déclarer, y compris pour les produits non préemballés. En France, le décret n° 2015-447 demande une information **écrite** et accessible. Documents repérés mais **non lus en entier**, à consulter avant tout usage réel : [document de la base FAOLEX](https://faolex.fao.org/docs/pdf/fra147954.pdf), [fiche de la préfecture des Hauts-de-Seine](https://www.hauts-de-seine.gouv.fr/contenu/telechargement/23858/169754/file/Allerg%C3%A8nes%20alimentaires%20X.pdf). La liste ci-dessous est à recouper avec l'annexe II du règlement.
+
+| Code proposé | Allergène |
+|---|---|
+| `gluten` | Céréales contenant du gluten |
+| `crustaceans` | Crustacés |
+| `eggs` | Œufs |
+| `fish` | Poissons |
+| `peanuts` | Arachides |
+| `soy` | Soja |
+| `milk` | Lait, lactose compris |
+| `tree-nuts` | Fruits à coque (liste réglementaire précise) |
+| `celery` | Céleri |
+| `mustard` | Moutarde |
+| `sesame` | Graines de sésame |
+| `sulphites` | Anhydride sulfureux et sulfites au-delà du seuil réglementaire |
+| `lupin` | Lupin |
+| `molluscs` | Mollusques |
+
+### Règles
+
+1. Les données viennent du **catalogue** : saisies, jamais devinées par le code ni par une IA.
+2. Le menu étant fictif, les allergènes le seront aussi : l'écran doit l'indiquer en démonstration.
+3. **Inconnu** n'est pas **absent**. Un produit sans donnée est « non renseigné » et ne passe aucun filtre « sans ».
+4. Prévoir « **peut contenir** » (contamination croisée) en plus de « contient ».
+5. Une composition ou une assiette **cumule** les allergènes de ses éléments.
+6. Un produit exclu n'est **jamais** suggéré, ni dans une offre, ni par l'assistant.
+7. Prévoir « Demander à un employé ».
+
+## 4. Régimes et « sans »
+
+| Filtre | Comment le calculer | Condition |
+|---|---|---|
+| Sans gluten | Aucun `gluten`, ni contenu ni traces | **Une pâte sans gluten** à ajouter (D10) |
+| Sans lactose | Aucun `milk` si le filtre vise le lait ; le « sans lactose » strict demande une donnée dédiée | À décider |
+| Sans œufs, sans soja | Absence de l'allergène | Données complètes |
+| Végétarien, végétalien | Étiquette explicite par produit | Saisie par le restaurant |
+| Halal | Étiquette **seulement** si certification réelle | Ne jamais calculer à partir des ingrédients |
+| Sans porc | Étiquette explicite | Ne signifie pas halal |
+
+**Nouveau produit (D10) :** une pâte sans gluten, avec sa photo sous licence libre et la mention des traces possibles. Son nom, son prix et ses valeurs, fictifs, restent à saisir. Télécharger sa photo demandera un accord préalable. Les traces possibles dépendent de la préparation : si le restaurant les déclare, la pâte ne doit pas passer pour garantie sans gluten.
+
+Les **pâtes complètes** existent déjà (« Complètes », signalées comme sucres lents). Elles ne sont **pas** sans gluten par nature : ne pas associer les deux notions.
+
+## 5. Filtrage
+
+```mermaid
+flowchart TD
+    P["Produit"] --> K{"Données<br/>d'allergènes renseignées ?"}
+    K -- "Non" --> U["Marqué non renseigné<br/>exclu si un filtre sans est actif"]
+    K -- "Oui" --> C{"Contient ou peut contenir<br/>un allergène évité ?"}
+    C -- "Oui" --> E["Signalé avec texte et icône<br/>jamais suggéré"]
+    C -- "Non" --> R{"Respecte le régime choisi ?"}
+    R -- "Non" --> E
+    R -- "Oui" --> O["Proposable"]
+```
+
+**Signaler plutôt que cacher** (décision D9) : un produit exclu reste visible et expliqué, pour éviter qu'un client croie qu'il a disparu du menu. Il ne peut être ajouté qu'après confirmation.
+
+## 6. Modèle de données proposé
+
+```mermaid
+classDiagram
+    class Product {
+        id
+        kind
+        priceCents
+        kcal
+        proteinG
+        allergenStatus
+    }
+    class ProductAllergen {
+        allergenCode
+        presence
+    }
+    class DietTag {
+        code
+        certification
+    }
+    class Offer {
+        id
+        priceCents
+        active
+    }
+    class OfferSlot {
+        productKind
+        quantity
+    }
+    Product "1" --> "0..*" ProductAllergen
+    Product "0..*" --> "0..*" DietTag
+    Offer "1" --> "1..*" OfferSlot
+```
+
+- `allergenStatus` : `declared` ou `unknown`.
+- `presence` : `contains` ou `may-contain`.
+- `certification` : obligatoire pour une étiquette qui l'exige.
+- `Offer` sert à l'offre duo ([06](06-camera-vie-privee.md)) ; son prix est calculé et vérifié **par l'API**.
+
+## 7. Vie privée
+
+- Les filtres alimentaires restent dans la **session** et disparaissent avec elle.
+- Les enregistrer dans un compte reviendrait à conserver une donnée potentiellement sensible : cela exigerait un consentement explicite. **Proposition : ne pas le faire** dans ce projet.
+- Aucun filtre dans les journaux, ni dans le ticket de cuisine au-delà de ce que la préparation exige.

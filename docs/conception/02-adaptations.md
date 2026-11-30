@@ -1,0 +1,223 @@
+# 02 — Besoins et adaptations
+
+[← Sommaire](README.md)
+
+## 1. Les dimensions du modèle utilisateur
+
+Chaque dimension répond à **une question différente** et évolue indépendamment des autres.
+
+| Dimension | Question | Valeurs | Source principale |
+|---|---|---|---|
+| **Identité** | Que sait-on déjà de lui ? | invité, reconnu, reconnu habitué | Compte (explicite) |
+| **Rythme** | Veut-il aller vite maintenant ? | libre, proposition faite, pressé | Vitesse observée, puis **accord du client** |
+| **Accompagnement** | A-t-il besoin d'être guidé ? | autonome, aide proposée, guidé | Comportement, puis réponse du client |
+| **Langue** | Que comprend-il ? | fr, en, ru | Choix du client ; petit bonus au score hors français |
+| **Nutrition** | Que veut-il voir ? | discrète, détaillée, axée protéines | Interrupteur, mode guidé |
+| **Contraintes alimentaires** | Que ne doit-il pas ou ne veut-il pas manger ? | allergènes évités, régime choisi | **Explicite uniquement** |
+| **Affinités** | Qu'est-ce qui semble l'intéresser ? | produits proches, tendance végé ou viande | Déduite, pour la session seulement |
+| **Groupe** | Commande-t-il pour plusieurs ? | inconnu, seul, accompagné | Question ou détection de présence |
+| **Dispositif** | Où est-il ? | borne, smartphone | Détection de l'appareil |
+| **Commande** | A-t-il quelque chose en cours ? | nouvelle, à reprendre | Jeton, code ou compte |
+| **Accessibilité** | Que lui faut-il pour lire et toucher ? | standard, contraste élevé | Choix du client |
+
+### Connecté n'est pas pressé
+
+C'est la confusion à éviter dans le code comme à l'oral.
+
+| | **Pas pressé** | **Pressé** |
+|---|---|---|
+| **Invité** | IHM standard | Parcours raccourci **sans** historique : populaires, une validation |
+| **Reconnu** | Ses favoris sont proposés, il **flâne** librement | Jérémy le mercredi midi : habituelle en un geste, carte enregistrée |
+
+- **Identité** donne accès à des **données** (favoris, historique, carte).
+- **Rythme** change la **longueur du parcours** (écrans intermédiaires, suggestions).
+- Jérémy cumule souvent les deux, mais l'un n'implique pas l'autre.
+
+De même, **lent n'est pas pas pressé** : Alexovitch est lent **et** n'a pas de contrainte de temps. Un client peut aussi être lent et pressé.
+
+## 2. Règles d'arbitrage
+
+```mermaid
+flowchart TD
+    A["1 · Sécurité alimentaire<br/>un produit exclu n'est jamais suggéré"] --> B["2 · Accessibilité et langue"]
+    B --> C["3 · Dispositif<br/>disposition et lieu du paiement"]
+    C --> D["4 · Choix explicite du client<br/>interrupteurs, réponses"]
+    D --> E["5 · Données du compte"]
+    E --> F["6 · Déductions de la session<br/>réversibles"]
+```
+
+- En cas de conflit, le niveau le plus haut l'emporte.
+- Un choix explicite l'emporte toujours sur une déduction, **dans les deux sens** (activer ou désactiver).
+- Une déduction modifie d'abord ce qui est **proposé**, pas ce qui est **masqué**.
+
+## 3. Vue d'ensemble
+
+| ID | Adaptation | Besoin couvert | Dimension | Niveaux | Statut |
+|---|---|---|---|---|---|
+| A01 | Reconnaître le client habitué | Ne pas tout refaire | Identité | Contenu | Partiel |
+| A02 | Favoris et « commander à nouveau » | Retrouver ses plats | Identité | Contenu, dialogue | Partiel |
+| A03 | Paiement enregistré | Payer sans ressaisie | Identité | Contenu, dialogue | Fait |
+| A04 | Parcours pressé | Finir vite | Rythme | Dialogue, présentation | À faire |
+| A05 | Aide proposée et mode guidé | Ne pas se perdre | Accompagnement | Les trois | Partiel |
+| A06 | Aide « ? » contextuelle | Répondre à une question précise | Accompagnement | Contenu, dialogue | Fait |
+| A07 | Langue, drapeaux et concept | Comprendre | Langue | Contenu | Fait |
+| A08 | kcal et protéines à la demande | S'informer | Nutrition | Contenu | À faire |
+| A09 | Mode protéines | Manger beaucoup de protéines et de sucres lents | Nutrition | Contenu, présentation | Partiel |
+| A10 | Allergènes et régimes | Manger sans risque et selon ses choix | Contraintes | Contenu, dialogue | À faire |
+| A11 | Suggestions selon les affinités | Découvrir ce qui l'intéresse | Affinités | Contenu | À faire |
+| A12 | Offre à plusieurs | Commander pour deux à meilleur prix | Groupe | Contenu | À faire |
+| A13 | Disposition smartphone | Préparer à une main, en mobilité | Dispositif | Présentation, dialogue | Fait |
+| A14 | Reprendre la commande en cours | Ne rien ressaisir | Commande, dispositif | Contenu, dialogue | Partiel |
+| A15 | Détection des erreurs et hésitations | Débloquer au bon moment | Accompagnement | Dialogue | Partiel |
+| A16 | Contraste élevé | Lire | Accessibilité | Présentation | Fait |
+| A17 | Assistant conversationnel | Choisir selon un besoin | Accompagnement, dispositif | Dialogue | Fait sur smartphone (à règles) |
+
+## 4. Fiches
+
+Chaque fiche donne la phrase **« Pourquoi »** à reprendre à l'oral.
+
+### A01 — Reconnaître le client habitué
+
+- **Déclencheur :** connexion au compte, puis au moins 3 commandes (hypothèse, règle RU1).
+- **Adaptation :** « Bonjour Jérémy », habituelle mise en avant, accès aux favoris.
+- **Retour :** le catalogue complet reste accessible ; la fin de session efface tout.
+- **Statut :** partiel. La reconnaissance existe, mais arrive tard (E6). À ajouter : QR de connexion dès l'écran de langue, qui reprend alors la langue du compte.
+- **Pourquoi :** un habitué a déjà fait ses choix ; les lui redemander lui fait perdre du temps.
+
+### A02 — Favoris et « commander à nouveau »
+
+- **Déclencheur :** client reconnu.
+- **Adaptation :** « Les plus commandés » et « Historique récent » ; un appui ajoute au panier.
+- **Reste à faire :** une **liste de favoris choisie par le client** (étoile pour ajouter ou retirer). L'écran actuel est calculé à partir des 5 dernières commandes.
+- **Pourquoi :** l'historique dit ce qu'il a pris, les favoris disent ce qu'il aime.
+
+### A03 — Paiement enregistré
+
+- **Déclencheur :** compte avec carte enregistrée.
+- **Adaptation :** carte proposée par défaut ; « Autre moyen de paiement » reste visible.
+- **Pourquoi :** supprimer un choix déjà connu, sans l'imposer.
+
+### A04 — Parcours pressé
+
+- **Déclencheur :** des gestes nettement plus rapides que la référence font **proposer** le mode (« Vous êtes pressé ? ») ; il ne s'active qu'après accord (D6). Seuil dans [03](03-detection.md#3-combien-de-temps-pour-identifier-).
+- **Adaptation :** écrans intermédiaires sautés, habituelle ou populaires en tête, au plus **une** suggestion en un appui, récapitulatif court.
+- **Retour :** un bouton le désactive ; le panier est conservé. Un refus n'est pas suivi d'une relance dans la session.
+- **La vitesse seule ne décide jamais** : un expert rapide n'est pas forcément pressé. Un habitué reconnu n'est plus mis en express automatiquement.
+- **Limite connue :** un client pressé mais lent ne recevra pas la proposition.
+- **Pourquoi :** la contrainte de temps change d'un jour à l'autre, même pour le même client.
+- **Limite de périmètre :** il s'agit de la hâte **d'une personne**. L'affluence du restaurant (rush) reste hors périmètre.
+
+### A05 — Aide proposée et mode guidé
+
+- **Déclencheur :** score de guidage au seuil (voir [03](03-detection.md)) ; guidage après **acceptation**.
+- **Adaptation :** lignes larges, descriptions, kcal et protéines, étape de vérification, « où payer », délai d'inactivité porté à 90 s.
+- **Retour :** « Désactiver l'aide », refus pour la session, ou score bas pendant 20 s.
+- **Statut :** partiel. À ajouter : le bonus de langue (D5). La lenteur seule ne déclenche pas d'offre, par choix (D11).
+- **Pourquoi :** un client perdu abandonne ; une aide imposée vexe.
+
+### A06 — Aide « ? » contextuelle
+
+- **Déclencheur :** bouton « ? ».
+- **Adaptation :** cinq questions, la plus probable en premier ; réponse montrée sur l'écran concerné ; retour à la commande. Elle ne change pas de mode.
+- **À ajouter :** l'interrupteur kcal et protéines (A08).
+- **Pourquoi :** répondre à la question posée sans transformer toute l'interface.
+
+### A07 — Langue, drapeaux et concept
+
+- **Déclencheur :** choix au début de chaque commande ; modifiable en cours de route sans perdre le panier.
+- **Adaptation :** interface traduite ; hors français, présentation du concept en 3 étapes.
+- **Score de guidage :** hors français, un bonus de 0,1 s'ajoute (D5). La langue seule ne déclenche rien.
+- **Reste à faire :** ce bonus ; relecture du russe par un locuteur natif.
+- **Pourquoi :** on ne peut rien adapter d'utile pour un client qui ne comprend pas l'écran.
+
+### A08 — kcal et protéines à la demande
+
+- **Déclencheur :** interrupteur visible, présent aussi dans l'aide « ? » ; activé par défaut en mode guidé, mais le client garde le dernier mot.
+- **Adaptation :** kcal et protéines sur **tous** les produits, sur tous les écrans, borne et smartphone, panier compris.
+- **Retour :** le même interrupteur.
+- **Pourquoi :** l'information nutritionnelle intéresse aussi des clients qui n'ont besoin d'aucune aide.
+
+### A09 — Mode protéines
+
+- **Déclencheur :** le client choisit « Je vise les protéines » ; une affinité observée peut le **proposer**.
+- **Adaptation :** tri par protéines, grammes mis en avant, total visible, pâtes complètes et portion XL signalées, supplément de protéine suggéré.
+- **Existant :** vente additionnelle de protéine en mode guidé, kcal et protéines aux garnitures, mention « sucres lents ».
+- **Limite :** aucune allégation de santé ni conseil sur un complément (la créatine citée dans les notes n'est pas au menu).
+- **Pourquoi :** Alexovitch choisit sur les grammes, pas sur le nom du plat.
+
+### A10 — Allergènes et régimes
+
+Voir [05](05-alimentation.md).
+
+- **Pourquoi :** une erreur ici n'est pas une gêne mais un risque ; on demande, on ne devine pas.
+
+### A11 — Suggestions selon les affinités
+
+- **Déclencheur :** au moins deux signaux concordants dans la session (voir [03](03-detection.md)).
+- **Adaptation :** mise en avant discrète de produits proches, ou de plats végétariens ou à base de viande selon la tendance observée (D4), avec un bouton « Ignorer ».
+- **Limites :** jamais halal, allergies, gluten ni lactose ; aucun produit masqué ; aucune étiquette sur la personne ; effacé en fin de session.
+- **Pourquoi :** aider à trouver sans interroger, tout en laissant le menu entier.
+
+### A12 — Offre à plusieurs
+
+- **Déclencheur :** le client dit commander pour plusieurs, ou la présence d'une seconde personne est détectée.
+- **Adaptation :** offre « duo » : **10 % de remise** sur 2 plats et 2 boissons (D7), formulée sans commenter la personne. Exemple : 23,00 € deviennent 20,70 €.
+- **Retour :** ignorée une fois, elle ne revient pas dans la session.
+- **Pourquoi :** répondre aux groupes et augmenter le panier moyen, un enjeu du sujet.
+- **Conditions :** voir [06](06-camera-vie-privee.md).
+
+### A13 — Disposition smartphone
+
+- **Adaptation :** une colonne, bouton principal en bas, pas de paiement, QR et code de commande.
+- **Pourquoi :** le contexte (une main, en mobilité) change, le besoin de commander reste.
+
+### A14 — Reprendre la commande en cours
+
+Voir [04](04-parcours.md).
+
+- **Pourquoi :** le passage d'un appareil à l'autre ne doit rien faire perdre.
+
+### A15 — Détection des erreurs et hésitations
+
+- **Adaptation :** aide **ciblée** sur le problème observé (exemples : rappeler où est « Étape suivante » après plusieurs taps sur un bouton inactif ; montrer le format du code après deux saisies refusées).
+- **Pourquoi :** une aide précise au bon moment vaut mieux qu'un mode d'emploi.
+
+### A16 — Contraste élevé
+
+- **Pourquoi :** l'accessibilité passe avant toute autre adaptation.
+
+### A17 — Assistant conversationnel
+
+- **Existant :** assistant à règles sur smartphone, limité au catalogue, sans paiement.
+- **Évolution :** modèle de langage à l'étape 2, avec les mêmes limites ; il ne répond sur un allergène qu'à partir des données du catalogue.
+- **Pourquoi :** exprimer un besoin en une phrase évite de parcourir tout le menu.
+
+## 5. Matrice d'adaptation résumée
+
+| Variable de contexte | Contenu | Présentation | Dialogue | Transition |
+|---|---|---|---|---|
+| Identité = habitué | Habituelle, favoris | Carte mise en avant | Ajout en un appui | Immédiate à la connexion |
+| Rythme = pressé | Une suggestion au plus | Moins d'éléments | Écrans sautés | Après accord à la proposition |
+| Accompagnement = guidé | Descriptions, concept, « où payer » | Cibles et lignes plus grandes | Pas à pas, vérification | Après acceptation |
+| Nutrition = détaillée | kcal et protéines partout | Badges | Aucun changement | Immédiate, sur choix |
+| Nutrition = protéines | Grammes en tête, total | Tri et mise en avant | Suggestion de protéine | Sur choix |
+| Contrainte alimentaire | Allergènes, produits signalés | Badge texte et icône | Confirmation si conflit | Immédiate, sur choix |
+| Affinité détectée | Produits proches | Section « Pour vous » | « Ignorer » | À la frontière d'étape |
+| Groupe = accompagné | Offre duo à −10 % | Bandeau discret | Une seule proposition | Après 3 s stables (hypothèse), à la frontière d'étape |
+| Dispositif = smartphone | Récapitulatif court, QR | Une colonne | Pas de paiement | À l'ouverture |
+| Commande à reprendre | Commande en cours | Bandeau | Valider ou modifier | À la réception du jeton |
+
+## 6. Compositions à tester
+
+| Combinaison | Comportement attendu |
+|---|---|
+| Habitué + guidé | Garde ses favoris **et** le parcours guidé ; pas de parcours express (corrige E5) |
+| Habitué + pressé | Habituelle en un geste |
+| Invité + pressé | Parcours court avec les populaires |
+| Pressé + accompagné | La règle « une seule suggestion » s'applique : l'offre duo la remplace, elle ne s'ajoute pas |
+| Allergène évité + toute suggestion | Le produit exclu n'apparaît dans aucune suggestion ni offre |
+| Guidé + russe + protéines | Parcours d'Alexovitch |
+| Russe, lent, sans erreur | Pas d'offre d'aide (score 0,5) ; bouton « ? » disponible |
+| Russe, lent, 1 retour ou tap raté | Offre d'aide (score 0,6) |
+| Tendance viande + filtre ou choix contraire | Le choix explicite l'emporte, la tendance est abandonnée |
+| Smartphone + habitué | Habituelle puis QR |
