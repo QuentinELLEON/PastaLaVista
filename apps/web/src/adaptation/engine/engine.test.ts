@@ -28,7 +28,7 @@ describe('StaticRulesEngine : règles utilisateur (RU)', () => {
     expect(atThreshold).toMatchObject({
       profile: 'regular',
       content: { showUsualFirst: true, upsell: 'single' },
-      dialogue: { journey: 'express', defaultPayment: 'saved-card' },
+      dialogue: { journey: 'free', defaultPayment: 'saved-card' },
     });
   });
 
@@ -142,7 +142,7 @@ describe('StaticRulesEngine : compositions utilisateur × dispositif (context.md
       layout: 'smartphone',
       profile: 'regular',
       content: { showUsualFirst: true },
-      dialogue: { paymentOnDevice: false, issueOrderToken: true, journey: 'express' },
+      dialogue: { paymentOnDevice: false, issueOrderToken: true, journey: 'free' },
     });
   });
 
@@ -184,15 +184,42 @@ describe('StaticRulesEngine : priorités et conflits', () => {
     expect(config.presentation.density).toBe('comfortable');
   });
 
-  it('un compte reconnu (explicite, priorité 300) l’emporte sur le guidage inféré (200)', () => {
+  it('habitué + aide acceptée : parcours guidé et suggestion liée au besoin, favoris conservés', () => {
     const config = engine.decide(
       jeremyContext({ language: 'fr', guidanceMode: 'guided', helpAnswer: 'accepted' }),
     );
-    expect(config.profile).toBe('regular');
-    expect(config.dialogue.journey).toBe('express');
-    expect(config.content.upsell).toBe('single');
-    // Les ajouts non conflictuels du mode guidé restent appliqués
-    expect(config.content.showNutrition).toBe(true);
+    expect(config).toMatchObject({
+      profile: 'guided',
+      content: { showUsualFirst: true, upsell: 'need-based', showNutrition: true },
+      presentation: { density: 'comfortable' },
+      dialogue: { journey: 'guided', defaultPayment: 'saved-card' },
+    });
+  });
+
+  it('habitué + aide refusée : il reste habitué, sans guidage', () => {
+    const config = engine.decide(
+      jeremyContext({ language: 'fr', guidanceMode: 'guided', helpAnswer: 'declined' }),
+    );
+    expect(config).toMatchObject({
+      profile: 'regular',
+      content: { showUsualFirst: true, upsell: 'single', showNutrition: false },
+      dialogue: { journey: 'free', helpPrompt: false },
+    });
+  });
+
+  it('être reconnu n’impose jamais le parcours express, quelle que soit la situation', () => {
+    const situations = (['kiosk', 'smartphone'] as const).flatMap((device) =>
+      (['none', 'accepted', 'declined'] as const).flatMap((helpAnswer) =>
+        (['standard', 'guided'] as const).map((guidanceMode) => ({
+          device,
+          helpAnswer,
+          guidanceMode,
+        })),
+      ),
+    );
+    for (const situation of situations) {
+      expect(engine.decide(jeremyContext(situation)).dialogue.journey).not.toBe('express');
+    }
   });
 
   it('la langue (900) l’emporte sur l’utilisateur : le concept reste présenté pour un habitué russophone', () => {

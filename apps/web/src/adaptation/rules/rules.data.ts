@@ -5,8 +5,11 @@ import type { Rule } from '@pastalavista/shared';
  * Chaque règle correspond à une ligne du catalogue de docs/reponse-sujet-adaptation.md (section 6).
  * Les seuils sont des références `{ threshold: 'chemin' }` vers thresholds.config.ts.
  *
- * Priorités : accessibilité 1000 > langue 900 > dispositif 500 > utilisateur explicite (compte) 300
- * > utilisateur inféré (comportement) 200. Une règle de priorité supérieure l'emporte en cas de conflit.
+ * Priorités : accessibilité 1000 > langue 900 > dispositif 500 > choix explicite (aide acceptée) 350
+ * > compte 300 > aide refusée 250 > comportement déduit 200. En cas de conflit, la priorité
+ * supérieure l'emporte ; chaque conflit possible est déclaré dans keyResolutions.ts.
+ * L'identité (compte) ne fixe JAMAIS la longueur du parcours : le parcours express appartient
+ * à la dimension « rythme », qui ne s'activera qu'avec l'accord du client.
  */
 export const RULES: readonly Rule[] = [
   {
@@ -29,15 +32,14 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: 'RU2',
-    summary:
-      'Profil habitué : parcours express, une seule suggestion, carte enregistrée par défaut',
+    summary: 'Profil habitué : une seule suggestion, carte enregistrée par défaut',
     levels: ['dialogue', 'content'],
     axis: 'user',
     priority: 300,
     when: { fact: 'customerOrderCount', op: 'gte', value: { threshold: 'regularMinOrders' } },
     patch: {
       content: { upsell: 'single' },
-      dialogue: { journey: 'express', defaultPayment: 'saved-card' },
+      dialogue: { defaultPayment: 'saved-card' },
     },
   },
   {
@@ -78,7 +80,7 @@ export const RULES: readonly Rule[] = [
     summary: 'Aide acceptée : descriptions, kcal, protéines, grands boutons, un sujet par écran',
     levels: ['content', 'presentation', 'dialogue'],
     axis: 'user',
-    priority: 200,
+    priority: 350,
     when: {
       all: [
         { fact: 'guidanceMode', op: 'eq', value: 'guided' },
@@ -97,7 +99,7 @@ export const RULES: readonly Rule[] = [
     summary: 'Mode guidé sur la borne : délai d’inactivité allongé',
     levels: ['dialogue'],
     axis: 'user',
-    priority: 200,
+    priority: 350,
     when: {
       all: [
         { fact: 'guidanceMode', op: 'eq', value: 'guided' },
@@ -112,7 +114,7 @@ export const RULES: readonly Rule[] = [
     summary: 'Mode guidé : vente additionnelle liée au besoin, sans pression',
     levels: ['content'],
     axis: 'user',
-    priority: 200,
+    priority: 350,
     when: {
       all: [
         { fact: 'guidanceMode', op: 'eq', value: 'guided' },
