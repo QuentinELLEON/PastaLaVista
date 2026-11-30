@@ -1,0 +1,77 @@
+import { DEFAULT_LOCALE, type Locale } from '@pastalavista/shared';
+import { detectGuidance, type GuidanceObservation } from './detectors/guidance';
+import { detectIdentity } from './detectors/identity';
+import { defaultFacet, facet } from './facets/facet';
+import type {
+  Facet,
+  FacetName,
+  Guidance,
+  NutritionDisplay,
+  Pace,
+  Party,
+  UserModel,
+} from './facets/types';
+
+/** Ce que l'application observe du client pendant la session. */
+export interface UserObservations extends GuidanceObservation {
+  language: Locale;
+  customerId: string | null;
+  customerOrderCount: number;
+}
+
+/** Seuils fournis par la couche d'adaptation, qui les centralise en configuration. */
+export interface UserModelConfig {
+  regularMinOrders: number;
+  guidanceEnterScore: number;
+}
+
+/** La langue de départ n'est pas un choix ; toute autre langue en est un. */
+function detectLanguage(language: Locale): Facet<Locale> {
+  return language === DEFAULT_LOCALE
+    ? defaultFacet(language)
+    : facet(language, 'explicit', [`language:${language}`]);
+}
+
+function detectNutrition(guidance: Facet<Guidance>): Facet<NutritionDisplay> {
+  return guidance.value === 'guided'
+    ? facet<NutritionDisplay>('detailed', 'inferred', ['guidance:guided'])
+    : defaultFacet<NutritionDisplay>('hidden');
+}
+
+/** Conserve la date d'une dimension tant que sa valeur et sa source ne changent pas. */
+function stamp<T>(next: Facet<T>, previous: Facet<T> | undefined, now: number): Facet<T> {
+  const unchanged =
+    previous !== undefined &&
+    previous.source === next.source &&
+    JSON.stringify(previous.value) === JSON.stringify(next.value);
+  return { ...next, since: unchanged ? previous.since : now };
+}
+
+export function deriveUserModel(
+  observations: UserObservations,
+  config: UserModelConfig,
+  previous: UserModel | null,
+  now: number,
+): UserModel {
+  const guidance = detectGuidance(observations, config.guidanceEnterScore);
+  const next: UserModel = {
+    identity: detectIdentity(
+      observations.customerId,
+      observations.customerOrderCount,
+      config.regularMinOrders,
+    ),
+    // Dimensions sans détecteur pour l'instant : valeur de départ
+    pace: defaultFacet<Pace>('free'),
+    dietary: defaultFacet({ avoidedAllergens: [], diets: [] }),
+    affinities: defaultFacet([]),
+    party: defaultFacet<Party>('unknown'),
+    guidance,
+    language: detectLanguage(observations.language),
+    nutrition: detectNutrition(guidance),
+  };
+  const stamped = (Object.keys(next) as FacetName[]).map((name) => [
+    name,
+    stamp<unknown>(next[name], previous?.[name], now),
+  ]);
+  return Object.fromEntries(stamped) as unknown as UserModel;
+}

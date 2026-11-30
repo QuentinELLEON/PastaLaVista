@@ -1,8 +1,10 @@
 import type { ActionDelay, Context } from '../src/adaptation/context/types';
 import { EMPTY_SIGNALS } from '../src/adaptation/context/types';
+import { THRESHOLDS } from '../src/adaptation/rules/thresholds.config';
+import { deriveUserModel } from '../src/usermodel/deriveUserModel';
 
-export function makeContext(overrides: Partial<Context> = {}): Context {
-  return {
+export function makeContext(overrides: Partial<Omit<Context, 'user'>> = {}): Context {
+  const observed: Omit<Context, 'user'> = {
     device: 'kiosk',
     language: 'fr',
     customerId: null,
@@ -17,6 +19,11 @@ export function makeContext(overrides: Partial<Context> = {}): Context {
     draftProblem: 'none',
     ...overrides,
   };
+  const config = {
+    regularMinOrders: THRESHOLDS.regularMinOrders,
+    guidanceEnterScore: THRESHOLDS.guidance.enterScore,
+  };
+  return { ...observed, user: deriveUserModel(observed, config, null, 0) };
 }
 
 /** Contextes types des personas. */
