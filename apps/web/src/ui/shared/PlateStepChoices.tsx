@@ -1,6 +1,7 @@
 import { XL_SURCHARGE_CENTS, type ProductDto, type UiConfig } from '@pastalavista/shared';
 import type { Catalog } from '../../domain/catalog/catalog';
 import { productsOfKind } from '../../domain/catalog/catalog';
+import { dietaryIssue, productLine } from '../../domain/catalog/dietary';
 import { setQuantity, type PlateDraft, type PlateStep } from '../../domain/cart/plate';
 import { formatPrice, formatSurcharge } from '../../shared/format';
 import { useSession } from '../../state/SessionProvider';
@@ -8,6 +9,8 @@ import { ProductPhoto } from './ProductPhoto';
 import { NutritionBadge } from './NutritionBadge';
 import { OptionRow } from './OptionRow';
 import { ProductTile } from './ProductTile';
+import { DietaryNotice } from './DietaryNotice';
+import { useDietaryGuard } from './DietaryConfirmation';
 
 interface Props {
   step: PlateStep;
@@ -64,25 +67,38 @@ function XlOption({
 export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceRows }: Props) {
   const { state, t } = useSession();
   const locale = state.language;
+  const guard = useDietaryGuard(catalog);
   const products = productsOfKind(catalog, KIND_BY_STEP[step]);
   const isToppings = step === 'toppings';
   const asRows = forceRows || isToppings || config.presentation.optionStyle === 'rows';
   const rowArtSize = forceRows ? ART_SIZE_PHONE_ROW : ART_SIZE_ROW;
   const isMulti = isToppings || step === 'extras';
   const showDescription = config.content.showDescriptions || Boolean(forceRows);
+  const descriptionOf = (product: ProductDto) =>
+    showDescription ||
+    product.allergens.some(({ code, presence }) => code === 'gluten' && presence === 'may-contain')
+      ? product.description
+      : undefined;
 
   const quantityOf = (product: ProductDto): number =>
     (step === 'toppings' ? plate.toppings : plate.extras)[product.id] ?? 0;
+  const notice = (product: ProductDto) => (
+    <DietaryNotice
+      issue={dietaryIssue(productLine(product.id), catalog.byId, state.dietaryFilters)}
+    />
+  );
 
   function choose(product: ProductDto, next?: number) {
-    if (step === 'pasta') onPatch({ pastaId: product.id });
-    else if (step === 'sauce') onPatch({ sauceId: product.id });
-    else {
-      const wanted = next ?? (quantityOf(product) > 0 ? 0 : 1);
-      if (step === 'toppings')
+    const wanted = next ?? (quantityOf(product) > 0 ? 0 : 1);
+    const apply = () => {
+      if (step === 'pasta') onPatch({ pastaId: product.id });
+      else if (step === 'sauce') onPatch({ sauceId: product.id });
+      else if (step === 'toppings')
         onPatch({ toppings: setQuantity(plate.toppings, product.id, wanted) });
       else onPatch({ extras: setQuantity(plate.extras, product.id, wanted) });
-    }
+    };
+    if (isMulti && wanted <= quantityOf(product)) apply();
+    else guard([productLine(product.id)], apply);
   }
 
   const isSelected = (product: ProductDto): boolean =>
@@ -107,8 +123,9 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
           <OptionRow
             key={product.id}
             name={product.name}
-            description={showDescription ? product.description : undefined}
+            description={descriptionOf(product)}
             priceLabel={priceLabel(product)}
+            notice={notice(product)}
             art={<ProductPhoto productId={product.id} size={rowArtSize} />}
             selected={isSelected(product)}
             nutrition={{
@@ -137,16 +154,19 @@ export function PlateStepChoices({ step, plate, catalog, config, onPatch, forceR
           <ProductTile
             key={product.id}
             name={product.name}
-            description={showDescription ? product.description : undefined}
+            description={descriptionOf(product)}
             priceLabel={priceLabel(product)}
             art={<ProductPhoto productId={product.id} variant="cover" />}
             selected={isSelected(product)}
             extra={
-              <NutritionBadge
-                kcal={product.kcal}
-                proteinG={product.proteinG}
-                slowCarbs={product.isSlowCarb}
-              />
+              <>
+                <NutritionBadge
+                  kcal={product.kcal}
+                  proteinG={product.proteinG}
+                  slowCarbs={product.isSlowCarb}
+                />
+                {notice(product)}
+              </>
             }
             onClick={() => choose(product)}
           />

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { ChatReplyDto, ChatSuggestionDto, OrderLineInput } from '@pastalavista/shared';
+import { dietaryIssue } from '../../domain/catalog/dietary';
 import { chatApi } from '../../services/api';
+import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
 import { Button } from './Button';
 import { Icon } from './Icon';
@@ -14,7 +16,7 @@ interface Message {
 }
 
 interface Props {
-  onAddSuggestion: (lines: OrderLineInput[]) => void;
+  onAddSuggestion: (lines: OrderLineInput[], onAdded: () => void) => void;
   onModifySuggestion: (lines: OrderLineInput[]) => void;
   onShowMenu: () => void;
   onCallStaff: () => void;
@@ -23,6 +25,7 @@ interface Props {
 /** Chatbot de prise de commande : réponses du serveur, limitées au catalogue réel. */
 export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onCallStaff }: Props) {
   const { state, t } = useSession();
+  const catalog = useCatalog();
   const [messages, setMessages] = useState<Message[]>(() => [
     { id: 0, from: 'bot', text: t('chat.welcome') },
   ]);
@@ -61,22 +64,31 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
     <>
       <div className="p-chat">
         <div className="chat" role="log" aria-label={t('chat.messages')} aria-live="polite">
-          {messages.map((message) => (
-            <div key={message.id} style={{ display: 'contents' }}>
-              <p className={`chat__bubble chat__bubble--${message.from}`}>{message.text}</p>
-              {message.suggestions?.map((suggestion) => (
-                <SuggestionCard
-                  key={suggestion.id}
-                  suggestion={suggestion}
-                  onAdd={() => {
-                    onAddSuggestion(suggestion.lines);
-                    append({ from: 'bot', text: t('chat.added') });
-                  }}
-                  onModify={() => onModifySuggestion(suggestion.lines)}
-                />
-              ))}
-            </div>
-          ))}
+          {messages.map((message) => {
+            const suggestions = message.suggestions?.filter(({ lines }) =>
+              lines.every((line) => !dietaryIssue(line, catalog.byId, state.dietaryFilters)),
+            );
+            const allExcluded = !!message.suggestions?.length && suggestions?.length === 0;
+            return (
+              <div key={message.id} style={{ display: 'contents' }}>
+                <p className={`chat__bubble chat__bubble--${message.from}`}>
+                  {allExcluded ? t('diet.noChatMatch') : message.text}
+                </p>
+                {suggestions?.map((suggestion) => (
+                  <SuggestionCard
+                    key={suggestion.id}
+                    suggestion={suggestion}
+                    onAdd={() =>
+                      onAddSuggestion(suggestion.lines, () =>
+                        append({ from: 'bot', text: t('chat.added') }),
+                      )
+                    }
+                    onModify={() => onModifySuggestion(suggestion.lines)}
+                  />
+                ))}
+              </div>
+            );
+          })}
           <div ref={endRef} />
         </div>
       </div>

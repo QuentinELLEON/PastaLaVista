@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAdaptation } from '../../adaptation/provider/AdaptationProvider';
 import { useSession } from '../../state/SessionProvider';
 import { HelpPrompt } from '../shared/HelpPrompt';
+import { DietaryControls } from '../shared/DietaryControls';
 import { Icon, Logo } from '../shared/Icon';
 import { NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
 import { TargetedHelp } from '../shared/TargetedHelp';
@@ -108,6 +109,7 @@ export function PhoneLayout({ children, footer, fill, showUrlBar, nutrition }: P
         >
           <PhoneHelp />
           {nutrition && !state.helpRequested ? <NutritionToggle /> : null}
+          {nutrition ? <DietaryControls /> : null}
           {children}
         </main>
         <TargetedHelp />

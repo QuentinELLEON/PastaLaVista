@@ -36,9 +36,10 @@ export function ComposeScreen() {
       composer.next();
       return;
     }
-    composer.finish();
     // Parcours guidé ou express : on enchaîne vers la vérification de la commande et le paiement
-    navigate(config.dialogue.journey === 'free' ? '/kiosk/menu' : '/kiosk/pay');
+    composer.finish(() =>
+      navigate(config.dialogue.journey === 'free' ? '/kiosk/menu' : '/kiosk/pay'),
+    );
   }
 
   function back() {

@@ -15,8 +15,11 @@ import { setFetcher } from '../src/services/apiClient';
  */
 describe('parcours complet smartphone -> borne (React + API réelle)', () => {
   let api: FastifyInstance;
+  let requestBodies: string[];
 
   beforeEach(async () => {
+    window.sessionStorage.clear();
+    requestBodies = [];
     HTMLDialogElement.prototype.showModal = function () {
       this.open = true;
     };
@@ -29,6 +32,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     api = await buildApp(container, { corsOrigins: [], logLevel: 'silent' });
     setFetcher(async (input, init) => {
       const url = new URL(String(input));
+      if (typeof init?.body === 'string') requestBodies.push(init.body);
       const response = await api.inject({
         method: (init?.method ?? 'GET') as 'GET' | 'POST' | 'PUT',
         url: `${url.pathname}${url.search}`,
@@ -65,6 +69,63 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
 
   const nutritionName = 'Afficher kcal et protéines';
   const nutritionLine = /kcal · /;
+
+  function avoidGluten() {
+    fireEvent.click(screen.getByText('Filtres alimentaires', { selector: 'summary' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Gluten' }));
+  }
+
+  it('signale et confirme l’ajout puis le paiement d’un plat exclu repris du téléphone', async () => {
+    const phone = openApp('/m/menu');
+    const dish = await screen.findByRole('button', { name: '+ La Classique' });
+    avoidGluten();
+    expect(screen.getAllByText('Contient un allergène évité').length).toBeGreaterThan(0);
+    fireEvent.click(dish);
+    const confirm = await screen.findByRole('dialog', { name: 'Vérifiez ce produit' });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Retour' }));
+    expect(screen.getByRole('button', { name: /Voir ma commande · 0/ })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    fireEvent.click(dish);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer quand même' }));
+    fireEvent.click(screen.getByRole('button', { name: /Voir ma commande · 1/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Obtenir mon QR code' }));
+    const ticket = await screen.findByLabelText(/Code de commande PL-[0-9]{4}/);
+    const code = ticket.getAttribute('aria-label')?.match(/PL-[0-9]{4}/)?.[0];
+    expect(code).toBeDefined();
+    expect(window.sessionStorage.getItem('plv.phone.session')).not.toMatch(
+      /dietaryFilters|avoidedAllergens/,
+    );
+    phone.unmount();
+
+    openApp('/kiosk/retrieve');
+    fireEvent.change(await screen.findByLabelText('Code de commande'), { target: { value: code } });
+    fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
+    await screen.findByText(/Votre commande vient de votre téléphone/);
+    avoidGluten();
+    fireEvent.click(screen.getByRole('button', { name: 'Payer' }));
+    const payment = await screen.findByRole('dialog', {
+      name: 'Vérifiez votre commande avant de payer',
+    });
+    expect(within(payment).getByText(/La Classique/)).toBeTruthy();
+    expect(within(payment).getByRole('button', { name: 'Demander à un employé' })).toBeTruthy();
+    expect((await api.inject({ url: '/api/v1/kitchen/tickets' })).json().tickets).toHaveLength(0);
+    fireEvent.click(within(payment).getByRole('button', { name: 'Payer quand même' }));
+    await screen.findByText(/^A0[0-9]{2}$/);
+    expect(requestBodies.join('\n')).not.toMatch(/dietaryFilters|avoidedAllergens|gluten/i);
+  });
+
+  it('retire les propositions incompatibles de l’assistant sans lui transmettre le filtre', async () => {
+    openApp('/m/chat');
+    const message = await screen.findByRole('textbox', { name: 'Écrivez un message' });
+    avoidGluten();
+    fireEvent.change(message, { target: { value: 'beaucoup de protéines' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+    await screen.findByText(/Les suggestions disponibles ne respectent pas vos filtres/);
+    expect(screen.queryAllByRole('button', { name: /Ajouter à/ })).toHaveLength(0);
+    expect(requestBodies.join('\n')).not.toMatch(/dietaryFilters|avoidedAllergens|gluten/i);
+  });
 
   it.each([
     ['/kiosk/compose', 'Étape suivante'],

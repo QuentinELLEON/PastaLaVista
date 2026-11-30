@@ -8,6 +8,8 @@ import { useSession } from '../../state/SessionProvider';
 import { useEndSession } from '../hooks/useEndSession';
 import { useInactivity } from '../hooks/useInactivity';
 import { Button } from '../shared/Button';
+import { DietaryControls } from '../shared/DietaryControls';
+import { useDietaryConfirmationOpen } from '../shared/DietaryConfirmation';
 import { NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
 import { TargetedHelp } from '../shared/TargetedHelp';
 import { HelpGuide } from './help/HelpGuide';
@@ -110,6 +112,7 @@ export function KioskLayout({
   const { config } = useAdaptation();
   const endSession = useEndSession();
   const { pathname } = useLocation();
+  const dietaryConfirmationOpen = useDietaryConfirmationOpen();
   const { tutorial } = useHelpTutorial();
   // Montré depuis un autre écran, le paiement ou la récupération se limite à un aperçu
   const helpPreview =
@@ -125,7 +128,9 @@ export function KioskLayout({
   const { secondsLeft, stay } = useInactivity({
     ...inactivity,
     enabled:
-      !inactivityPaused && (pathname !== KIOSK_PATHS.start || hasCart || state.customer !== null),
+      !inactivityPaused &&
+      !dietaryConfirmationOpen &&
+      (pathname !== KIOSK_PATHS.start || hasCart || state.customer !== null),
     onReset: endSession,
   });
   return (
@@ -148,6 +153,7 @@ export function KioskLayout({
               lang={state.language}
             >
               {nutrition ? <NutritionToggle /> : null}
+              {nutrition ? <DietaryControls /> : null}
               {children}
             </main>
             {secondsLeft === null ? <KioskHelpHost automaticOffer={automaticHelpEnabled} /> : null}

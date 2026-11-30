@@ -2,12 +2,15 @@ import { useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
+import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useComposer } from '../../hooks/useComposer';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
+import { DietaryNotice } from '../../shared/DietaryNotice';
+import { useDietaryGuard } from '../../shared/DietaryConfirmation';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { PlateStepChoices } from '../../shared/PlateStepChoices';
 import { QtyStepper } from '../../shared/QtyStepper';
@@ -29,8 +32,7 @@ export function PhoneCompose() {
 
   function advance() {
     if (!composer.isLast) return composer.next();
-    composer.finish();
-    navigate('/m/recap');
+    composer.finish(() => navigate('/m/recap'));
   }
 
   return (
@@ -98,6 +100,7 @@ export function PhoneRecap() {
   useStepBoundary('recap');
   const { state, dispatch, t } = useSession();
   const catalog = useCatalog();
+  const guard = useDietaryGuard(catalog);
   const navigate = useNavigate();
   const draft = usePhoneDraft();
   const totals = cartTotals(state.cart, catalog);
@@ -146,13 +149,17 @@ export function PhoneRecap() {
               <span className="p-row__name">{label.title}</span>
               {label.details ? <span className="p-row__desc">{label.details}</span> : null}
               <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
+              <DietaryNotice issue={dietaryIssue(line, catalog.byId, state.dietaryFilters)} />
               <b>{formatPrice(lineTotals.totalCents, state.language)}</b>
             </span>
             <QtyStepper
               value={line.quantity}
-              onChange={(next) =>
-                dispatch({ type: 'setLineQuantity', lineId: line.id, quantity: next })
-              }
+              onChange={(next) => {
+                const apply = () =>
+                  dispatch({ type: 'setLineQuantity', lineId: line.id, quantity: next });
+                if (next > line.quantity) guard([line], apply);
+                else apply();
+              }}
               decreaseLabel={t('cart.remove')}
               increaseLabel={t('cart.add')}
             />

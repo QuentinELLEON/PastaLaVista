@@ -1,7 +1,7 @@
-import { useCallback } from 'react';
 import type { OrderLine, OrderLineInput, ProductDto } from '@pastalavista/shared';
 import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
+import { useDietaryGuard } from '../shared/DietaryConfirmation';
 
 export function newLineId(): string {
   return crypto.randomUUID();
@@ -12,38 +12,38 @@ export function useCartActions() {
   const { state, dispatch } = useSession();
   const catalog = useCatalog();
 
-  const addInputLines = useCallback(
-    (lines: OrderLineInput[]) =>
-      lines.forEach((line) => dispatch({ type: 'addLine', line: { ...line, id: newLineId() } })),
-    [dispatch],
-  );
+  const guard = useDietaryGuard(catalog);
+  function insert(lines: readonly OrderLineInput[]) {
+    lines.forEach((line) => dispatch({ type: 'addLine', line: { ...line, id: newLineId() } }));
+  }
+
+  function addInputLines(lines: OrderLineInput[], onAdded?: () => void) {
+    guard(lines, () => {
+      insert(lines);
+      onAdded?.();
+    });
+  }
 
   /** Produit prêt à commander (composition populaire ou boisson) : une portion. */
-  const addProduct = useCallback(
-    (product: ProductDto) =>
-      dispatch({
-        type: 'addLine',
-        line: { id: newLineId(), productId: product.id, quantity: 1, extraXl: false, options: [] },
-      }),
-    [dispatch],
-  );
+  function addProduct(product: ProductDto) {
+    addInputLines([{ productId: product.id, quantity: 1, extraXl: false, options: [] }]);
+  }
 
   /** Commande habituelle du client reconnu : ses lignes sont copiées dans le panier. */
-  const addUsualOrder = useCallback((): OrderLine[] => {
+  function addUsualOrder(onAdded?: () => void) {
     const usual = state.customer?.usualOrder;
-    if (!usual) return [];
-    const lines = usual.lines.map((line) => ({ ...line, id: newLineId() }));
-    lines.forEach((line) => dispatch({ type: 'addLine', line }));
-    dispatch({ type: 'setMode', mode: usual.mode });
-    return lines;
-  }, [dispatch, state.customer]);
+    if (!usual) return;
+    addInputLines(usual.lines, () => {
+      dispatch({ type: 'setMode', mode: usual.mode });
+      onAdded?.();
+    });
+  }
 
   /** Démarre la composition d'une assiette pré-remplie (modifier une habituelle ou une suggestion). */
-  const startPlateFrom = useCallback(
-    (line: OrderLineInput) =>
-      dispatch({ type: 'startPlateFromLine', line: { ...line, id: newLineId() }, catalog }),
-    [dispatch, catalog],
-  );
+  function startPlateFrom(line: OrderLineInput) {
+    const draft: OrderLine = { ...line, id: newLineId() };
+    dispatch({ type: 'startPlateFromLine', line: draft, catalog });
+  }
 
   return { addInputLines, addProduct, addUsualOrder, startPlateFrom };
 }

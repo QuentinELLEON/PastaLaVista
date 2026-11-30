@@ -17,6 +17,7 @@ import {
   type PlateDraft,
 } from '../cart/plate';
 import type { Catalog } from '../catalog/catalog';
+import { EMPTY_DIETARY_FILTERS, type DietaryFilters } from '../../shared/dietary';
 
 export interface DraftRef {
   id: string;
@@ -47,6 +48,7 @@ export interface SessionState {
   helpAnswer: HelpAnswer;
   helpRequested: boolean;
   nutritionChoice: boolean | null;
+  dietaryFilters: DietaryFilters;
   highContrast: boolean;
   staffCalled: boolean;
 }
@@ -67,6 +69,7 @@ export const INITIAL_SESSION: SessionState = {
   helpAnswer: 'none',
   helpRequested: false,
   nutritionChoice: null,
+  dietaryFilters: EMPTY_DIETARY_FILTERS,
   highContrast: false,
   staffCalled: false,
 };
@@ -100,6 +103,7 @@ export type SessionAction =
   | { type: 'answerHelp'; answer: HelpAnswer }
   | { type: 'requestHelp'; requested: boolean }
   | { type: 'setNutritionChoice'; enabled: boolean }
+  | { type: 'setDietaryFilters'; filters: DietaryFilters }
   | { type: 'setHighContrast'; enabled: boolean }
   | { type: 'callStaff'; called: boolean }
   | { type: 'reset' }
@@ -119,6 +123,8 @@ function receivedCart(state: SessionState, draft: OrderDraftDto, merge: boolean)
 
 export function sessionReducer(state: SessionState, action: SessionAction): SessionState {
   switch (action.type) {
+    case 'setDietaryFilters':
+      return { ...state, dietaryFilters: action.filters };
     case 'setLanguage':
       return { ...state, language: action.language };
     case 'setMode':
