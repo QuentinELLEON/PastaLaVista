@@ -66,6 +66,14 @@ export class MemoryOrderRepository implements OrderRepository {
     return [...this.rows.values()].filter((order) => order.customerId === customerId).length;
   }
 
+  async listRecentByCustomerId(customerId: string, limit: number): Promise<Order[]> {
+    const rows = [...this.rows.values()]
+      .filter((order) => order.customerId === customerId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, limit);
+    return copy(rows);
+  }
+
   async nextNumber(): Promise<number> {
     const numbers = [...this.rows.values()].map((order) => order.number);
     return numbers.length === 0 ? 1 : Math.max(...numbers) + 1;

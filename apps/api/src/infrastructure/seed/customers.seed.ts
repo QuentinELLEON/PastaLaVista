@@ -1,5 +1,6 @@
-import type { OrderLine } from '@pastalavista/shared';
+import { computeTotals, type OrderLine } from '@pastalavista/shared';
 import type { Customer, Kiosk, Order, SavedPaymentMethod } from '../../domain/entities';
+import { PRODUCT_SEED } from './catalog.seed';
 
 // Clients FICTIFS. « Jérémy » est un habitué (5 commandes), « Camille » ne l'est pas (1 commande) :
 // ce second profil permet de tester le seuil de reconnaissance d'un habitué.
@@ -26,23 +27,41 @@ export const SAVED_CARD_SEED: SavedPaymentMethod[] = [
   { id: 'card-jeremy', customerId: JEREMY_ID, brand: 'Visa', last4: '4242' },
 ];
 
+interface SeedDish {
+  productId: string;
+  optionIds: string[];
+}
+
 /** Penne bolognaise + parmesan : 8,50 + 1,00 + 0,50 = 10,00 €. */
-function usualLines(orderId: string): OrderLine[] {
+const BOLOGNAISE: SeedDish = {
+  productId: 'pasta-penne',
+  optionIds: ['sauce-bolognaise', 'extra-parmesan'],
+};
+const CLASSIQUE: SeedDish = { productId: 'comp-classique', optionIds: [] };
+const PROTEINEE: SeedDish = { productId: 'comp-proteinee', optionIds: [] };
+
+const PRICING_INDEX = new Map(PRODUCT_SEED.map((product) => [product.id, product]));
+
+function dishLines(orderId: string, dish: SeedDish): OrderLine[] {
   return [
     {
       id: `${orderId}-line`,
-      productId: 'pasta-penne',
+      productId: dish.productId,
       quantity: 1,
       extraXl: false,
-      options: [
-        { productId: 'sauce-bolognaise', quantity: 1 },
-        { productId: 'extra-parmesan', quantity: 1 },
-      ],
+      options: dish.optionIds.map((productId) => ({ productId, quantity: 1 })),
     },
   ];
 }
 
-function pastOrder(id: string, number: number, customerId: string, createdAt: string): Order {
+function pastOrder(
+  id: string,
+  number: number,
+  customerId: string,
+  createdAt: string,
+  dish: SeedDish,
+): Order {
+  const lines = dishLines(id, dish);
   return {
     id,
     number,
@@ -50,20 +69,31 @@ function pastOrder(id: string, number: number, customerId: string, createdAt: st
     customerId,
     mode: 'dine-in',
     locale: 'fr',
-    lines: usualLines(id),
-    totalCents: 1000,
-    kcal: 710,
-    proteinG: 32,
+    lines,
+    ...computeTotals(lines, PRICING_INDEX),
     status: 'completed',
     createdAt,
   };
 }
 
-const WEDNESDAYS = ['2026-10-14', '2026-10-21', '2026-10-28', '2026-11-04', '2026-11-11'];
+// Cinq mercredis ; la dernière commande est « l'habituelle » de Jérémy.
+const JEREMY_HISTORY: ReadonlyArray<[day: string, dish: SeedDish]> = [
+  ['2026-10-14', BOLOGNAISE],
+  ['2026-10-21', CLASSIQUE],
+  ['2026-10-28', BOLOGNAISE],
+  ['2026-11-04', PROTEINEE],
+  ['2026-11-11', BOLOGNAISE],
+];
 
 export const PAST_ORDER_SEED: Order[] = [
-  ...WEDNESDAYS.map((day, index) =>
-    pastOrder(`order-seed-jeremy-${index + 1}`, index + 1, JEREMY_ID, `${day}T12:10:00.000Z`),
+  ...JEREMY_HISTORY.map(([day, dish], index) =>
+    pastOrder(`order-seed-jeremy-${index + 1}`, index + 1, JEREMY_ID, `${day}T12:10:00.000Z`, dish),
   ),
-  pastOrder('order-seed-camille-1', WEDNESDAYS.length + 1, CAMILLE_ID, '2026-11-12T12:40:00.000Z'),
+  pastOrder(
+    'order-seed-camille-1',
+    JEREMY_HISTORY.length + 1,
+    CAMILLE_ID,
+    '2026-11-12T12:40:00.000Z',
+    BOLOGNAISE,
+  ),
 ];
