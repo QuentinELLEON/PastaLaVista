@@ -193,8 +193,8 @@
   gap: 18px;
 }
 .k-grid--compact {
-  --tile-h: 250px;
-  --tile-art-h: 130px;
+  --tile-h: 280px;
+  --tile-art-h: 160px;
 }
 .k-steps__sep {
   color: var(--muted);

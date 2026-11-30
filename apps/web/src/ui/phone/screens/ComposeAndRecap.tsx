@@ -5,7 +5,7 @@ import { formatNumber, formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useComposer } from '../../hooks/useComposer';
-import { BowlIllustration } from '../../shared/BowlIllustration';
+import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { PlateStepChoices } from '../../shared/PlateStepChoices';
@@ -130,7 +130,7 @@ export function PhoneRecap() {
         const lineTotals = cartTotals([line], catalog);
         return (
           <section key={line.id} className="p-row" aria-label={label.title}>
-            <BowlIllustration productId={line.productId} size={48} />
+            <ProductPhoto productId={line.productId} size={48} />
             <span className="p-row__text">
               <span className="p-row__name">{label.title}</span>
               {label.details ? <span className="p-row__desc">{label.details}</span> : null}

@@ -14,7 +14,7 @@ import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
 import { useEndSession } from '../../hooks/useEndSession';
-import { BowlIllustration } from '../../shared/BowlIllustration';
+import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
@@ -98,7 +98,7 @@ export function MenuScreen() {
         name={product.name}
         description={product.description}
         priceLabel={formatPrice(product.priceCents, state.language)}
-        art={<BowlIllustration productId={product.id} size={112} />}
+        art={<ProductPhoto productId={product.id} variant="cover" />}
         extra={
           config.content.showNutrition ? (
             <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />

@@ -7,7 +7,7 @@ import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
-import { BowlIllustration } from '../../shared/BowlIllustration';
+import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { Icon } from '../../shared/Icon';
 import { QrCode } from '../../shared/QrCode';
@@ -48,7 +48,7 @@ export function HomeScreen() {
           <div className="k-usual">
             <h2>{t('home.usual')}</h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-              <BowlIllustration productId={usualLine.productId} size={110} />
+              <ProductPhoto productId={usualLine.productId} size={110} />
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 32, fontWeight: 800 }}>{usualLabel.title}</p>
                 <p style={{ fontSize: 24, color: 'var(--muted)' }}>{usualLabel.details}</p>
@@ -79,7 +79,7 @@ export function HomeScreen() {
         </section>
       ) : (
         <section className="k-hero" aria-label={t('app.name')}>
-          <BowlIllustration art="classique" size={290} />
+          <ProductPhoto productId="comp-classique" variant="hero" size={290} />
           <h1 className="pre-line">{t('home.tagline')}</h1>
           <p>{t('home.touch')}</p>
         </section>
