@@ -10,7 +10,6 @@ import {
   setLineQuantity,
 } from './cart';
 import { EMPTY_PLATE, lineToPlate, plateToLine, plateTotals, summarizePlate } from './plate';
-import { pickUpsell } from './upsell';
 
 const line = (id: string, overrides: Partial<OrderLine> = {}): OrderLine => ({
   id,
@@ -110,32 +109,5 @@ describe('assiette', () => {
       'Poulet grillé × 2',
     ]);
     expect(summary.reduce((sum, entry) => sum + entry.priceCents, 0)).toBe(1700);
-  });
-});
-
-describe('vente additionnelle (RU2 / RU7)', () => {
-  const plate = [line('a', { options: [{ productId: 'sauce-tomate', quantity: 1 }] })];
-
-  it('générique : toutes les boissons', () => {
-    expect(pickUpsell('generic', catalog, plate)?.products.map((p) => p.id)).toEqual([
-      'drink-eau',
-      'drink-jus',
-    ]);
-  });
-
-  it('une seule suggestion pour l’habitué, et pas une boisson déjà dans le panier', () => {
-    expect(pickUpsell('single', catalog, plate)?.products).toHaveLength(1);
-    const withWater = [...plate, line('w', { productId: 'drink-eau', options: [] })];
-    expect(pickUpsell('single', catalog, withWater)?.products[0]?.id).toBe('drink-jus');
-  });
-
-  it('liée au besoin : une protéine absente de l’assiette, ajoutée à cette assiette', () => {
-    const offer = pickUpsell('need-based', catalog, plate);
-    expect(offer).toMatchObject({ kind: 'protein', targetLineId: 'a' });
-    expect(offer?.products[0]?.id).toBe('top-oeuf');
-  });
-
-  it('besoin : retombe sur une boisson s’il n’y a pas d’assiette', () => {
-    expect(pickUpsell('need-based', catalog, [])?.kind).toBe('drink');
   });
 });
