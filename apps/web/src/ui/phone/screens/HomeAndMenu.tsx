@@ -13,6 +13,9 @@ import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
 import { dietaryIssue, productLine } from '../../../domain/catalog/dietary';
 import { DietaryNotice } from '../../shared/DietaryNotice';
+import { AffinitySuggestions } from '../../shared/AffinitySuggestions';
+import { useAffinityStepBoundary } from '../../hooks/AffinityObservation';
+import { sortByProtein } from '../../../suggestion/affinity';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { LanguageGrid } from '../../shared/LanguageGrid';
@@ -194,8 +197,10 @@ export function PhoneMenu() {
   const [active, setActive] = useState(POPULAR_CATEGORY_ID);
   const count = cartItemCount(state.cart);
   const categories = catalog.categories.filter((category) => category.id !== 'cat-composer');
-  const products = productsOfCategory(catalog, active);
+  const choices = productsOfCategory(catalog, active);
+  const products = state.proteinMode ? sortByProtein(choices, catalog) : choices;
   const sectionRef = useSectionSensing(`menu:${active}`);
+  useAffinityStepBoundary(`menu:${active}`);
   return (
     <PhoneLayout
       nutrition="choice"
@@ -229,6 +234,7 @@ export function PhoneMenu() {
           </button>
         ))}
       </div>
+      <AffinitySuggestions renderProduct={(product) => <ProductRow product={product} />} />
       {products.length === 0 ? (
         <p className="p-sub">{t('menu.empty')}</p>
       ) : (

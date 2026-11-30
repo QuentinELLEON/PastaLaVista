@@ -1,5 +1,6 @@
 import type { Locale } from '@pastalavista/shared';
 import type { DietaryFilters } from '../../shared/dietary';
+import type { ProductAffinity } from '../../shared/affinities';
 
 /** Origine d'une valeur : elle décide de qui l'emporte en cas de désaccord. */
 export type FacetSource = 'default' | 'inferred' | 'account' | 'explicit';
@@ -22,11 +23,6 @@ export type Guidance = 'autonomous' | 'offered' | 'guided';
 export type NutritionDisplay = 'hidden' | 'detailed' | 'protein';
 export type Party = 'unknown' | 'alone' | 'accompanied';
 
-/** Intérêt observé pendant la session (identifiant de produit ou de catégorie). */
-export interface Affinity {
-  targetId: string;
-}
-
 /**
  * Dimensions indépendantes du client : chacune répond à une question différente.
  * Le modèle vit en mémoire pour la session ; il n'est ni envoyé à l'API, ni journalisé.
@@ -38,7 +34,7 @@ export interface UserModel {
   language: Facet<Locale>;
   nutrition: Facet<NutritionDisplay>;
   dietary: Facet<DietaryFilters>;
-  affinities: Facet<readonly Affinity[]>;
+  affinities: Facet<readonly ProductAffinity[]>;
   party: Facet<Party>;
 }
 

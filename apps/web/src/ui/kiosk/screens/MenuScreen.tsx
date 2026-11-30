@@ -17,6 +17,9 @@ import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
 import { dietaryIssue, productLine } from '../../../domain/catalog/dietary';
 import { DietaryNotice } from '../../shared/DietaryNotice';
+import { AffinitySuggestions } from '../../shared/AffinitySuggestions';
+import { useAffinityStepBoundary } from '../../hooks/AffinityObservation';
+import { sortByProtein } from '../../../suggestion/affinity';
 import { useEndSession } from '../../hooks/useEndSession';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
@@ -127,7 +130,9 @@ export function MenuScreen() {
   };
 
   const sectionRef = useSectionSensing(`menu:${active}`);
-  const products = productsOfCategory(catalog, active);
+  useAffinityStepBoundary(`menu:${active}`);
+  const choices = productsOfCategory(catalog, active);
+  const products = state.proteinMode ? sortByProtein(choices, catalog) : choices;
   const activeName = catalog.categories.find((category) => category.id === active)?.name;
 
   return (
@@ -167,6 +172,7 @@ export function MenuScreen() {
       }
     >
       <h1 className="k-title">{activeName}</h1>
+      <AffinitySuggestions renderProduct={tile} />
       <div className="k-grid" ref={sectionRef}>
         {products.map(tile)}
         {active === POPULAR_CATEGORY_ID ? (

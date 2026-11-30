@@ -52,6 +52,14 @@ export class InteractionRecorder {
   /** Référence stable tant que rien n'est ajouté (compatible avec useSyncExternalStore). */
   events = (): readonly InteractionEvent[] => this.log;
 
+  sectionDuration(sectionId: string): number {
+    const start = this.visibleSince.get(sectionId);
+    return (
+      (this.sectionTotals.get(sectionId) ?? 0) +
+      (start === undefined ? 0 : Math.max(0, this.now() - start))
+    );
+  }
+
   enterScreen(screenId: string): void {
     if (screenId === this.screenId) return;
     const at = this.now();

@@ -14,7 +14,7 @@ export function NutritionBadge({ kcal, proteinG, slowCarbs, label }: Props) {
   const { state, t } = useSession();
   const visible = useNutritionVisible();
   if (!visible) return null;
-  const text = t('nutrition.line', {
+  const text = t(state.proteinMode ? 'nutrition.proteinLine' : 'nutrition.line', {
     kcal: formatNumber(kcal, state.language),
     protein: formatNumber(proteinG, state.language),
   });

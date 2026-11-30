@@ -8,7 +8,7 @@ import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { formatPrice, formatSurcharge } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
-import { suggestionEngine } from '../../../suggestion/engine';
+import { engineForProteinMode } from '../../../suggestion/protein';
 import { dietarySuggestionFilter } from '../../../suggestion/dietaryFilter';
 import { useCartActions } from '../../hooks/useCartActions';
 import { ProductPhoto } from '../../shared/ProductPhoto';
@@ -56,8 +56,8 @@ export function PayScreen() {
   const savedCard = state.customer?.savedCard ?? null;
   const savedMode =
     config.dialogue.defaultPayment === 'saved-card' && savedCard !== null && !useOtherMethod;
-  const [offer] = suggestionEngine.suggest({
-    mode: config.content.upsell,
+  const [offer] = engineForProteinMode(state.proteinMode, catalog).suggest({
+    mode: state.proteinMode ? 'need-based' : config.content.upsell,
     catalog,
     cart: state.cart,
     mandatoryFilters: [dietarySuggestionFilter(catalog, state.cart, state.dietaryFilters)],

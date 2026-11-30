@@ -11,6 +11,7 @@ import { CatalogProvider } from '../state/CatalogProvider';
 import { useSession } from '../state/SessionProvider';
 import { SelectionSensing } from './hooks/SelectionSensing';
 import { DietaryConfirmationProvider } from './shared/DietaryConfirmation';
+import { AffinityObservationProvider } from './hooks/AffinityObservation';
 
 /** Reporte la configuration d'IHM sur le document : contraste élevé et langue (accessibilité d'abord). */
 function ThemeSync() {
@@ -60,6 +61,8 @@ export function AdaptiveRoot({ children }: { children: ReactNode }) {
       helpRequested: state.helpRequested,
       nutritionChoice: state.nutritionChoice,
       dietaryFilters: state.dietaryFilters,
+      affinity: state.affinity,
+      proteinMode: state.proteinMode,
       highContrast: state.highContrast,
       handoverReceived: state.retrievedFromPhone,
       draftProblem: state.draftProblem,
@@ -73,7 +76,9 @@ export function AdaptiveRoot({ children }: { children: ReactNode }) {
       <SelectionSensing />
       <DeviceRedirect device={device} />
       <CatalogProvider>
-        <DietaryConfirmationProvider device={device}>{children}</DietaryConfirmationProvider>
+        <DietaryConfirmationProvider device={device}>
+          <AffinityObservationProvider>{children}</AffinityObservationProvider>
+        </DietaryConfirmationProvider>
       </CatalogProvider>
     </AdaptationProvider>
   );
