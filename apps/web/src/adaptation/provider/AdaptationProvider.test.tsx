@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SimulatedPresenceSensor } from '../../dev/SimulatedPresenceSensor';
 import { THRESHOLDS } from '../rules/thresholds.config';
 import { slowDelays } from '../../../test/factories';
 import { STANDARD_UI_CONFIG } from '../engine/defaultConfig';
@@ -216,6 +217,74 @@ describe('AdaptationProvider : continuité de l’expérience', () => {
     );
     expect(api.context.user.identity).toMatchObject({ value: 'guest', source: 'default' });
     expect(api.context.user.identity.since).toBeGreaterThan(identifiedAt);
+  });
+
+  it('applique la présence à la frontière d’étape après 3 s en entrée et 10 s en sortie', () => {
+    renderProvider(baseInputs);
+    const sensor = new SimulatedPresenceSensor();
+    act(() => api.setPresenceSensor(sensor));
+    act(() => sensor.emit('accompanied'));
+
+    now += THRESHOLDS.presence.enterMs - 1;
+    act(() => api.markStepBoundary('home'));
+    expect(api.context.user.party.value).toBe('unknown');
+    now += 1;
+    expect(api.context.user.party.value).toBe('unknown');
+    act(() => api.markStepBoundary('menu'));
+    expect(api.context.user.party).toMatchObject({ value: 'accompanied', source: 'inferred' });
+
+    act(() => sensor.emit('alone'));
+    now += THRESHOLDS.presence.exitMs - 1;
+    act(() => api.markStepBoundary('compose'));
+    expect(api.context.user.party.value).toBe('accompanied');
+    now += 1;
+    expect(api.context.user.party.value).toBe('accompanied');
+    act(() => api.markStepBoundary('pay'));
+    expect(api.context.user.party).toMatchObject({ value: 'alone', source: 'inferred' });
+  });
+
+  it('ignore un signal fugace et réinitialise le délai à chaque changement', () => {
+    renderProvider(baseInputs);
+    const sensor = new SimulatedPresenceSensor();
+    act(() => api.setPresenceSensor(sensor));
+    act(() => sensor.emit('accompanied'));
+    now += THRESHOLDS.presence.enterMs - 1;
+    act(() => {
+      sensor.emit('unknown');
+      sensor.emit('accompanied');
+    });
+    now += 1;
+    act(() => api.markStepBoundary('menu'));
+    expect(api.context.user.party.value).toBe('unknown');
+  });
+
+  it('donne la priorité au choix explicite et efface les deux sources à la fin de session', () => {
+    renderProvider(baseInputs);
+    const sensor = new SimulatedPresenceSensor();
+    act(() => api.setPresenceSensor(sensor));
+    act(() => api.setPartyChoice('alone'));
+    expect(api.context.user.party).toMatchObject({ value: 'alone', source: 'explicit' });
+    act(() => sensor.emit('accompanied'));
+    now += THRESHOLDS.presence.enterMs;
+    act(() => api.markStepBoundary('menu'));
+    expect(api.context.user.party).toMatchObject({ value: 'alone', source: 'explicit' });
+    act(() => api.setPartyChoice('accompanied'));
+    expect(api.context.user.party).toMatchObject({ value: 'accompanied', source: 'explicit' });
+    act(() => api.resetGuidance());
+    now += THRESHOLDS.presence.exitMs;
+    act(() => api.markStepBoundary('language'));
+    expect(api.context.user.party).toMatchObject({ value: 'unknown', source: 'default' });
+  });
+
+  it('fonctionne avec le capteur désactivé et conserve le choix explicite', () => {
+    renderProvider(baseInputs);
+    now += THRESHOLDS.presence.exitMs;
+    act(() => api.markStepBoundary('home'));
+    expect(api.context.user.party).toMatchObject({ value: 'unknown', source: 'default' });
+    expect(api.config).toMatchObject({ profile: 'standard' });
+    act(() => api.setPartyChoice('accompanied'));
+    act(() => api.markStepBoundary('menu'));
+    expect(api.context.user.party).toMatchObject({ value: 'accompanied', source: 'explicit' });
   });
 
   it('préserve l’état saisi quand la configuration change (aucun remontage)', () => {

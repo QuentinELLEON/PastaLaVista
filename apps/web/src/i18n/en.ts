@@ -24,6 +24,9 @@ export const en: Dictionary = {
   'home.modify': 'Modify',
   'home.compose': 'Compose something else',
   'home.popular': 'Most popular',
+  'presence.question': 'Ordering as a group?',
+  'presence.alone': 'No, one person',
+  'presence.accompanied': 'Yes, as a group',
 
   'tool.language': 'Change language',
   'tool.accessibility': 'Accessibility: high contrast',

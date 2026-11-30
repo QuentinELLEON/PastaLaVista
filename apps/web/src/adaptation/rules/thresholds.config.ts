@@ -62,6 +62,8 @@ export const THRESHOLDS = {
     quickRemoveCount: 2,
     rejectedCodeCount: 2,
   },
+  /** Hypothèses de maquette pour le groupe : entrée à 3 s, sortie du groupe à 10 s. */
+  presence: { enterMs: 3_000, exitMs: 10_000 },
   transitionMs: 300,
 } as const;
 

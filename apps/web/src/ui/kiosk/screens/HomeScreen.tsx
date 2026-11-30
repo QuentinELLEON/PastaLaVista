@@ -16,6 +16,7 @@ import { NutritionBadge } from '../../shared/NutritionBadge';
 import { QrCode } from '../../shared/QrCode';
 import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
+import { PartyChoice } from '../PartyChoice';
 import { useKioskLogin } from '../kioskHooks';
 import { KIOSK_PATHS } from '../kioskPaths';
 import { returnStateFrom } from '../navigationState';
@@ -137,6 +138,7 @@ export function HomeScreen() {
             {t('home.retrieve')}
           </Button>
         ) : null}
+        <PartyChoice />
         {state.customer ? null : (
           <div className="k-bottom-row">
             <div className="k-login">

@@ -25,6 +25,9 @@ export const ru: Dictionary = {
   'home.modify': 'Изменить',
   'home.compose': 'Составить другое',
   'home.popular': 'Самое популярное',
+  'presence.question': 'Вас несколько?',
+  'presence.alone': 'Нет, один человек',
+  'presence.accompanied': 'Да, несколько',
 
   'tool.language': 'Изменить язык',
   'tool.accessibility': 'Специальные возможности: высокий контраст',
