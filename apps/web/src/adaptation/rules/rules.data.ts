@@ -57,8 +57,18 @@ export const RULES: readonly Rule[] = [
     priority: 200,
     when: {
       all: [
-        { fact: 'guidanceMode', op: 'eq', value: 'guided' },
         { fact: 'helpAnswer', op: 'eq', value: 'none' },
+        {
+          any: [
+            { fact: 'guidanceMode', op: 'eq', value: 'guided' },
+            {
+              all: [
+                { fact: 'device', op: 'eq', value: 'kiosk' },
+                { fact: 'guidanceScore', op: 'gte', value: { threshold: 'guidance.enterScore' } },
+              ],
+            },
+          ],
+        },
       ],
     },
     patch: { dialogue: { helpPrompt: true } },

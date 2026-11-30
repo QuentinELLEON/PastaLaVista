@@ -18,13 +18,34 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
 .frame{position:relative;flex:none;box-shadow:0 12px 40px rgba(0,0,0,.35);border-radius:14px;overflow:hidden;background:#fff}
 .frame>.screen{position:absolute;left:0;top:0;transform-origin:0 0}
 .screen[hidden]{display:none}
+.demo-help-trigger{min-height:44px;padding:8px 12px;border:0;border-radius:8px;font:inherit;cursor:pointer}
+.demo-help-overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:40px;background:rgb(0 0 0 / 32%)}
+.demo-help-overlay[hidden]{display:none}
+.demo-help-dialog{width:min(660px,100%);max-height:100%;overflow:auto;border:4px solid var(--green);border-radius:28px;padding:32px;background:#fff;color:var(--ink);box-shadow:0 16px 40px rgb(0 0 0 / 20%)}
+.demo-help-dialog h2{margin:0;font-size:42px}
+#demo-help-dialog .demo-help-description{font-size:28px;margin:16px 0 24px}
+.demo-help-actions{display:flex;flex-wrap:wrap;gap:12px}
+#demo-help-dialog button{min-height:76px;padding:10px 16px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font:inherit;font-size:28px;font-weight:800;cursor:pointer}
+.demo-help-actions button{flex:1}
+#demo-help-dialog .accept{border-color:var(--green);background:var(--green);color:#fff}
+.demo-help-questions{display:grid;gap:12px}
+.demo-help-actions[hidden],.demo-help-questions[hidden],.demo-help-guide[hidden]{display:none}
+#demo-help-dialog .demo-help-questions button{text-align:left}
+#demo-help-dialog .demo-help-close{justify-self:start;min-height:58px}
+.demo-help-guide{flex:none;margin:0 26px 14px;padding:12px 16px;border:3px solid var(--green);border-radius:16px;background:var(--green-soft);display:flex;align-items:center;gap:16px;font-size:24px;font-weight:700}
+.demo-help-guide p{flex:1;margin:0}
+#demo-help-guide .demo-guide-return{max-width:250px;min-height:64px;padding:8px 14px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--green);font:inherit;cursor:pointer}
+.demo-help-focus{outline:5px solid var(--green);outline-offset:5px}
+.demo-help-focus:focus-visible{outline-color:var(--ink)}
+.term.demo-help-focus{outline-color:#fff;outline-offset:-8px}
 </style>
 </head>
 <body>
 <header class="bar">
   <b>PastaLaVista · prototype</b>
   <label for="nav" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Écran</label>
-  <select id="nav"><optgroup label="Borne · IHM standard"><option value="Main">Standard 1 · Accueil</option><option value="standard-menu">Standard 2 · Menu</option><option value="standard-2-composer">Standard 3 · Composer son assiette</option><option value="standard-3-paiement">Standard 4 · Paiement</option></optgroup><optgroup label="Borne · Jérémy, l'habitué"><option value="jeremy-1-accueil">Jérémy 1 · Accueil reconnu</option><option value="jeremy-2-paiement">Jérémy 2 · Paiement express</option></optgroup><optgroup label="Borne · Alexovitch, le touriste"><option value="alexei-1-langue">Alexovitch 1 · Choix de la langue</option><option value="alexei-2-concept">Alexovitch 2 · Découvrir le concept</option><option value="alexei-3-composer">Alexovitch 3 · Composition guidée</option><option value="alexei-4-paiement">Alexovitch 4 · Récapitulatif et où payer</option></optgroup><optgroup label="Smartphone → borne"><option value="phone-1-jeremy">Smartphone 1 · Jérémy prépare sa commande</option><option value="phone-2-jeremy-qr">Smartphone 2 · QR code de commande</option><option value="phone-3-alexei-chatbot">Smartphone 3 · Alexovitch et le chatbot</option><option value="kiosk-retrouver-commande">Borne · Commande retrouvée</option></optgroup></select>
+  <select id="nav"><optgroup label="Borne · IHM standard"><option value="kiosk-language">Standard 0 · Choix de la langue</option><option value="Main">Standard 1 · Accueil</option><option value="standard-menu">Standard 2 · Menu</option><option value="standard-2-composer">Standard 3 · Composer son assiette</option><option value="standard-3-paiement">Standard 4 · Paiement</option></optgroup><optgroup label="Borne · Jérémy, l'habitué"><option value="jeremy-1-accueil">Jérémy 1 · Accueil reconnu</option><option value="jeremy-2-paiement">Jérémy 2 · Paiement express</option></optgroup><optgroup label="Borne · Alexovitch, le touriste"><option value="alexei-2-concept">Alexovitch 2 · Découvrir le concept</option><option value="alexei-3-composer">Alexovitch 3 · Composition guidée</option><option value="alexei-4-paiement">Alexovitch 4 · Récapitulatif et où payer</option></optgroup><optgroup label="Smartphone → borne"><option value="phone-1-jeremy">Smartphone 1 · Jérémy prépare sa commande</option><option value="phone-2-jeremy-qr">Smartphone 2 · QR code de commande</option><option value="phone-3-alexei-chatbot">Smartphone 3 · Alexovitch et le chatbot</option><option value="kiosk-retrouver-commande">Borne · Commande retrouvée</option></optgroup></select>
+  <button type="button" class="demo-help-trigger" id="demo-help-trigger" hidden>Simuler une difficulté</button>
   <span>Cliquez dans l'écran pour naviguer · données fictives</span>
 </header>
 <main class="stage"><div class="frame" id="frame">
@@ -42,8 +63,6 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
 #s-Main .term{height:84px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font-size:24px;font-weight:700}
 #s-Main .slot{width:150px;height:22px;border-radius:11px;background:#000;border:2px solid #57524C}
 #s-Main .big{height:250px;border-radius:30px;border:4px solid var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:44px;font-weight:800;cursor:pointer}
-#s-Main .lg{height:64px;border-radius:14px;border:3px solid var(--line);background:#fff;font-size:24px;font-weight:800;cursor:pointer}
-#s-Main .lg.on{border-color:var(--red);background:var(--red-soft)}
 </style>
 <div class="k">
   <header class="top">
@@ -52,7 +71,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       PastaLaVista
     </div>
     <div class="tools">
-      <a class="tl" href="#alexei-1-langue" aria-label="Changer de langue"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>FR</a>
+      <a class="tl" href="#kiosk-language" aria-label="Changer de langue"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>FR</a>
       <button type="button" class="tl" aria-label="Accessibilité"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="9" r="4"/><path d="M11 18h26M24 18v14M24 32l-8 12M24 32l8 12"/></svg></button>
       <button type="button" class="tl" aria-label="Aide" style="font-size:34px">?</button>
     </div>
@@ -79,14 +98,6 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
           <p style="font-size:20px;font-weight:800;color:var(--green)">Prototype : toucher pour simuler</p>
         </div>
       </a>
-      <div style="width:290px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:center" role="group" aria-label="Langues">
-        <button type="button" class="lg on" aria-pressed="true">FR</button>
-        <button type="button" class="lg" aria-pressed="false">EN</button>
-        <button type="button" class="lg" aria-pressed="false">RU</button>
-        <button type="button" class="lg" aria-pressed="false">ES</button>
-        <button type="button" class="lg" aria-pressed="false">DE</button>
-        <button type="button" class="lg" aria-pressed="false">IT</button>
-      </div>
     </div>
   </section>
 
@@ -141,7 +152,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       PastaLaVista
     </div>
     <div class="tools">
-      <a class="tl" href="#alexei-1-langue" aria-label="Changer de langue"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>FR</a>
+      <a class="tl" href="#kiosk-language" aria-label="Changer de langue"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>FR</a>
       <button type="button" class="tl" aria-label="Accessibilité"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="9" r="4"/><path d="M11 18h26M24 18v14M24 32l-8 12M24 32l8 12"/></svg></button>
       <button type="button" class="tl" aria-label="Aide" style="font-size:34px">?</button>
     </div>
@@ -176,7 +187,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
     </div>
     <div class="dt">
       <div class="tot">Total<b>11,00 €</b></div>
-      <a class="bn x" href="#Main" style="margin-left:auto">Annuler</a>
+    <a class="bn x" href="#kiosk-language" data-new-order style="margin-left:auto">Annuler</a>
       <a class="bn p" href="#standard-3-paiement" style="flex:none;width:340px">Payer</a>
     </div>
   </section>
@@ -207,6 +218,23 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
 #s-standard-2-composer .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 #s-standard-2-composer .tile{position:relative;height:300px;background:#fff;border:3px solid var(--line);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;padding:0;text-align:left}
 #s-standard-2-composer .tile.sel{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
+#s-standard-2-composer .tile:not(.sel) .ck{display:none}
+#s-standard-2-composer .demo-sauce{min-height:116px;padding:16px;background:#fff;border:3px solid var(--line);border-radius:22px;text-align:left;cursor:pointer}
+#s-standard-2-composer .demo-sauce[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
+#s-standard-2-composer .demo-sauce[aria-pressed="true"] strong::before{content:"✓ "}
+#s-standard-2-composer .demo-sauce strong,#s-standard-2-composer .demo-sauce small{display:block;font-size:24px}
+#s-standard-2-composer .demo-sauce small{margin-top:6px;color:var(--muted)}
+#s-standard-2-composer #demo-cart-protein span{font-size:22px;line-height:1.12}
+#s-standard-2-composer .demo-protein-options{display:grid;gap:14px}
+#s-standard-2-composer .demo-protein{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border:3px solid var(--line);border-radius:22px;background:#fff}
+#s-standard-2-composer .demo-protein h2{font-size:27px}
+#s-standard-2-composer .demo-protein p{font-size:22px;color:var(--muted)}
+#s-standard-2-composer .demo-protein .demo-nutrition{color:var(--green);font-weight:800}
+#s-standard-2-composer .demo-quantity{display:flex;align-items:center;gap:10px;font-size:27px;font-weight:800}
+#s-standard-2-composer .demo-quantity button{width:66px;height:66px;border:3px solid var(--ink);border-radius:50%;background:#fff;cursor:pointer}
+#s-standard-2-composer .demo-quantity button:disabled{opacity:.42;cursor:default}
+#s-standard-2-composer .demo-return-button{min-height:52px;padding:6px 12px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--green);font-size:22px;font-weight:800;cursor:pointer}
+#s-standard-2-composer .demo-help-in-choices{padding:12px 14px;border:3px solid var(--green);border-radius:16px;background:var(--green-soft);font-size:24px;font-weight:700}
 #s-standard-2-composer .art{height:168px;flex:none;background:#FFF1D6;display:grid;place-items:center}
 #s-standard-2-composer .tb{flex:1;padding:12px 16px;display:flex;flex-direction:column;gap:2px}
 #s-standard-2-composer .tb b{font-size:28px;font-weight:800}
@@ -224,6 +252,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
 #s-standard-2-composer .bn.p{flex:1;background:var(--red);border-color:var(--red);color:#fff}
 #s-standard-2-composer .term{height:84px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font-size:24px;font-weight:700}
 #s-standard-2-composer .slot{width:150px;height:22px;border-radius:11px;background:#000;border:2px solid #57524C}
+#s-standard-2-composer [hidden]{display:none}
 </style>
 <div class="k">
   <header class="top">
@@ -232,9 +261,9 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       PastaLaVista
     </div>
     <div class="tools">
-      <a class="tl" href="#alexei-1-langue" aria-label="Changer de langue"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>FR</a>
+      <a class="tl" href="#kiosk-language" aria-label="Changer de langue"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>FR</a>
       <button type="button" class="tl" aria-label="Accessibilité"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="9" r="4"/><path d="M11 18h26M24 18v14M24 32l-8 12M24 32l8 12"/></svg></button>
-      <button type="button" class="tl" aria-label="Aide" style="font-size:34px">?</button>
+      <button type="button" class="tl" id="demo-help-button" aria-label="J’ai besoin d’aide" aria-haspopup="dialog" aria-controls="demo-help-dialog" style="font-size:34px">?</button>
     </div>
   </header>
 
@@ -242,36 +271,90 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
 
   <div class="mid">
     <nav class="rail" aria-label="Étapes de la composition">
-      <button type="button" class="ri on" aria-current="step"><i>1</i>Pâtes</button>
-      <button type="button" class="ri"><i>2</i>Sauce</button>
-      <button type="button" class="ri"><i>3</i>Garnitures</button>
+      <button type="button" class="ri on" id="demo-step-pasta" aria-current="step"><i>1</i>Pâtes</button>
+      <button type="button" class="ri" id="demo-step-sauce"><i>2</i>Sauce</button>
+      <button type="button" class="ri" id="demo-step-protein"><i>3</i>Garnitures</button>
       <button type="button" class="ri"><i>4</i>Extras</button>
     </nav>
 
     <main class="main">
-      <h1 class="h2">Choisissez vos pâtes</h1>
-      <div class="grid">
+      <h1 class="h2" id="demo-compose-title" tabindex="-1">Choisissez vos pâtes</h1>
+      <div class="grid" id="demo-pasta-options">
         <button type="button" class="tile sel" aria-pressed="true"><span class="ck" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25l10 10 18-20"/></svg></span><span class="art"><svg width="120" height="120" viewBox="0 0 64 64" aria-hidden="true"><g fill="#E9B44C" stroke="#B9831A" stroke-width="2"><rect x="6" y="20" width="34" height="14" rx="7" transform="rotate(-25 23 27)"/><rect x="24" y="32" width="34" height="14" rx="7" transform="rotate(-25 41 39)"/></g></svg></span><span class="tb"><b>Penne</b><small>8,50 €</small></span></button>
         <button type="button" class="tile" aria-pressed="false"><span class="art"><svg width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="#E9B44C" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8 18c8-8 12 8 20 0s12 8 20 0"/><path d="M8 32c8-8 12 8 20 0s12 8 20 0"/><path d="M8 46c8-8 12 8 20 0s12 8 20 0"/></svg></span><span class="tb"><b>Spaghetti</b><small>8,50 €</small></span></button>
         <button type="button" class="tile" aria-pressed="false"><span class="art"><svg width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="#E9B44C" stroke-width="9" stroke-linecap="round" aria-hidden="true"><path d="M10 20c8-6 12 6 20 0s12 6 20 0"/><path d="M10 38c8-6 12 6 20 0s12 6 20 0"/></svg></span><span class="tb"><b>Tagliatelle</b><small>9,00 €</small></span></button>
         <button type="button" class="tile" aria-pressed="false"><span class="art"><svg width="120" height="120" viewBox="0 0 64 64" aria-hidden="true"><g fill="#B98A4E" stroke="#7C5522" stroke-width="2"><rect x="6" y="20" width="34" height="14" rx="7" transform="rotate(-25 23 27)"/><rect x="24" y="32" width="34" height="14" rx="7" transform="rotate(-25 41 39)"/></g></svg></span><span class="tb"><b>Complètes</b><small>9,00 €</small></span></button>
       </div>
+      <p class="demo-help-in-choices" id="demo-help-hint" role="status" hidden></p>
+      <div class="grid" id="demo-sauce-options" hidden>
+        <button type="button" class="demo-sauce" aria-pressed="false" data-price="0"><strong>Tomate basilic</strong><small>Incluse</small></button>
+        <button type="button" class="demo-sauce" aria-pressed="false" data-price="100"><strong>Bolognaise</strong><small>+1,00 €</small></button>
+        <button type="button" class="demo-sauce" aria-pressed="false" data-price="100"><strong>Pesto</strong><small>+1,00 €</small></button>
+        <button type="button" class="demo-sauce" aria-pressed="false" data-price="100"><strong>Crème champignons</strong><small>+1,00 €</small></button>
+      </div>
+      <div class="demo-protein-options" id="demo-protein-options" role="group" aria-label="Options de protéines" hidden>
+        <p class="demo-help-in-choices" id="demo-protein-hint" role="status" hidden></p>
+        <div class="demo-protein" data-name="Poulet grillé" data-price="250">
+          <div><h2>Poulet grillé</h2><p>+2,50 € par portion</p><p class="demo-nutrition">165 kcal · 31 g de protéines</p></div>
+          <div class="demo-quantity">
+            <button type="button" data-quantity="-1" aria-label="Retirer une portion de poulet grillé" disabled>−</button>
+            <span class="demo-quantity-value" aria-live="polite" aria-label="Portions de poulet grillé">0</span>
+            <button type="button" data-quantity="1" aria-label="Ajouter une portion de poulet grillé">+</button>
+          </div>
+        </div>
+        <div class="demo-protein" data-name="Thon" data-price="200">
+          <div><h2>Thon</h2><p>+2,00 € par portion</p><p class="demo-nutrition">110 kcal · 24 g de protéines</p></div>
+          <div class="demo-quantity">
+            <button type="button" data-quantity="-1" aria-label="Retirer une portion de thon" disabled>−</button>
+            <span class="demo-quantity-value" aria-live="polite" aria-label="Portions de thon">0</span>
+            <button type="button" data-quantity="1" aria-label="Ajouter une portion de thon">+</button>
+          </div>
+        </div>
+        <div class="demo-protein" data-name="Œuf" data-price="100">
+          <div><h2>Œuf</h2><p>+1,00 € par portion</p><p class="demo-nutrition">78 kcal · 6 g de protéines</p></div>
+          <div class="demo-quantity">
+            <button type="button" data-quantity="-1" aria-label="Retirer une portion d’œuf" disabled>−</button>
+            <span class="demo-quantity-value" aria-live="polite" aria-label="Portions d’œuf">0</span>
+            <button type="button" data-quantity="1" aria-label="Ajouter une portion d’œuf">+</button>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
   <section class="dock" aria-label="Mon assiette">
-    <div class="dh"><span>Mon assiette</span><span style="font-size:24px;color:var(--muted)">Étape 1 sur 4</span></div>
+    <div class="dh"><span>Mon assiette</span><span id="demo-compose-progress" style="font-size:24px;color:var(--muted)">Étape 1 sur 4</span><button type="button" class="demo-return-button" id="demo-compose-return" hidden>Revenir à ma commande</button></div>
     <div class="dl">
-      <div class="ln"><span>Pâtes · Penne</span><b>8,50 €</b></div>
+      <div class="ln"><span id="demo-cart-pasta">Pâtes · Penne</span><b id="demo-cart-pasta-price">8,50 €</b></div>
+      <div class="ln" id="demo-cart-sauce" hidden><span></span><b></b></div>
+      <div class="ln" id="demo-cart-protein" hidden><span></span><b></b></div>
     </div>
     <div class="dt">
-      <div class="tot">Assiette<b>8,50 €</b></div>
-      <a class="bn" href="#standard-menu" style="margin-left:auto">Retour</a>
-      <a class="bn p" href="#standard-2-composer" style="flex:none;width:340px">Étape suivante</a>
+      <div class="tot">Assiette<b id="demo-cart-total">8,50 €</b></div>
+      <a class="bn" href="#standard-menu" id="demo-compose-back" style="margin-left:auto">Retour</a>
+      <button type="button" class="bn p" id="demo-help-next" style="flex:none;width:340px">Étape suivante</button>
     </div>
   </section>
 
   <footer class="term"><span class="slot" aria-hidden="true"></span>Terminal de paiement par carte ici</footer>
+</div>
+<div id="demo-help-dialog" class="demo-help-overlay" role="dialog" aria-labelledby="demo-help-title" aria-describedby="demo-help-description" hidden>
+  <div class="demo-help-dialog">
+    <h2 id="demo-help-title">Besoin d’aide ?</h2>
+    <p class="demo-help-description" id="demo-help-description">Choisissez ensuite la question qui vous concerne. Vos choix sont conservés.</p>
+    <div class="demo-help-actions" id="demo-help-actions">
+      <button type="button" class="accept" id="demo-help-accept">Oui, aidez-moi</button>
+      <button type="button" id="demo-help-decline">Non merci</button>
+    </div>
+    <div class="demo-help-questions" id="demo-help-questions" hidden>
+      <button type="button" data-help-topic="sauce">Comment choisir ou modifier ma sauce ?</button>
+      <button type="button" data-help-topic="portion">Comment ajouter une portion de plus ?</button>
+      <button type="button" data-help-topic="nutrition">Comment comparer les protéines ?</button>
+      <button type="button" data-help-topic="payment">Où puis-je payer par carte ?</button>
+      <button type="button" data-help-topic="retrieve">Comment reprendre ma commande du téléphone ?</button>
+      <button type="button" class="demo-help-close" id="demo-help-close">Fermer</button>
+    </div>
+  </div>
 </div>
 </section>
 <section class="screen" id="s-standard-3-paiement" data-w="810" data-h="1440" data-title="Standard 4 · Paiement" hidden>
@@ -303,6 +386,8 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
 #s-standard-3-paiement .bn.p{background:var(--red);border-color:var(--red);color:#fff}
 #s-standard-3-paiement .term{height:84px;flex:none;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font-size:26px;font-weight:800}
 #s-standard-3-paiement .slot{width:150px;height:22px;border-radius:11px;background:#000;border:2px solid #fff}
+#s-standard-3-paiement .k[data-help-preview] .dock,
+#s-standard-3-paiement .k[data-help-preview] .main > :not([aria-label="Moyen de paiement"]){display:none}
 </style>
 <div class="k">
   <header class="top">
@@ -311,7 +396,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       PastaLaVista
     </div>
     <div class="tools">
-      <a class="tl" href="#alexei-1-langue" aria-label="Changer de langue"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>FR</a>
+      <a class="tl" href="#kiosk-language" aria-label="Changer de langue"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>FR</a>
       <button type="button" class="tl" aria-label="Accessibilité"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="9" r="4"/><path d="M11 18h26M24 18v14M24 32l-8 12M24 32l8 12"/></svg></button>
       <button type="button" class="tl" aria-label="Aide" style="font-size:34px">?</button>
     </div>
@@ -323,7 +408,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
     <h1 class="h2">Votre commande</h1>
     <section class="card" style="display:flex;align-items:center;gap:22px;padding:20px 24px" aria-label="Article">
       <svg width="100" height="100" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#DDD7CF" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="#D9452B"/><g fill="#E9B44C" stroke="#B9831A" stroke-width="1.5"><rect x="14" y="26" width="22" height="9" rx="4.5" transform="rotate(-25 25 30)"/><rect x="28" y="33" width="22" height="9" rx="4.5" transform="rotate(-25 39 37)"/></g></svg>
-      <div style="flex:1;display:flex;flex-direction:column;gap:4px"><h2 style="font-size:30px;font-weight:800">Penne · Tomate basilic</h2><p style="font-size:24px;color:var(--muted)">Poulet grillé</p><p style="font-size:28px;font-weight:800">11,00 €</p></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:4px"><h2 id="standard-payment-dish" style="font-size:30px;font-weight:800">Penne · Tomate basilic</h2><p id="standard-payment-options" style="font-size:24px;color:var(--muted)">Poulet grillé</p><p id="standard-payment-price" style="font-size:28px;font-weight:800">11,00 €</p></div>
       <div style="display:flex;align-items:center;gap:14px"><button type="button" class="qb" aria-label="Retirer une portion">−</button><span style="font-size:38px;font-weight:800;min-width:34px;text-align:center">1</span><button type="button" class="qb" aria-label="Ajouter une portion">+</button></div>
     </section>
 
@@ -347,8 +432,8 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
   </main>
 
   <section class="dock" aria-label="Total et paiement">
-    <div class="tot">Total à payer<b>11,00 €</b></div>
-    <a class="bn" href="#standard-menu" style="margin-left:auto">Retour</a>
+    <div class="tot">Total à payer<b id="standard-payment-total">11,00 €</b></div>
+    <a class="bn" id="standard-payment-back" href="#standard-menu" style="margin-left:auto">Retour</a>
     <a class="bn p" href="#standard-3-paiement" style="width:340px">Payer</a>
   </section>
 
@@ -414,7 +499,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
 
   <div class="mid">
     <nav class="rail" aria-label="Catégories">
-      <button type="button" class="ri on" aria-current="true"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M24 41S6 30 6 18a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 12-18 23-18 23z"/></svg>Mes favoris</button>
+      <a class="ri" href="#jeremy-favorites"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M24 41S6 30 6 18a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 12-18 23-18 23z"/></svg>Mes favoris</a>
       <button type="button" class="ri"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M24 6l5.5 11.5L42 19l-9 8.8L35.2 41 24 35l-11.2 6L15 27.8 6 19l12.5-1.5z"/></svg>Populaires</button>
       <a class="ri" href="#standard-2-composer"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 15v18M15 24h18"/></svg>Composer</a>
       <button type="button" class="ri"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12h24l-3 30H15z"/><path d="M12 12l3-6h18l3 6"/></svg>Boissons</button>
@@ -434,7 +519,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
           </div>
         </div>
         <div style="display:flex;gap:14px;margin-top:auto">
-          <a href="#jeremy-2-paiement" class="bn p" style="flex:1;height:96px">Commander en 1 touche</a>
+          <a href="#jeremy-2-paiement" id="jeremy-usual-order" class="bn p" style="flex:1;height:96px">Commander en 1 touche</a>
           <a href="#standard-2-composer" class="bn" style="height:96px;width:200px">Modifier</a>
         </div>
       </section>
@@ -449,16 +534,75 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
   <section class="dock" aria-label="Ma commande">
     <div class="dh"><span>Ma commande · 1 article</span><span style="font-size:24px;color:var(--muted)">Sur place</span></div>
     <div class="dl">
-      <div class="ln"><span>Penne bolognaise · Parmesan</span><b>10,00 €</b></div>
+      <div class="ln"><span id="jeremy-cart-label">Penne bolognaise · Parmesan</span><b id="jeremy-cart-price">10,00 €</b></div>
     </div>
     <div class="dt">
-      <div class="tot">Total<b>10,00 €</b></div>
-      <a class="bn x" href="#Main" style="margin-left:auto">Annuler</a>
-      <a class="bn p" href="#jeremy-2-paiement" style="width:340px">Payer</a>
+      <div class="tot">Total<b id="jeremy-cart-total">10,00 €</b></div>
+      <a class="bn x" href="#kiosk-language" data-new-order style="margin-left:auto">Annuler</a>
+      <a class="bn p" id="jeremy-home-payment" href="#jeremy-2-paiement" style="width:340px">Payer</a>
     </div>
   </section>
 
   <footer class="term"><span class="slot" aria-hidden="true"></span>Terminal de paiement par carte ici</footer>
+</div>
+</section>
+<section class="screen" id="s-jeremy-favorites" data-w="810" data-h="1440" data-title="Jérémy · Mes favoris" hidden>
+<style>
+#s-jeremy-favorites .favorites-kiosk{width:100%;height:100%;display:flex;flex-direction:column;background:var(--bg)}
+#s-jeremy-favorites .favorites-top{height:112px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;background:var(--ink);color:#fff}
+#s-jeremy-favorites .favorites-logo{display:flex;align-items:center;gap:14px;font-size:34px;font-weight:800}
+#s-jeremy-favorites .favorites-badge{padding:14px 20px;border-radius:18px;background:var(--green);font-size:24px;font-weight:800}
+#s-jeremy-favorites .favorites-progress{height:72px;flex:none;display:flex;align-items:center;gap:14px;padding:0 28px;background:#fff;border-bottom:2px solid var(--line);color:var(--muted);font-size:24px;font-weight:800}
+#s-jeremy-favorites .favorites-progress [aria-current]{padding:8px 22px;border-radius:24px;background:var(--red);color:#fff}
+#s-jeremy-favorites .favorites-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;overflow:auto;padding:22px 28px}
+#s-jeremy-favorites h1,#s-jeremy-favorites h2,#s-jeremy-favorites p{margin:0}
+#s-jeremy-favorites h1{font-size:42px;line-height:1.15;font-weight:800}
+#s-jeremy-favorites button,#s-jeremy-favorites a{font-family:inherit}
+#s-jeremy-favorites .favorites-tabs{display:flex;gap:12px}
+#s-jeremy-favorites .favorites-tab{flex:1;min-height:78px;padding:8px 14px;border:3px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);font-size:26px;font-weight:800;cursor:pointer}
+#s-jeremy-favorites .favorites-tab[aria-selected="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+#s-jeremy-favorites .favorites-description{color:var(--muted);font-size:23px;font-weight:600}
+#s-jeremy-favorites .favorites-list{display:grid;gap:12px;padding:0;margin:14px 0 0;list-style:none}
+#s-jeremy-favorites .favorite-card{min-height:142px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 18px;border:3px solid var(--line);border-radius:23px;background:#fff}
+#s-jeremy-favorites .favorite-meta{color:var(--green);font-size:20px;font-weight:800}
+#s-jeremy-favorites .favorite-card h2{font-size:29px;line-height:1.15}
+#s-jeremy-favorites .favorite-options{margin-top:4px;color:var(--muted);font-size:21px}
+#s-jeremy-favorites .favorite-action{flex:none;display:grid;justify-items:end;gap:8px}
+#s-jeremy-favorites .favorite-price{font-size:28px;font-weight:800}
+#s-jeremy-favorites .favorites-repeat{height:62px;padding:0 18px;border:3px solid var(--red);border-radius:15px;background:var(--red);color:#fff;font-size:24px;font-weight:800;cursor:pointer}
+#s-jeremy-favorites .favorites-dock{height:134px;flex:none;display:flex;align-items:center;padding:0 28px;border-top:5px solid var(--ink);background:#fff}
+#s-jeremy-favorites .favorites-back{display:inline-flex;align-items:center;min-height:86px;padding:0 24px;border:4px solid var(--ink);border-radius:20px;text-decoration:none;color:var(--ink);font-size:28px;font-weight:800}
+#s-jeremy-favorites .favorites-term{height:84px;flex:none;display:flex;align-items:center;justify-content:center;gap:18px;background:var(--ink);color:#fff;font-size:24px;font-weight:700}
+#s-jeremy-favorites .favorites-slot{width:150px;height:22px;border:2px solid #57524C;border-radius:11px;background:#000}
+</style>
+<div class="favorites-kiosk">
+  <header class="favorites-top">
+    <div class="favorites-logo">
+      <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#C8321B"/><path d="M14 30c6-8 10-9 18 0s12 8 18 0M16 42c6-8 10-8 16 0s10 8 16 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+      PastaLaVista
+    </div>
+    <span class="favorites-badge">✓ Jérémy M.</span>
+  </header>
+  <nav class="favorites-progress" aria-label="Étapes de la commande"><span aria-current="step">1 Choisir</span>›<span>2 Commander</span>›<span>3 Payer</span></nav>
+  <main class="favorites-main">
+    <h1 id="jeremy-favorites-title" tabindex="-1">Mes favoris</h1>
+    <div class="favorites-tabs" id="jeremy-favorites-tabs" role="tablist" aria-label="Vos plats et commandes">
+      <button type="button" class="favorites-tab" id="jeremy-most-ordered-tab" role="tab" aria-selected="true" aria-controls="jeremy-most-ordered-panel">Les plus commandés</button>
+      <button type="button" class="favorites-tab" id="jeremy-history-tab" role="tab" aria-selected="false" aria-controls="jeremy-history-panel" tabindex="-1">Historique récent</button>
+    </div>
+    <section id="jeremy-most-ordered-panel" role="tabpanel" aria-labelledby="jeremy-most-ordered-tab" tabindex="0">
+      <p class="favorites-description">Vos plats classés par nombre de commandes.</p>
+      <ul class="favorites-list" id="jeremy-most-ordered"></ul>
+    </section>
+    <section id="jeremy-history-panel" role="tabpanel" aria-labelledby="jeremy-history-tab" tabindex="0" hidden>
+      <p class="favorites-description">Vos cinq dernières commandes, de la plus récente à la plus ancienne.</p>
+      <ul class="favorites-list" id="jeremy-history"></ul>
+    </section>
+  </main>
+  <section class="favorites-dock" aria-label="Navigation">
+    <a class="favorites-back" href="#jeremy-1-accueil">Retour à l’accueil</a>
+  </section>
+  <footer class="favorites-term"><span class="favorites-slot" aria-hidden="true"></span>Terminal de paiement par carte ici</footer>
 </div>
 </section>
 <section class="screen" id="s-jeremy-2-paiement" data-w="810" data-h="1440" data-title="Jérémy 2 · Paiement express" hidden>
@@ -503,11 +647,11 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
   <nav class="crumbs" aria-label="Étapes de la commande"><span class="dn">✓ 1 Choisir</span>›<span class="dn">✓ 2 Commander</span>›<span class="on">3 Payer</span></nav>
 
   <main class="main">
-    <h1 class="h2">Votre commande</h1>
+    <h1 class="h2" id="jeremy-payment-title" tabindex="-1">Votre commande</h1>
     <section class="card" style="display:flex;align-items:center;gap:22px;padding:20px 24px" aria-label="Article">
       <svg width="100" height="100" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#DDD7CF" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="#8E2A1A"/><g fill="#E9B44C" stroke="#B9831A" stroke-width="1.5"><rect x="14" y="26" width="22" height="9" rx="4.5" transform="rotate(-25 25 30)"/><rect x="28" y="33" width="22" height="9" rx="4.5" transform="rotate(-25 39 37)"/></g></svg>
-      <div style="flex:1;display:flex;flex-direction:column;gap:4px"><h2 style="font-size:30px;font-weight:800">Penne bolognaise</h2><p style="font-size:24px;color:var(--muted)">Parmesan · Sur place</p></div>
-      <b style="font-size:34px">10,00 €</b>
+      <div style="flex:1;display:flex;flex-direction:column;gap:4px"><h2 id="jeremy-payment-dish" style="font-size:30px;font-weight:800">Penne bolognaise</h2><p id="jeremy-payment-options" style="font-size:24px;color:var(--muted)">Parmesan · Sur place</p></div>
+      <b id="jeremy-payment-price" style="font-size:34px">10,00 €</b>
     </section>
 
     <button type="button" class="card" aria-pressed="false" style="display:flex;align-items:center;gap:22px;padding:0 24px;height:120px;cursor:pointer;text-align:left;font:inherit">
@@ -522,43 +666,46 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       <span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font-size:32px;font-weight:800">Carte •••• 4242</span><span style="font-size:24px;color:var(--muted)">Enregistrée dans votre compte</span></span>
       <svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="#C8321B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 25l10 10 18-20"/></svg>
     </button>
-    <a href="#standard-3-paiement" style="font-size:26px;font-weight:800;text-decoration:underline;padding:10px 0;align-self:flex-start">Autre moyen de paiement</a>
+    <a href="#standard-3-paiement" id="jeremy-other-payment" style="font-size:26px;font-weight:800;text-decoration:underline;padding:10px 0;align-self:flex-start">Autre moyen de paiement</a>
   </main>
 
   <section class="dock" aria-label="Total et paiement">
-    <div class="tot">Total à payer<b>10,00 €</b></div>
-    <a class="bn" href="#jeremy-1-accueil" style="margin-left:auto">Retour</a>
+    <div class="tot">Total à payer<b id="jeremy-payment-total">10,00 €</b></div>
+    <a class="bn" id="jeremy-payment-back" href="#jeremy-1-accueil" style="margin-left:auto">Retour</a>
     <a class="bn p" href="#jeremy-2-paiement" style="width:340px">Payer</a>
   </section>
 
   <footer class="term"><span class="slot" aria-hidden="true"></span>Approchez votre carte du terminal ci-dessous</footer>
 </div>
 </section>
-<section class="screen" id="s-alexei-1-langue" data-w="810" data-h="1440" data-title="Alexovitch 1 · Choix de la langue" hidden>
+<section class="screen" id="s-kiosk-language" data-w="810" data-h="1440" data-title="Standard 0 · Choix de la langue" hidden>
 <style>
-#s-alexei-1-langue *{box-sizing:border-box}
-#s-alexei-1-langue a{text-decoration:none;color:inherit}
-#s-alexei-1-langue h1,#s-alexei-1-langue h2,#s-alexei-1-langue h3,#s-alexei-1-langue p{margin:0}
-#s-alexei-1-langue button{font:inherit;color:inherit}
-#s-alexei-1-langue .k{width:810px;height:1440px;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
-#s-alexei-1-langue .top{height:112px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
-#s-alexei-1-langue .logo{display:flex;align-items:center;gap:14px;font-weight:800;font-size:34px;letter-spacing:-.5px}
-#s-alexei-1-langue .tools{display:flex;gap:12px}
-#s-alexei-1-langue .tl{height:72px;min-width:72px;padding:0 20px;border-radius:18px;border:2px solid #57524C;background:var(--ink2);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:24px;font-weight:800;cursor:pointer}
-#s-alexei-1-langue .crumbs{height:72px;flex:none;background:#fff;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 28px;font-size:24px;font-weight:800;color:var(--muted)}
-#s-alexei-1-langue .crumbs .on{color:#fff;background:var(--red);padding:8px 22px;border-radius:24px}
-#s-alexei-1-langue .main{flex:1;min-height:0;padding:24px 28px;display:flex;flex-direction:column;gap:20px;overflow:hidden}
-#s-alexei-1-langue .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-#s-alexei-1-langue .lg{position:relative;height:172px;background:#fff;border:3px solid var(--line);border-radius:26px;display:flex;align-items:center;gap:20px;padding:0 24px;cursor:pointer;text-align:left}
-#s-alexei-1-langue .lg i{font-style:normal;width:84px;height:84px;border-radius:22px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800}
-#s-alexei-1-langue .lg span{flex:1;font-size:36px;font-weight:800}
-#s-alexei-1-langue .lg.sel{border-color:var(--red);box-shadow:0 0 0 3px var(--red);background:var(--red-soft)}
-#s-alexei-1-langue .lg.sel i{background:var(--red)}
-#s-alexei-1-langue .dock{height:232px;flex:none;background:#fff;border-top:5px solid var(--ink);padding:20px 28px;display:flex;align-items:center;gap:16px}
-#s-alexei-1-langue .bn{height:110px;border-radius:20px;font-size:34px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 28px;cursor:pointer;border:4px solid var(--ink);background:#fff;color:var(--ink)}
-#s-alexei-1-langue .bn.p{flex:1;background:var(--red);border-color:var(--red);color:#fff}
-#s-alexei-1-langue .term{height:84px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font-size:24px;font-weight:700}
-#s-alexei-1-langue .slot{width:150px;height:22px;border-radius:11px;background:#000;border:2px solid #57524C}
+#s-kiosk-language *{box-sizing:border-box}
+#s-kiosk-language a{text-decoration:none;color:inherit}
+#s-kiosk-language h1,#s-kiosk-language h2,#s-kiosk-language h3,#s-kiosk-language p{margin:0}
+#s-kiosk-language button{font:inherit;color:inherit}
+#s-kiosk-language .k{width:810px;height:1440px;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+#s-kiosk-language .top{height:112px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+#s-kiosk-language .logo{display:flex;align-items:center;gap:14px;font-weight:800;font-size:34px;letter-spacing:-.5px}
+#s-kiosk-language .tools{display:flex;gap:12px}
+#s-kiosk-language .tl{height:72px;min-width:72px;padding:0 20px;border-radius:18px;border:2px solid #57524C;background:var(--ink2);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:24px;font-weight:800;cursor:pointer}
+#s-kiosk-language .crumbs{height:72px;flex:none;background:#fff;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 28px;font-size:24px;font-weight:800;color:var(--muted)}
+#s-kiosk-language .crumbs .on{color:#fff;background:var(--red);padding:8px 22px;border-radius:24px}
+#s-kiosk-language .main{flex:1;min-height:0;padding:24px 28px;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+#s-kiosk-language .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#s-kiosk-language .lg{position:relative;height:158px;background:#fff;border:3px solid var(--line);border-radius:26px;display:flex;align-items:center;gap:20px;padding:0 24px;cursor:pointer;text-align:left}
+#s-kiosk-language .language-flag{width:88px;height:60px;flex:none;border:2px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}
+#s-kiosk-language .lg span{flex:1;font-size:30px;font-weight:800}
+#s-kiosk-language .lg[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 3px var(--red);background:var(--red-soft)}
+#s-kiosk-language .lg[aria-pressed="true"]::after{content:"✓";color:var(--red);font-size:30px;font-weight:800}
+#s-kiosk-language .lg:disabled{cursor:default;border-style:dashed;background:var(--bg);color:var(--muted)}
+#s-kiosk-language .dock{height:232px;flex:none;background:#fff;border-top:5px solid var(--ink);padding:20px 28px;display:flex;align-items:center;gap:16px}
+#s-kiosk-language .bn{height:110px;border-radius:20px;font-size:34px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 28px;cursor:pointer;border:4px solid var(--ink);background:#fff;color:var(--ink)}
+#s-kiosk-language .bn.p{flex:1;background:var(--red);border-color:var(--red);color:#fff}
+#s-kiosk-language .bn.p:disabled{background:var(--line);border-color:var(--line);color:var(--muted);cursor:default}
+#s-kiosk-language .term{height:84px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font-size:24px;font-weight:700}
+#s-kiosk-language .slot{width:150px;height:22px;border-radius:11px;background:#000;border:2px solid #57524C}
+#s-kiosk-language [hidden]{display:none}
 </style>
 <div class="k">
   <header class="top">
@@ -567,40 +714,55 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       PastaLaVista
     </div>
     <div class="tools">
-      <span class="tl" style="border-color:var(--red)"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>RU</span>
-      <button type="button" class="tl" aria-label="Специальные возможности"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="9" r="4"/><path d="M11 18h26M24 18v14M24 32l-8 12M24 32l8 12"/></svg></button>
-      <button type="button" class="tl" aria-label="Помощь" style="font-size:34px">?</button>
+      <span class="tl" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg><span id="kiosk-language-code" hidden></span></span>
     </div>
   </header>
 
-  <nav class="crumbs" aria-label="Этапы заказа"><span class="on">1 Выбор</span>›<span>2 Заказ</span>›<span>3 Оплата</span></nav>
+  <nav class="crumbs" aria-label="Étapes de la commande"><span class="on">1 Choisir</span>›<span>2 Commander</span>›<span>3 Payer</span></nav>
 
   <main class="main">
     <div style="display:flex;flex-direction:column;gap:8px">
-      <h1 style="font-size:58px;line-height:1.05;font-weight:800;letter-spacing:-1.5px">Выберите язык</h1>
-      <p style="font-size:26px;color:var(--muted)">Choose your language · Choisissez votre langue</p>
+      <h1 id="kiosk-language-title" tabindex="-1" style="font-size:52px;line-height:1.05;font-weight:800;letter-spacing:-1.5px">Choisissez votre langue</h1>
+      <p style="font-size:26px;color:var(--muted)"><span lang="en">Choose your language</span> · <span lang="ru">Выберите язык</span></p>
     </div>
-    <div class="grid" role="group" aria-label="Языки">
-      <button type="button" class="lg" aria-pressed="false"><i>FR</i><span>Français</span></button>
-      <button type="button" class="lg" aria-pressed="false"><i>EN</i><span>English</span></button>
-      <button type="button" class="lg sel" aria-pressed="true"><i>RU</i><span>Русский</span><svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#C8321B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 25l10 10 18-20"/></svg></button>
-      <button type="button" class="lg" aria-pressed="false"><i>ES</i><span>Español</span></button>
-      <button type="button" class="lg" aria-pressed="false"><i>DE</i><span>Deutsch</span></button>
-      <button type="button" class="lg" aria-pressed="false"><i>IT</i><span>Italiano</span></button>
-      <button type="button" class="lg" aria-pressed="false"><i>ZH</i><span>中文</span></button>
-      <button type="button" class="lg" aria-pressed="false"><i>PT</i><span>Português</span></button>
+    <div class="grid" role="group" aria-labelledby="kiosk-language-title" aria-describedby="kiosk-language-available">
+      <button type="button" class="lg" data-language="fr" aria-pressed="false" lang="fr">
+        <svg class="language-flag" viewBox="0 0 90 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0h90v60H0z"/><path fill="#002395" d="M0 0h30v60H0z"/><path fill="#ED2939" d="M60 0h30v60H60z"/></svg><span>Français</span>
+      </button>
+      <button type="button" class="lg" disabled lang="en">
+        <svg class="language-flag" viewBox="0 0 90 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#012169" d="M0 0h90v60H0z"/><path stroke="#fff" stroke-width="12" d="m0 0 90 60m0-60L0 60"/><path stroke="#C8102E" stroke-width="4" d="m0 0 90 60m0-60L0 60"/><path stroke="#fff" stroke-width="20" d="M45 0v60M0 30h90"/><path stroke="#C8102E" stroke-width="12" d="M45 0v60M0 30h90"/></svg><span>English</span>
+      </button>
+      <button type="button" class="lg" data-language="ru" aria-pressed="false" lang="ru">
+        <svg class="language-flag" viewBox="0 0 90 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0h90v60H0z"/><path fill="#0039A6" d="M0 20h90v20H0z"/><path fill="#D52B1E" d="M0 40h90v20H0z"/></svg><span>Русский</span>
+      </button>
+      <button type="button" class="lg" disabled lang="es">
+        <svg class="language-flag" viewBox="0 0 90 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#AA151B" d="M0 0h90v60H0z"/><path fill="#F1BF00" d="M0 15h90v30H0z"/><path fill="#AA151B" d="M23 25h12v10a6 6 0 0 1-12 0z"/><path fill="#fff" d="M25 28h3v5h-3zm5 0h3v5h-3z"/></svg><span>Español</span>
+      </button>
+      <button type="button" class="lg" disabled lang="de">
+        <svg class="language-flag" viewBox="0 0 90 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#000" d="M0 0h90v20H0z"/><path fill="#DD0000" d="M0 20h90v20H0z"/><path fill="#FFCE00" d="M0 40h90v20H0z"/></svg><span>Deutsch</span>
+      </button>
+      <button type="button" class="lg" disabled lang="it">
+        <svg class="language-flag" viewBox="0 0 90 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0h90v60H0z"/><path fill="#009246" d="M0 0h30v60H0z"/><path fill="#CE2B37" d="M60 0h30v60H60z"/></svg><span>Italiano</span>
+      </button>
+      <button type="button" class="lg" disabled lang="zh">
+        <svg class="language-flag" viewBox="0 0 90 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#DE2910" d="M0 0h90v60H0z"/><path fill="#FFDE00" d="m15 6 2 6h7l-6 4 2 7-5-4-6 4 2-7-5-4h7zm15-3 1 2h3l-2 2 1 2-3-1-2 1 1-2-2-2h2zm6 8 1 2h3l-2 2 1 2-3-1-2 1 1-2-2-2h2zm0 8 1 2h3l-2 2 1 2-3-1-2 1 1-2-2-2h2zm-6 6 1 2h3l-2 2 1 2-3-1-2 1 1-2-2-2h2z"/></svg><span>中文</span>
+      </button>
+      <button type="button" class="lg" disabled lang="pt">
+        <svg class="language-flag" viewBox="0 0 90 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#DA291C" d="M0 0h90v60H0z"/><path fill="#046A38" d="M0 0h36v60H0z"/><circle cx="36" cy="30" r="13" fill="none" stroke="#FFCD00" stroke-width="3"/><path fill="#DA291C" stroke="#fff" stroke-width="2" d="M29 23h14v10a7 7 0 0 1-14 0z"/></svg><span>Português</span>
+      </button>
     </div>
+    <p id="kiosk-language-available" style="font-size:23px;color:var(--muted)">Cette maquette permet de continuer en français ou en russe.</p>
   </main>
 
-  <section class="dock" aria-label="Действия">
-    <a class="bn" href="#Main" style="width:260px">Назад</a>
-    <a class="bn p" href="#alexei-2-concept">Продолжить</a>
+  <section class="dock" aria-label="Actions">
+    <button type="button" class="bn" id="kiosk-language-back" style="width:260px" hidden>Retour</button>
+    <button type="button" class="bn p" id="kiosk-language-continue" disabled>Continuer</button>
   </section>
 
-  <footer class="term"><span class="slot" aria-hidden="true"></span>Терминал оплаты картой здесь</footer>
+  <footer class="term"><span class="slot" aria-hidden="true"></span>Terminal de paiement par carte ici</footer>
 </div>
 </section>
-<section class="screen" id="s-alexei-2-concept" data-w="810" data-h="1440" data-title="Alexovitch 2 · Découvrir le concept" hidden>
+<section class="screen" id="s-alexei-2-concept" data-w="810" data-h="1440" data-title="Alexovitch 2 · Découvrir le concept" lang="ru" hidden>
 <style>
 #s-alexei-2-concept *{box-sizing:border-box}
 #s-alexei-2-concept a{text-decoration:none;color:inherit}
@@ -628,7 +790,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       PastaLaVista
     </div>
     <div class="tools">
-      <a class="tl" href="#alexei-1-langue" aria-label="Изменить язык"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>RU</a>
+      <a class="tl" href="#kiosk-language" aria-label="Изменить язык"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>RU</a>
       <button type="button" class="tl" aria-label="Специальные возможности"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="9" r="4"/><path d="M11 18h26M24 18v14M24 32l-8 12M24 32l8 12"/></svg></button>
       <button type="button" class="tl" aria-label="Помощь" style="font-size:34px">?</button>
     </div>
@@ -659,14 +821,14 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
   </main>
 
   <section class="dock" aria-label="Действия">
-    <a class="bn" href="#alexei-1-langue" style="width:260px">Назад</a>
+    <a class="bn" href="#kiosk-language" style="width:260px">Назад</a>
     <a class="bn p" href="#alexei-3-composer">Начать</a>
   </section>
 
   <footer class="term"><span class="slot" aria-hidden="true"></span>Терминал оплаты картой здесь</footer>
 </div>
 </section>
-<section class="screen" id="s-alexei-3-composer" data-w="810" data-h="1440" data-title="Alexovitch 3 · Composition guidée" hidden>
+<section class="screen" id="s-alexei-3-composer" data-w="810" data-h="1440" data-title="Alexovitch 3 · Composition guidée" lang="ru" hidden>
 <style>
 #s-alexei-3-composer *{box-sizing:border-box}
 #s-alexei-3-composer a{text-decoration:none;color:inherit}
@@ -717,7 +879,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       PastaLaVista
     </div>
     <div class="tools">
-      <a class="tl" href="#alexei-1-langue" aria-label="Изменить язык"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>RU</a>
+      <a class="tl" href="#kiosk-language" aria-label="Изменить язык"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>RU</a>
       <button type="button" class="tl" aria-label="Специальные возможности"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="9" r="4"/><path d="M11 18h26M24 18v14M24 32l-8 12M24 32l8 12"/></svg></button>
       <button type="button" class="tl" aria-label="Помощь" style="font-size:34px">?</button>
     </div>
@@ -782,7 +944,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
   <footer class="term"><span class="slot" aria-hidden="true"></span>Терминал оплаты картой здесь</footer>
 </div>
 </section>
-<section class="screen" id="s-alexei-4-paiement" data-w="810" data-h="1440" data-title="Alexovitch 4 · Récapitulatif et où payer" hidden>
+<section class="screen" id="s-alexei-4-paiement" data-w="810" data-h="1440" data-title="Alexovitch 4 · Récapitulatif et où payer" lang="ru" hidden>
 <style>
 #s-alexei-4-paiement *{box-sizing:border-box}
 #s-alexei-4-paiement a{text-decoration:none;color:inherit}
@@ -819,7 +981,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       PastaLaVista
     </div>
     <div class="tools">
-      <a class="tl" href="#alexei-1-langue" aria-label="Изменить язык"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>RU</a>
+      <a class="tl" href="#kiosk-language" aria-label="Изменить язык"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-9 10-9 26 0 36M24 6c9 10 9 26 0 36"/></svg>RU</a>
       <button type="button" class="tl" aria-label="Специальные возможности"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="9" r="4"/><path d="M11 18h26M24 18v14M24 32l-8 12M24 32l8 12"/></svg></button>
       <button type="button" class="tl" aria-label="Помощь" style="font-size:34px">?</button>
     </div>
@@ -1079,6 +1241,8 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
 #s-kiosk-retrouver-commande .bn.p{background:var(--red);border-color:var(--red);color:#fff}
 #s-kiosk-retrouver-commande .term{height:84px;flex:none;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font-size:26px;font-weight:800}
 #s-kiosk-retrouver-commande .slot{width:150px;height:22px;border-radius:11px;background:#000;border:2px solid #fff}
+#s-kiosk-retrouver-commande .k[data-help-preview] .dock,
+#s-kiosk-retrouver-commande .k[data-help-preview] .main > :not(#demo-order-code-card){display:none}
 </style>
 <div class="k">
   <header class="top">
@@ -1122,7 +1286,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
       <svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="#C8321B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 25l10 10 18-20"/></svg>
     </button>
 
-    <section class="card" style="padding:22px 24px;display:flex;flex-direction:column;gap:12px;margin-top:auto" aria-label="Retrouver une autre commande">
+    <section class="card" id="demo-order-code-card" style="padding:22px 24px;display:flex;flex-direction:column;gap:12px;margin-top:auto" aria-label="Retrouver une autre commande">
       <h2 style="font-size:30px;font-weight:800">Autre commande à retrouver ?</h2>
       <p style="font-size:24px;color:var(--muted)">Téléphone déchargé ? Saisissez votre code de commande.</p>
       <form style="display:flex;gap:14px" onsubmit="return false">
@@ -1143,12 +1307,352 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
 </div>
 </section>
 </div></main>
+<div class="demo-help-guide" id="demo-help-guide" hidden>
+  <p id="demo-help-guide-text" tabindex="-1"></p>
+  <button type="button" id="demo-guide-return" class="demo-guide-return">Revenir à ma commande</button>
+</div>
 <script>
 (function () {
   var screens = Array.prototype.slice.call(document.querySelectorAll(".screen"));
   var nav = document.getElementById("nav");
   var frame = document.getElementById("frame");
+  var languageRoute = "kiosk-language";
+  var languageScreen = document.getElementById("s-" + languageRoute);
+  var languages = Array.from(languageScreen.querySelectorAll("[data-language]"));
+  var languageBack = document.getElementById("kiosk-language-back");
+  var languageContinue = document.getElementById("kiosk-language-continue");
+  var languageCode = document.getElementById("kiosk-language-code");
+  var languageRoutes = { fr: "Main", ru: "alexei-2-concept" };
+  var selectedLanguage = null;
+  var languageOrigin = null;
+  var compose = document.getElementById("s-standard-2-composer");
+  var payment = document.getElementById("s-standard-3-paiement");
+  var retrieve = document.getElementById("s-kiosk-retrouver-commande");
+  var helpScreens = [document.getElementById("s-Main"), document.getElementById("s-standard-menu"), compose, payment, retrieve];
+  var helpTrigger = document.getElementById("demo-help-trigger");
+  var helpDialog = document.getElementById("demo-help-dialog");
+  var helpTitle = document.getElementById("demo-help-title");
+  var helpDescription = document.getElementById("demo-help-description");
+  var helpActions = document.getElementById("demo-help-actions");
+  var helpQuestions = document.getElementById("demo-help-questions");
+  var topicButtons = Array.from(helpQuestions.querySelectorAll("[data-help-topic]"));
+  var helpAccept = document.getElementById("demo-help-accept");
+  var helpDecline = document.getElementById("demo-help-decline");
+  var helpClose = document.getElementById("demo-help-close");
+  var helpHint = document.getElementById("demo-help-hint");
+  var helpNext = document.getElementById("demo-help-next");
+  var composeBack = document.getElementById("demo-compose-back");
+  var title = document.getElementById("demo-compose-title");
+  var progress = document.getElementById("demo-compose-progress");
+  var pastaStep = document.getElementById("demo-step-pasta");
+  var sauceStep = document.getElementById("demo-step-sauce");
+  var proteinStep = document.getElementById("demo-step-protein");
+  var pastaOptions = document.getElementById("demo-pasta-options");
+  var sauceOptions = document.getElementById("demo-sauce-options");
+  var proteinOptions = document.getElementById("demo-protein-options");
+  var proteinHint = document.getElementById("demo-protein-hint");
+  var proteins = Array.from(proteinOptions.querySelectorAll(".demo-protein"));
+  var steps = [
+    { button: pastaStep, options: pastaOptions, title: "Choisissez vos pâtes" },
+    { button: sauceStep, options: sauceOptions, title: "Choisissez votre sauce" },
+    { button: proteinStep, options: proteinOptions, title: "Choisissez vos garnitures" }
+  ];
+  var pastaChoice = pastaOptions.querySelector('[aria-pressed="true"]');
+  var pastaCheck = pastaChoice.querySelector(".ck");
+  var sauceChoice = null;
+  var cartPasta = document.getElementById("demo-cart-pasta");
+  var cartPastaPrice = document.getElementById("demo-cart-pasta-price");
+  var cartSauce = document.getElementById("demo-cart-sauce");
+  var cartProtein = document.getElementById("demo-cart-protein");
+  var cartTotal = document.getElementById("demo-cart-total");
+  var composeReturn = document.getElementById("demo-compose-return");
+  var guide = document.getElementById("demo-help-guide");
+  var guideText = document.getElementById("demo-help-guide-text");
+  var guideReturn = document.getElementById("demo-guide-return");
+  var euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+  var regularHome = "jeremy-1-accueil";
+  var regularFavorites = document.getElementById("s-jeremy-favorites");
+  var expressCheckout = "jeremy-2-paiement";
+  var favoriteTabs = Array.from(document.querySelectorAll("#jeremy-favorites-tabs [role=tab]"));
+  var regularDishes = {
+    bolognaise: { name: "Penne bolognaise", cartLabel: "Penne bolognaise · Parmesan", options: "Sauce bolognaise, parmesan", price: 1000 },
+    classique: { name: "La Classique", options: "Penne, sauce tomate basilic", price: 950 },
+    proteinee: { name: "La Protéinée", options: "Pâtes complètes, sauce bolognaise, poulet grillé", price: 1300 }
+  };
+  // Historique fictif du prototype, distinct des données de l’application.
+  var regularOrders = [
+    { date: "2026-11-11", dish: "bolognaise" },
+    { date: "2026-11-04", dish: "proteinee" },
+    { date: "2026-10-28", dish: "bolognaise" },
+    { date: "2026-10-21", dish: "classique" },
+    { date: "2026-10-14", dish: "bolognaise" }
+  ].sort(function (left, right) { return right.date.localeCompare(left.date); });
+  var orderDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
+  var regularDish = regularDishes.bolognaise;
+  var regularAlternative = false;
+  var standardFields = ["dish", "options", "price", "total"].map(function (field) {
+    return document.getElementById("standard-payment-" + field);
+  });
+  var standardValues = standardFields.map(function (field) { return field.textContent; });
+  var highlighted = [];
+  var helpSurface = null;
+  var helpInvoker = null;
+  var tutorialOrigin = null;
+  var topic = null;
+  var portionConfirmed = "";
+  var stepIndex = 0;
   var current = null;
+
+  function selectLanguage(locale) {
+    selectedLanguage = locale;
+    languages.forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.language === locale));
+    });
+    var russian = locale === "ru";
+    languageContinue.disabled = !locale;
+    languageContinue.lang = languageBack.lang = russian ? "ru" : "fr";
+    languageContinue.textContent = russian ? "Продолжить" : "Continuer";
+    languageBack.textContent = russian ? "Назад" : "Retour";
+    languageCode.hidden = !locale;
+    languageCode.textContent = locale ? locale.toUpperCase() : "";
+  }
+
+  function openLanguageChoice(origin, invoker) {
+    languageOrigin = origin ? { screen: origin, focus: invoker } : null;
+    languageBack.hidden = !origin;
+    selectLanguage(origin ? origin.lang || "fr" : null);
+  }
+
+  function returnFromLanguageChoice() {
+    var origin = languageOrigin;
+    if (!origin) return;
+    go(origin.screen.id.slice(2));
+    origin.focus?.focus();
+  }
+
+  function makeOrderRow(dishId, details) {
+    var dish = regularDishes[dishId];
+    var row = document.createElement("li");
+    row.className = "favorite-card";
+    row.innerHTML = '<div><p class="favorite-meta"></p><h2></h2><p class="favorite-options"></p></div>'
+      + '<div class="favorite-action"><span class="favorite-price"></span>'
+      + '<button type="button" class="favorites-repeat">Recommander</button></div>';
+    row.querySelector(".favorite-meta").textContent = details;
+    row.querySelector("h2").textContent = dish.name;
+    row.querySelector(".favorite-options").textContent = dish.options;
+    row.querySelector(".favorite-price").textContent = euros.format(dish.price / 100);
+    var button = row.querySelector("button");
+    button.setAttribute("aria-label", "Recommander " + dish.name + " · " + details);
+    button.addEventListener("click", function () {
+      setRegularOrder(dishId, regularFavorites.id.slice(2));
+      go(expressCheckout);
+      document.getElementById("jeremy-payment-title").focus();
+    });
+    return row;
+  }
+
+  function renderRegularOrders() {
+    var counts = new Map();
+    regularOrders.forEach(function (order) {
+      counts.set(order.dish, (counts.get(order.dish) || 0) + 1);
+    });
+    // Les premiers plats rencontrés sont les plus récents, ce qui départage les fréquences à égalité.
+    var ranking = Array.from(counts).sort(function (a, b) { return b[1] - a[1]; });
+    document.getElementById("jeremy-most-ordered").replaceChildren(...ranking.map(function (entry) {
+      return makeOrderRow(entry[0], entry[1] + (entry[1] === 1 ? " commande" : " commandes"));
+    }));
+    document.getElementById("jeremy-history").replaceChildren(...regularOrders.map(function (order) {
+      return makeOrderRow(order.dish, orderDate.format(new Date(order.date)));
+    }));
+  }
+
+  function selectFavoriteTab(selected) {
+    favoriteTabs.forEach(function (tab) {
+      var active = tab === selected;
+      tab.tabIndex = active ? 0 : -1;
+      tab.setAttribute("aria-selected", String(active));
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+    });
+  }
+
+  function setRegularOrder(dishId, origin) {
+    regularDish = regularDishes[dishId];
+    var price = euros.format(regularDish.price / 100);
+    document.getElementById("jeremy-cart-label").textContent = regularDish.cartLabel || regularDish.name;
+    document.getElementById("jeremy-payment-dish").textContent = regularDish.name;
+    document.getElementById("jeremy-payment-options").textContent = regularDish.options + " · Sur place";
+    ["jeremy-cart-price", "jeremy-cart-total", "jeremy-payment-price", "jeremy-payment-total"].forEach(function (id) {
+      document.getElementById(id).textContent = price;
+    });
+    document.getElementById("jeremy-payment-back").setAttribute("href", "#" + origin);
+  }
+
+  function showRegularAlternative(active) {
+    regularAlternative = active;
+    var price = euros.format(regularDish.price / 100);
+    var values = active ? [regularDish.name, regularDish.options, price, price] : standardValues;
+    standardFields.forEach(function (field, index) { field.textContent = values[index]; });
+    document.getElementById("standard-payment-back").setAttribute("href", "#" + (active ? expressCheckout : "standard-menu"));
+  }
+
+  function clearHighlights() {
+    highlighted.forEach(function (element) {
+      element.classList.remove("demo-help-focus");
+      element.removeAttribute("aria-describedby");
+    });
+    highlighted = [];
+  }
+
+  function highlight(element, description) {
+    element.classList.add("demo-help-focus");
+    element.setAttribute("aria-describedby", description.id);
+    highlighted.push(element);
+  }
+
+  function updateHelp() {
+    clearHighlights();
+    helpHint.hidden = true;
+    proteinHint.hidden = true;
+    composeReturn.hidden = !tutorialOrigin;
+    if (current !== compose || !["sauce", "portion", "nutrition"].includes(topic)) return;
+
+    if (stepIndex === 2 && topic !== "sauce") {
+      proteinHint.hidden = false;
+      if (topic === "nutrition") {
+        proteinHint.textContent = "Comparez les grammes de protéines par portion, affichés sous chaque garniture.";
+        proteinOptions.querySelectorAll(".demo-nutrition").forEach(function (element) {
+          highlight(element, proteinHint);
+        });
+      } else {
+        proteinHint.textContent = portionConfirmed || "Touchez « + » à côté de la garniture souhaitée. Chaque appui ajoute une portion.";
+        if (!portionConfirmed) {
+          proteinOptions.querySelectorAll('[data-quantity="1"]').forEach(function (button) {
+            highlight(button, proteinHint);
+          });
+        }
+      }
+      return;
+    }
+
+    if (stepIndex === 1 && topic === "sauce") {
+      helpHint.hidden = false;
+      helpHint.textContent = sauceChoice
+        ? sauceChoice.querySelector("strong").textContent + " est votre sauce actuelle. Touchez une option pour la modifier."
+        : "Touchez une sauce, puis passez aux garnitures.";
+      highlight(sauceOptions, helpHint);
+    }
+  }
+
+  function updateCart() {
+    var pastaPrice = pastaChoice.querySelector("small").textContent;
+    var pastaCents = Math.round(parseFloat(pastaPrice.replace(",", ".")) * 100);
+    var sauceCents = sauceChoice ? Number(sauceChoice.dataset.price) : 0;
+    cartPasta.textContent = "Pâtes · " + pastaChoice.querySelector("b").textContent;
+    cartPastaPrice.textContent = pastaPrice;
+    cartSauce.hidden = !sauceChoice;
+    if (sauceChoice) {
+      cartSauce.querySelector("span").textContent = "Sauce · " + sauceChoice.querySelector("strong").textContent;
+      cartSauce.querySelector("b").textContent = sauceCents ? euros.format(sauceCents / 100) : "Incluse";
+    }
+    var proteinCents = 0;
+    var selectedProteins = [];
+    proteins.forEach(function (row) {
+      var count = Number(row.querySelector(".demo-quantity-value").textContent);
+      if (count === 0) return;
+      proteinCents += count * Number(row.dataset.price);
+      selectedProteins.push(row.dataset.name + " × " + count);
+    });
+    cartProtein.hidden = selectedProteins.length === 0;
+    cartProtein.querySelector("span").textContent = selectedProteins.join(", ");
+    cartProtein.querySelector("b").textContent = euros.format(proteinCents / 100);
+    cartTotal.textContent = euros.format((pastaCents + sauceCents + proteinCents) / 100);
+    helpNext.disabled = stepIndex === 1 && !sauceChoice;
+    updateHelp();
+  }
+
+  function showComposeStep(index) {
+    stepIndex = index;
+    title.textContent = steps[index].title;
+    progress.textContent = "Étape " + (index + 1) + " sur 4";
+    helpNext.hidden = index === steps.length - 1;
+    helpNext.disabled = index === 1 && !sauceChoice;
+    steps.forEach(function (step, i) {
+      var active = i === index;
+      step.options.hidden = !active;
+      step.button.classList.toggle("on", active);
+      if (active) step.button.setAttribute("aria-current", "step");
+      else step.button.removeAttribute("aria-current");
+    });
+    updateHelp();
+    title.focus();
+  }
+
+  function openHelp(event) {
+    helpInvoker = event.currentTarget;
+    helpSurface = current.querySelector(".k");
+    current.append(helpDialog);
+    helpSurface.setAttribute("inert", "");
+    helpTitle.textContent = "Besoin d’aide ?";
+    helpDescription.textContent = "Choisissez ensuite la question qui vous concerne. Vos choix sont conservés.";
+    helpActions.hidden = false;
+    helpQuestions.hidden = true;
+    helpDialog.hidden = false;
+    helpDecline.focus();
+  }
+
+  function closeHelp() {
+    helpDialog.hidden = true;
+    if (helpSurface) helpSurface.removeAttribute("inert");
+    helpSurface = null;
+  }
+
+  function hideGuide() {
+    guide.hidden = true;
+    guide.parentElement.removeAttribute("data-help-preview");
+  }
+
+  function clearTutorial() {
+    tutorialOrigin = null;
+    hideGuide();
+    topic = null;
+    portionConfirmed = "";
+    updateHelp();
+  }
+
+  function showTutorial(selected) {
+    if (!tutorialOrigin) {
+      tutorialOrigin = { screen: current, step: stepIndex, focus: helpInvoker };
+    }
+    closeHelp();
+    topic = selected;
+    portionConfirmed = "";
+    hideGuide();
+    if (selected === "payment" || selected === "retrieve") {
+      var target = selected === "payment" ? payment : retrieve;
+      var content = target.querySelector(".k");
+      go(target.id.slice(2));
+      content.insertBefore(guide, content.querySelector(".dock"));
+      if (tutorialOrigin.screen !== target) content.setAttribute("data-help-preview", "");
+      guideText.textContent = selected === "payment"
+        ? "Au moment de payer, vérifiez le total, puis approchez votre carte du lecteur indiqué en bas de la borne."
+        : "Présentez le QR code de votre smartphone au lecteur. Vous pouvez aussi saisir le code PL-… dans le champ encadré.";
+      guide.hidden = false;
+      highlight(target.querySelector(selected === "payment" ? ".term" : "#code"), guideText);
+      guideText.focus();
+      return;
+    }
+    go(compose.id.slice(2));
+    showComposeStep(selected === "sauce" ? 1 : 2);
+  }
+
+  function returnToOrder() {
+    var origin = tutorialOrigin;
+    if (!origin) return;
+    clearTutorial();
+    go(origin.screen.id.slice(2));
+    if (origin.screen === compose) showComposeStep(origin.step);
+    origin.focus?.focus();
+  }
 
   function go(id) {
     try { history.replaceState(null, "", "#" + id); } catch (e) {}
@@ -1157,13 +1661,32 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
   }
 
   function show(id) {
-    id = id || (location.hash || "").replace("#", "") || "Main";
-    var target = document.getElementById("s-" + id) || screens[0];
+    id = id || location.hash.slice(1) || languageRoute;
+    if (id === "alexei-1-langue") {
+      openLanguageChoice(null);
+      selectLanguage("ru");
+      id = languageRoute;
+    }
+    var target = document.getElementById("s-" + id) || languageScreen;
+    var changed = current !== target;
+    if (changed) {
+      var startingOrder = target === languageScreen && !languageOrigin;
+      closeHelp();
+      if (regularAlternative && target !== payment && (target !== languageScreen || startingOrder)) showRegularAlternative(false);
+      if (target.id === "s-Main" || startingOrder) {
+        setRegularOrder("bolognaise", regularHome);
+        selectFavoriteTab(favoriteTabs[0]);
+      }
+    }
     screens.forEach(function (s) { s.hidden = s !== target; });
     current = target;
     nav.value = target.id.slice(2);
+    helpTrigger.hidden = !helpScreens.includes(target);
+    updateHelp();
     document.title = target.getAttribute("data-title") + " – PastaLaVista";
     fit();
+    if (changed && target === languageScreen) document.getElementById("kiosk-language-title").focus();
+    if (changed && target === regularFavorites) document.getElementById("jeremy-favorites-title").focus();
   }
 
   function fit() {
@@ -1179,12 +1702,156 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#D9D4CC;color:
     frame.style.height = Math.round(h * scale) + "px";
   }
 
-  nav.addEventListener("change", function () { go(nav.value); });
+  nav.querySelector('option[value="' + regularHome + '"]').after(
+    new Option(regularFavorites.getAttribute("data-title"), regularFavorites.id.slice(2))
+  );
+  renderRegularOrders();
+  favoriteTabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { selectFavoriteTab(tab); });
+    tab.addEventListener("keydown", function (event) {
+      var target;
+      if (event.key === "ArrowLeft") target = favoriteTabs[(index + favoriteTabs.length - 1) % favoriteTabs.length];
+      if (event.key === "ArrowRight") target = favoriteTabs[(index + 1) % favoriteTabs.length];
+      if (event.key === "Home") target = favoriteTabs[0];
+      if (event.key === "End") target = favoriteTabs[favoriteTabs.length - 1];
+      if (!target) return;
+      event.preventDefault();
+      selectFavoriteTab(target);
+      target.focus();
+    });
+  });
+  document.getElementById("jeremy-usual-order").addEventListener("click", function () {
+    setRegularOrder("bolognaise", regularHome);
+  });
+  document.getElementById("jeremy-home-payment").addEventListener("click", function () {
+    document.getElementById("jeremy-payment-back").setAttribute("href", "#" + regularHome);
+  });
+  document.getElementById("jeremy-other-payment").addEventListener("click", function () {
+    showRegularAlternative(true);
+  });
+  languages.forEach(function (button) {
+    button.addEventListener("click", function () { selectLanguage(button.dataset.language); });
+  });
+  languageBack.addEventListener("click", returnFromLanguageChoice);
+  languageContinue.addEventListener("click", function () {
+    if (!selectedLanguage) return;
+    if (languageOrigin && selectedLanguage === (languageOrigin.screen.lang || "fr")) {
+      returnFromLanguageChoice();
+    } else {
+      go(languageRoutes[selectedLanguage]);
+    }
+  });
+  nav.addEventListener("change", function () {
+    clearTutorial();
+    if (nav.value === languageRoute) openLanguageChoice(null);
+    go(nav.value);
+  });
+  helpTrigger.addEventListener("click", openHelp);
+  helpScreens.forEach(function (screen) {
+    var button = screen.querySelector('#demo-help-button, button[aria-label="Aide"]');
+    if (!button) return;
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-controls", helpDialog.id);
+    button.addEventListener("click", openHelp);
+  });
+  helpAccept.addEventListener("click", function () {
+    var recommended = current === payment ? "payment"
+      : current === retrieve ? "retrieve"
+      : current === compose && stepIndex === 2 ? "portion" : "sauce";
+    var first = topicButtons.find(function (button) { return button.dataset.helpTopic === recommended; });
+    helpTitle.textContent = "Que cherchez-vous à faire ?";
+    helpDescription.textContent = "Choisissez une question pour voir l’aide sur l’écran concerné.";
+    helpActions.hidden = true;
+    helpQuestions.hidden = false;
+    helpQuestions.prepend(first, ...topicButtons.filter(function (button) { return button !== first; }));
+    first.focus();
+  });
+  function dismissHelp() {
+    closeHelp();
+    helpInvoker?.focus();
+  }
+  helpDecline.addEventListener("click", dismissHelp);
+  helpClose.addEventListener("click", dismissHelp);
+  topicButtons.forEach(function (button) {
+    button.addEventListener("click", function () { showTutorial(button.dataset.helpTopic); });
+  });
+  helpDialog.addEventListener("keydown", function (event) {
+    var first = helpQuestions.hidden ? helpAccept : helpQuestions.firstElementChild;
+    var last = helpQuestions.hidden ? helpDecline : helpClose;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dismissHelp();
+    } else if (event.key === "Tab" && (
+      (event.shiftKey && document.activeElement === first) ||
+      (!event.shiftKey && document.activeElement === last)
+    )) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+  composeReturn.addEventListener("click", returnToOrder);
+  guideReturn.addEventListener("click", returnToOrder);
+  helpNext.addEventListener("click", function () { showComposeStep(stepIndex + 1); });
+  steps.forEach(function (step, index) {
+    step.button.addEventListener("click", function () { showComposeStep(index); });
+  });
+  composeBack.addEventListener("click", function (event) {
+    if (stepIndex === 0) return;
+    event.preventDefault();
+    showComposeStep(stepIndex - 1);
+  });
+  pastaOptions.addEventListener("click", function (event) {
+    var choice = event.target.closest("button");
+    if (!choice) return;
+    pastaChoice.classList.remove("sel");
+    pastaChoice.setAttribute("aria-pressed", "false");
+    pastaChoice = choice;
+    pastaChoice.classList.add("sel");
+    pastaChoice.setAttribute("aria-pressed", "true");
+    pastaChoice.prepend(pastaCheck);
+    updateCart();
+  });
+  sauceOptions.addEventListener("click", function (event) {
+    var choice = event.target.closest("button");
+    if (!choice) return;
+    if (sauceChoice) sauceChoice.setAttribute("aria-pressed", "false");
+    sauceChoice = choice;
+    sauceChoice.setAttribute("aria-pressed", "true");
+    updateCart();
+  });
+  proteinOptions.addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-quantity]");
+    if (!button) return;
+    var row = button.closest(".demo-protein");
+    var value = row.querySelector(".demo-quantity-value");
+    var delta = Number(button.dataset.quantity);
+    var count = Number(value.textContent) + delta;
+    value.textContent = count;
+    row.querySelector('[data-quantity="-1"]').disabled = count === 0;
+    if (topic === "portion") {
+      portionConfirmed = count
+        ? count + (count === 1 ? " portion ajoutée" : " portions dans votre assiette") + " · " + row.dataset.name
+        : row.dataset.name + " a été retiré de votre assiette.";
+    }
+    updateCart();
+  });
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (a) { e.preventDefault(); go(a.getAttribute("href").slice(1)); }
+    if (!e.defaultPrevented && a) {
+      e.preventDefault();
+      clearTutorial();
+      var destination = a.getAttribute("href").slice(1);
+      if (destination === languageRoute) {
+        openLanguageChoice(a.hasAttribute("data-new-order") ? null : current, a);
+      }
+      go(destination);
+    }
   });
-  window.addEventListener("hashchange", function () { show(); });
+  window.addEventListener("hashchange", function () {
+    clearTutorial();
+    if (!location.hash || location.hash.slice(1) === languageRoute) openLanguageChoice(null);
+    show();
+  });
   window.addEventListener("resize", fit);
   show();
 })();

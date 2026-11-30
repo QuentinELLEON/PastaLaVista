@@ -24,27 +24,81 @@ function useFitScale(): number {
   return scale;
 }
 
-function HelpHost() {
+function HelpOfferDialog({
+  onAccept,
+  onDecline,
+  onCallStaff,
+}: {
+  onAccept: () => void;
+  onDecline: () => void;
+  onCallStaff: () => void;
+}) {
+  const { state, t } = useSession();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    element.querySelector<HTMLElement>('[data-help-dismiss]')?.focus();
+    return () => element.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="k-help-dialog"
+      data-help-offer
+      aria-label={t('help.title')}
+      aria-describedby="kiosk-help-description"
+      lang={state.language}
+      onCancel={(event) => {
+        event.preventDefault();
+        onDecline();
+      }}
+    >
+      <HelpPrompt
+        offered
+        active={false}
+        descriptionId="kiosk-help-description"
+        onAccept={onAccept}
+        onDecline={onDecline}
+        onCallStaff={onCallStaff}
+        onClose={onDecline}
+      />
+    </dialog>
+  );
+}
+
+function HelpHost({ automaticOffer }: { automaticOffer: boolean }) {
   const { state, dispatch } = useSession();
   const { config, commitNow } = useAdaptation();
-  const offered = config.dialogue.helpPrompt;
-  if (!offered && !state.helpRequested) return null;
   const answer = (value: 'accepted' | 'declined') => {
     dispatch({ type: 'answerHelp', answer: value });
-    commitNow();
+    commitNow(value === 'accepted' ? 'guided' : 'standard');
   };
+  const callStaff = () => dispatch({ type: 'callStaff', called: true });
+  if (automaticOffer && config.dialogue.helpPrompt) {
+    return (
+      <HelpOfferDialog
+        onAccept={() => answer('accepted')}
+        onDecline={() => answer('declined')}
+        onCallStaff={() => {
+          answer('declined');
+          callStaff();
+        }}
+      />
+    );
+  }
+  if (!state.helpRequested) return null;
+
   return (
     <HelpPrompt
       className="k-help"
-      offered={offered}
+      offered={false}
       active={config.profile === 'guided'}
       onAccept={() => answer('accepted')}
       onDecline={() => answer('declined')}
-      onCallStaff={
-        config.dialogue.callStaffOffer || offered
-          ? () => dispatch({ type: 'callStaff', called: true })
-          : undefined
-      }
+      onCallStaff={config.dialogue.callStaffOffer ? callStaff : undefined}
       onClose={() => dispatch({ type: 'requestHelp', requested: false })}
     />
   );
@@ -67,17 +121,8 @@ function StaffNotice() {
   ) : null;
 }
 
-function InactivityOverlay({ hasSession }: { hasSession: boolean }) {
+function InactivityOverlay({ secondsLeft, stay }: { secondsLeft: number; stay: () => void }) {
   const { t } = useSession();
-  const { config } = useAdaptation();
-  const endSession = useEndSession();
-  const { secondsLeft, stay } = useInactivity({
-    timeoutMs: config.dialogue.inactivityTimeoutMs,
-    warningMs: THRESHOLDS.inactivity.warningMs,
-    enabled: hasSession,
-    onReset: () => endSession(),
-  });
-  if (secondsLeft === null) return null;
   return (
     <div
       className="k-overlay"
@@ -102,6 +147,7 @@ interface Props {
   rail?: ReactNode;
   dock?: ReactNode;
   terminalActive?: boolean;
+  automaticHelpEnabled?: boolean;
   /** wide : contenu pleine largeur (sans rail) ; bare : aucun cadre, l'écran gère sa mise en page (accueil). */
   variant?: 'default' | 'wide' | 'bare';
   children: ReactNode;
@@ -116,14 +162,20 @@ export function KioskLayout({
   rail,
   dock,
   terminalActive = false,
+  automaticHelpEnabled = true,
   variant = 'default',
   children,
 }: Props) {
   const scale = useFitScale();
   const { state } = useSession();
   const { config } = useAdaptation();
-  const sessionRef = useRef(false);
-  sessionRef.current = state.cart.length > 0 || state.customer !== null;
+  const endSession = useEndSession();
+  const { secondsLeft, stay } = useInactivity({
+    timeoutMs: config.dialogue.inactivityTimeoutMs,
+    warningMs: THRESHOLDS.inactivity.warningMs,
+    enabled: state.cart.length > 0 || state.customer !== null,
+    onReset: () => endSession(),
+  });
   return (
     <div className="kiosk-viewport">
       <div
@@ -142,12 +194,12 @@ export function KioskLayout({
           >
             {children}
           </main>
-          <HelpHost />
+          {secondsLeft === null ? <HelpHost automaticOffer={automaticHelpEnabled} /> : null}
         </div>
         {dock}
         <TerminalStrip active={terminalActive} />
         <StaffNotice />
-        <InactivityOverlay hasSession={sessionRef.current} />
+        {secondsLeft !== null ? <InactivityOverlay secondsLeft={secondsLeft} stay={stay} /> : null}
       </div>
     </div>
   );

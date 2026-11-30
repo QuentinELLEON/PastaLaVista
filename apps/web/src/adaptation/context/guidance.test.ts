@@ -35,37 +35,31 @@ describe('isSlow (lenteur relative)', () => {
   });
 });
 
-describe('computeGuidanceScore (pondérations 0,3 / 0,3 / 0,2 / 0,2)', () => {
-  it('vaut 0 pour un francophone rapide', () => {
-    expect(computeGuidanceScore({ language: 'fr', signals: signals() }).score).toBe(0);
+describe('computeGuidanceScore', () => {
+  it('vaut 0 en l’absence d’indices de difficulté', () => {
+    expect(computeGuidanceScore(signals()).score).toBe(0);
   });
 
-  it('la langue seule (0,3) ne déclenche pas le guidage', () => {
-    const { score } = computeGuidanceScore({ language: 'ru', signals: signals() });
-    expect(score).toBeCloseTo(0.3);
+  it('la lenteur seule ne déclenche pas le guidage', () => {
+    const { score } = computeGuidanceScore(signals({ actionDelays: slowDelays(4) }));
+    expect(score).toBeCloseTo(0.4);
     expect(score).toBeLessThan(THRESHOLDS.guidance.enterScore);
   });
 
-  it('langue + lenteur = 0,6 : seuil d’entrée atteint', () => {
-    const { score } = computeGuidanceScore({
-      language: 'ru',
-      signals: signals({ actionDelays: slowDelays(4) }),
-    });
+  it('les retours répétés et les taps ratés atteignent le seuil d’entrée', () => {
+    const { score } = computeGuidanceScore(signals({ backAndForth: 3, missedTaps: 3 }));
     expect(score).toBeCloseTo(0.6);
   });
 
-  it('un francophone très hésitant peut aussi atteindre le seuil (lenteur + retours + taps ratés = 0,7)', () => {
-    const { score } = computeGuidanceScore({
-      language: 'fr',
-      signals: signals({ actionDelays: slowDelays(4), backAndForth: 3, missedTaps: 3 }),
-    });
+  it('une lenteur répétée et plusieurs taps ratés peuvent aussi atteindre le seuil', () => {
+    const { score } = computeGuidanceScore(signals({ actionDelays: slowDelays(4), missedTaps: 3 }));
     expect(score).toBeCloseTo(0.7);
   });
 
   it('retours et taps ratés sont proportionnels puis plafonnés', () => {
-    const half = computeGuidanceScore({ language: 'fr', signals: signals({ backAndForth: 1.5 }) });
+    const half = computeGuidanceScore(signals({ backAndForth: 1.5 }));
     expect(half.parts.backAndForth).toBeCloseTo(0.5);
-    const capped = computeGuidanceScore({ language: 'fr', signals: signals({ missedTaps: 30 }) });
+    const capped = computeGuidanceScore(signals({ missedTaps: 30 }));
     expect(capped.parts.missedTaps).toBe(1);
   });
 });

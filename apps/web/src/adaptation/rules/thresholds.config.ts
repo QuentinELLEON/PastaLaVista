@@ -7,7 +7,7 @@ export const THRESHOLDS = {
   regularMinOrders: 3,
   guidance: {
     /** Poids du score de guidage, somme = 1. */
-    weights: { language: 0.3, slowness: 0.3, backAndForth: 0.2, missedTaps: 0.2 },
+    weights: { slowness: 0.4, backAndForth: 0.3, missedTaps: 0.3 },
     /** Hystérésis : entrée à 0,6, sortie sous 0,3 tenue pendant la durée de stabilité. */
     enterScore: 0.6,
     exitScore: 0.3,
@@ -40,7 +40,7 @@ export const THRESHOLDS = {
 
 export type Thresholds = typeof THRESHOLDS;
 
-/** Tolérance pour comparer des scores décimaux (0,3 + 0,3 doit atteindre 0,6). */
+/** Tolérance pour comparer les scores décimaux aux seuils. */
 export const SCORE_EPSILON = 1e-9;
 
 export function resolveThreshold(

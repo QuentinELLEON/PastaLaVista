@@ -118,7 +118,7 @@ UiConfig ─► AdaptationProvider ─► composants (aucune règle dans les com
 - **Règles** : `{ id, levels, axis, priority, when, patch }` ; la condition est un petit arbre déclaratif (`all` / `any` / `not` / `compare`), les seuils sont des références vers `thresholds.config.ts`. Aucune règle n'est codée dans un composant.
 - **Moteur** : applique, par ordre de priorité croissante, les correctifs des règles déclenchées sur une `UiConfig` de base (= IHM standard). Interface `AdaptationEngine` : l'implémentation à règles statiques pourra être remplacée par une version IA sans toucher à l'UI.
 - **Priorités** : accessibilité (1000) > langue (900) > dispositif (500) > utilisateur explicite, compte (300) > utilisateur inféré, comportement (200). Le dispositif décide de la disposition, l'utilisateur du contenu et du dialogue : une règle d'axe « utilisateur » n'a pas le droit d'écrire dans `layout` (vérifié par un test).
-- **Fournisseur** : applique la `UiConfig` seulement aux **frontières d'étape** (sauf disposition, langue et contraste, immédiats), conserve panier et étape (stockés au-dessus), anime les changements en 300 ms (désactivé si `prefers-reduced-motion`). L'aide est **proposée** (HelpPrompt), jamais imposée.
+- **Fournisseur** : applique le mode de guidage inféré aux **frontières d'étape**. À la borne, l’offre d’aide s’affiche dès que le score atteint le seuil. La réponse explicite applique le guidage ou ferme l’offre. Le panier et l’étape sont stockés au-dessus de l’interface adaptative.
 - **Panneau de debug** (`dev/`) : forcer le persona (standard, Jérémy, Alexovitch), l'appareil, simuler lenteur / hésitation / taps ratés.
 
 ## 7. Partage borne / smartphone
@@ -150,9 +150,8 @@ UiConfig ─► AdaptationProvider ─► composants (aucune règle dans les com
 
 | Sujet | Documents d'étude | Implémentation | Pourquoi |
 |---|---|---|---|
-| Aide sans réponse | `adaptation-alexei-lenteur.md` : sans réponse, la borne passe en mode guidé | L'aide est **proposée, jamais imposée** : sans réponse, l'IHM reste standard | Consigne du projet (HelpPrompt) |
 | RD6 | Une règle | Deux règles : `RD6-chatbot` (smartphone) et `RD6-staff` (borne) | Une règle ne peut pas être conditionnée par l'appareil dans son action |
-| RU3 | Interface traduite, langue dans le score | Idem, plus la présentation du concept (écran « Bienvenue ») | Le concept est proposé « juste après le choix de langue » (matrice guidée) |
+| RU3 | Interface traduite | Présentation du concept (écran « Bienvenue »), puis interface traduite | La langue sert au choix des textes et reste indépendante du score de guidage |
 | Accessibilité | Priorité absolue, sans règle | Règle `RA1` (contraste élevé, priorité 1000) | Faire apparaître la priorité dans les données |
 | RU8 | Score < 0,3 ou refus | Le refus est une règle ; la sortie par score est gérée par l'hystérésis du contexte (20 s de stabilité) | L'hystérésis a besoin de l'historique du score |
 | Application du profil | Bascule en fin d'étape | Faits explicites (langue, compte, réponse à l'aide, contraste) appliqués tout de suite ; profil déduit du comportement appliqué à la frontière d'étape | Réactivité sur les choix explicites, stabilité sur les inférences |

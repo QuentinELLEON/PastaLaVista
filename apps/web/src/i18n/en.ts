@@ -135,6 +135,7 @@ export const en: Dictionary = {
   'concept.start': 'Start',
 
   'help.title': 'Need help?',
+  'help.offerDescription': 'We can guide you step by step. Your choices will be kept.',
   'help.accept': 'Yes, show tips',
   'help.callStaff': 'Call a staff member',
   'help.decline': 'No thanks',

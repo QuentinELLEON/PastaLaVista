@@ -1,10 +1,10 @@
-import type { GuidanceMode, Locale } from '@pastalavista/shared';
+import type { GuidanceMode } from '@pastalavista/shared';
 import { SCORE_EPSILON, THRESHOLDS, type Thresholds } from '../rules/thresholds.config';
 import type { Signals } from './types';
 
 export interface GuidanceScore {
   score: number;
-  parts: { language: number; slowness: number; backAndForth: number; missedTaps: number };
+  parts: { slowness: number; backAndForth: number; missedTaps: number };
 }
 
 function median(values: number[]): number {
@@ -31,20 +31,18 @@ function saturate(count: number, saturationCount: number): number {
   return Math.min(count / saturationCount, 1);
 }
 
-/** Score de guidage dans [0, 1] : somme pondérée de critères croisés (langue, lenteur, hésitations, taps ratés). */
+/** Score de guidage dans [0, 1] à partir des interactions de la session. */
 export function computeGuidanceScore(
-  input: { language: Locale; signals: Signals },
+  signals: Signals,
   thresholds: Thresholds = THRESHOLDS,
 ): GuidanceScore {
   const { weights } = thresholds.guidance;
   const parts = {
-    language: input.language === 'fr' ? 0 : 1,
-    slowness: isSlow(input.signals, thresholds) ? 1 : 0,
-    backAndForth: saturate(input.signals.backAndForth, thresholds.backAndForth.saturationCount),
-    missedTaps: saturate(input.signals.missedTaps, thresholds.missedTaps.saturationCount),
+    slowness: isSlow(signals, thresholds) ? 1 : 0,
+    backAndForth: saturate(signals.backAndForth, thresholds.backAndForth.saturationCount),
+    missedTaps: saturate(signals.missedTaps, thresholds.missedTaps.saturationCount),
   };
   const score =
-    parts.language * weights.language +
     parts.slowness * weights.slowness +
     parts.backAndForth * weights.backAndForth +
     parts.missedTaps * weights.missedTaps;

@@ -38,7 +38,10 @@ export default function DebugPanel() {
     }
     if (persona === 'alexei') {
       dispatch({ type: 'setLanguage', language: 'ru' });
-      collector.inject({ actionDelays: slowDelays });
+      collector.inject({
+        actionDelays: slowDelays,
+        backAndForth: THRESHOLDS.backAndForth.saturationCount,
+      });
     }
     // Démonstration : on applique tout de suite, sans attendre la frontière d'étape
     commitNow(persona === 'alexei' ? 'guided' : 'standard');

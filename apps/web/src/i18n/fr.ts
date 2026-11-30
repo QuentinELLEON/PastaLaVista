@@ -134,6 +134,7 @@ export const fr = {
   'concept.start': 'Commencer',
 
   'help.title': 'Besoin d’aide ?',
+  'help.offerDescription': 'Nous pouvons vous guider étape par étape. Vos choix sont conservés.',
   'help.accept': 'Oui, des conseils',
   'help.callStaff': 'Appeler un employé',
   'help.decline': 'Non merci',

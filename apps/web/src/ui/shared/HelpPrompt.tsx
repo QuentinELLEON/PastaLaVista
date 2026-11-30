@@ -7,6 +7,7 @@ export interface HelpPromptProps {
   offered: boolean;
   /** Aide acceptée : on propose de la désactiver. */
   active: boolean;
+  descriptionId?: string;
   onAccept: () => void;
   onDecline: () => void;
   onCallStaff?: () => void;
@@ -22,6 +23,7 @@ export interface HelpPromptProps {
 export function HelpPrompt({
   offered,
   active,
+  descriptionId,
   onAccept,
   onDecline,
   onCallStaff,
@@ -40,6 +42,11 @@ export function HelpPrompt({
         <Icon name="help" size={36} />
         {active ? t('help.activeTitle') : t('help.title')}
       </h2>
+      {descriptionId ? (
+        <p id={descriptionId} className="help-prompt__description">
+          {t('help.offerDescription')}
+        </p>
+      ) : null}
       <div className="help-prompt__actions">
         {offered ? (
           <Button variant="success" onClick={onAccept}>
@@ -48,7 +55,7 @@ export function HelpPrompt({
         ) : null}
         {onOpenChatbot ? <Button onClick={onOpenChatbot}>{t('help.chatbot')}</Button> : null}
         {onCallStaff ? <Button onClick={onCallStaff}>{t('help.callStaff')}</Button> : null}
-        <Button onClick={offered ? onDecline : active ? onDecline : onClose}>
+        <Button data-help-dismiss onClick={offered ? onDecline : active ? onDecline : onClose}>
           {offered ? t('help.decline') : active ? t('help.switchOff') : t('common.close')}
         </Button>
       </div>

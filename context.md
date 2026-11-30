@@ -125,7 +125,8 @@ Source: `IHMAdaptativesCours1-20262027.pdf`.
 | 2026-11-23 | **Stack: React + Vite**; maximise reusable components shared by kiosk and smartphone |
 | 2026-11-23 | High-fidelity prototype built in a Claude Design canvas and exported as a standalone HTML file |
 | 2026-11-23 | Human docs in French, AI files in English; never AI co-author; never push to `main` |
-| 2026-11-23 | Help is **offered, never imposed**: with no answer the UI stays standard (stricter than `docs/adaptation-alexei-lenteur.md`, which switched to guided mode on no answer) |
+| 2026-11-23 | Help is offered; with no answer the UI stays on the current journey. |
+| 2026-11-26 | The kiosk offers help in a modal as soon as interaction signals reach the threshold. Language is independent of the score. Guidance starts after acceptance. |
 | 2026-11-23 | **Full-stack implementation**: npm-workspaces monorepo (`apps/web`, `apps/api`, `packages/shared`), TypeScript strict everywhere, Fastify API, no database yet (in-memory repositories behind domain ports), Vitest. See section 12 and `docs/architecture.md` |
 
 ## 5. Business domain and mock data
@@ -193,7 +194,7 @@ Criteria are tied to the three tasks and the three adaptation levels. Full table
 
 | Task | Criterion | Standard | Jérémy | Alexovitch |
 |---|---|---|---|---|
-| Home | Recognition | none | QR scan, known account | non-French language + behaviour |
+| Home | Recognition | none | QR scan, known account | interaction signals |
 | Home | Content | where do you eat, populars | "Your usual" first | language choice, 3-step concept |
 | Choose | Entry point | categories | favourites, usual | guided path (Pasta › Sauce › Protein › Extras › Review) |
 | Choose | Information | name, photo, price | name, price | simple description, **kcal and protein**, "slow carbs" |
@@ -206,15 +207,15 @@ Criteria are tied to the three tasks and the three adaptation levels. Full table
 
 ### 7.4 Dynamic recognition of a profile
 
-- **Mode:** passive/dynamic personalisation. Start from a prototype profile ("standard"), refine during use. Jérémy: **explicit** recognition (account via QR). Alexovitch: **inferred** from language and behaviour.
+- **Mode:** passive/dynamic personalisation. Start from a prototype profile ("standard"), refine during use. Jérémy: **explicit** recognition (account via QR). Alexovitch: guidance need inferred from behaviour. Language controls localisation.
 - **Signals:** QR login and account; order history; chosen language; time before first tap; time between actions; time spent on a screen; back-and-forth between screens/products; missed or repeated taps; product/recipe modifications; simultaneity of choices; navigation pattern.
 - **Proposed algorithm (thresholds are hypotheses):**
   1. Start in `standard`.
   2. Known account with at least 3 previous orders → `regular`.
-  3. Otherwise compute a **guidance score** in [0, 1]: non-French language 0,3; relative slowness 0,3; back-and-forth 0,2; missed taps 0,2.
+  3. Compute a **guidance score** in [0, 1]: relative slowness 0,4; back-and-forth 0,3; missed taps 0,3.
   4. Relative slowness = median delay over the last 4 actions greater than 2× the reference delay of the current screen.
   5. Enter `guided` mode at score ≥ 0,6; leave when the score stays < 0,3 (**hysteresis**) for a stability delay (hypothesis: 20 s).
-  6. Switch only at a **step boundary**, never mid-choice.
+  6. At the kiosk, offer help immediately on reaching the threshold and apply the guided UI only after acceptance. Preserve the current step and cart. The inferred mode applies at step boundaries.
 - **Cautions:** do not mislabel someone who simply reads the menu (cross signals, relative threshold). Behavioural data is session-only and never linked to a person (GDPR).
 - Details in `docs/adaptation-alexei-lenteur.md`.
 
@@ -240,7 +241,7 @@ Criteria are tied to the three tasks and the three adaptation levels. Full table
 
 | Task | Content | Presentation | Dialogue | Transition rule |
 |---|---|---|---|---|
-| Home | language, 3-step concept, kcal/protein announced | large buttons | guided path | proposed right after language choice |
+| Home | language, 3-step concept, kcal/protein announced | large buttons | guided path after acceptance | the concept can be shown after language selection |
 | Choose | simple descriptions, kcal, protein | wide option rows with quantity steppers | numbered steps | next step at his own pace |
 | Order | suggestions by need (XL, protein) | kcal/protein total always visible | confirmation at each step | no sales pressure |
 | Pay | explicit "where to pay" | arrow and numbered steps | longer inactivity timeout | human help offered if blocked |
@@ -367,8 +368,8 @@ Thresholds are configuration, not constants in components. Each rule traces back
 |---|---|---|---|
 | RU1 | known account with at least 3 orders | regular profile: usual first, prefilled cart | content |
 | RU2 | regular profile | 2-step journey, one suggestion, saved card default | dialogue |
-| RU3 | language ≠ French | translated UI; add language to the guidance score | content |
-| RU4 | guidance score ≥ 0,6 | offer help; guided mode | dialogue |
+| RU3 | language ≠ French | translated UI; concept introduction | content |
+| RU4 | guidance score ≥ 0,6 | offer help in a modal on the kiosk; apply guidance after acceptance | dialogue |
 | RU5 | guided mode | descriptions, kcal, protein visible; larger buttons; one topic per screen | content, presentation |
 | RU6 | guided mode on kiosk | longer inactivity timeout (e.g. 30 s → 90 s) with a warning before reset | dialogue |
 | RU7 | guided mode | upsell tied to the need (XL, protein), no pressure | content |
@@ -423,20 +424,21 @@ Touch targets on the kiosk: tools 72 px; main buttons 100 to 110 px; quantity bu
 
 Top bar 64 px (logo, connected badge or language); body with single column; bottom bar with the main button (56 px high). Chat screen has a browser URL bar (to show "no install"), chat bubbles, suggestion card, quick-reply chips, input with 52 px controls.
 
-### 11.5 Screen inventory (14 screens) and flow map
+### 11.5 Screen inventory and flow map
 
 File names are the Claude Design artboard names; the standalone HTML uses the same names as anchors.
 
 | Group | Screen (file stem) | Links to |
 |---|---|---|
-| Standard | **Accueil** (`Main`): hero, "where do you eat", QR login, language chips | `standard-menu` (Sur place, À emporter); `jeremy-1-accueil` (QR); `alexei-1-langue` (language chip) |
+| Standard | **Choix de la langue** (`kiosk-language`): shared kiosk entry screen with flags and native language names; French and Russian are navigable in the standalone HTML | `Main` (French); `alexei-2-concept` (Russian); previous screen if invoked from the globe and the language is kept |
+| Standard | **Accueil** (`Main`): hero, "where do you eat", QR login | `standard-menu` (Sur place, À emporter); `jeremy-1-accueil` (QR); `kiosk-language` (globe) |
 | Standard | **Menu** (`standard-menu`): rail + populaires + "Composer" tile, cart dock | `standard-2-composer`; `standard-3-paiement` (Payer); `Main` (Annuler) |
 | Standard | **Composer** (`standard-2-composer`): rail steps Pâtes/Sauce/Garnitures/Extras; step 1 shown | `standard-menu` (Retour) |
 | Standard | **Paiement** (`standard-3-paiement`): order line + stepper, drink suggestion, payment methods, checkout dock, green terminal strip | `standard-menu` (Retour) |
-| Jérémy | **Accueil reconnu** (`jeremy-1-accueil`): "Votre habituelle" card, populars, prefilled cart | `jeremy-2-paiement`; `standard-2-composer` (Modifier) |
+| Jérémy | **Accueil reconnu** (`jeremy-1-accueil`): "Votre habituelle" card, populars, prefilled cart | `jeremy-favorites`; `jeremy-2-paiement`; `standard-2-composer` (Modifier) |
+| Jérémy | **Mes favoris** (`jeremy-favorites`, standalone HTML): dishes ranked by order frequency and recent demo orders by date | `jeremy-2-paiement` (Recommander with the selected dish); `jeremy-1-accueil` |
 | Jérémy | **Paiement express** (`jeremy-2-paiement`): one line, one drink suggestion, saved card •••• 4242 | `jeremy-1-accueil` (Retour); `standard-3-paiement` (autre moyen) |
-| Alexovitch | **Langue** (`alexei-1-langue`): 8 languages, RU selected | `Main` (Назад); `alexei-2-concept` |
-| Alexovitch | **Concept** (`alexei-2-concept`): welcome and 3 steps, kcal/protein note | `alexei-1-langue`; `alexei-3-composer` |
+| Alexovitch | **Concept** (`alexei-2-concept`): welcome and 3 steps, kcal/protein note | `kiosk-language`; `alexei-3-composer` |
 | Alexovitch | **Composition guidée** (`alexei-3-composer`): steps rail with done marks, protein options with quantity, nutrition bar, help prompt, dock 17,00 € | `alexei-2-concept`; `alexei-4-paiement` |
 | Alexovitch | **Récapitulatif et où payer** (`alexei-4-paiement`): eat-in/takeaway, lines, 1 378 kcal / 110 g, "pay on the terminal below", 18,00 € | `alexei-3-composer` |
 | Smartphone | **Jérémy prépare** (`phone-1-jeremy`): greeting, on site/takeaway, usual card, populars | `phone-2-jeremy-qr` |
@@ -507,7 +509,7 @@ Pricing and nutrition are one pure function shared by web and API (`computeTotal
 
 ### 12.3 Context model (`apps/web/src/adaptation/context`)
 
-`Context = { device, language, customerId, customerOrderCount, signals, guidanceScore, guidanceMode, helpAnswer, helpRequested, highContrast, handoverReceived, draftProblem }`. Signals (action delays with the reference delay of their screen, back-and-forth, missed taps) are collected by `SignalCollector`, session-only. `guidanceScore` = 0,3 language + 0,3 relative slowness + 0,2 back-and-forth + 0,2 missed taps; `guidanceMode` comes from `nextGuidanceState` (enter at 0,6, leave when strictly < 0,3 for 20 s). Device detection (`detectDevice`): dev override > kiosk mode configured > kiosk id in the URL (a QR scan means smartphone) > explicit route > touch AND narrow; screen size alone never decides.
+`Context = { device, language, customerId, customerOrderCount, signals, guidanceScore, guidanceMode, helpAnswer, helpRequested, highContrast, handoverReceived, draftProblem }`. Signals (action delays with the reference delay of their screen, back-and-forth, missed taps) are collected by `SignalCollector`, session-only. `guidanceScore` = 0,4 relative slowness + 0,3 back-and-forth + 0,3 missed taps; `guidanceMode` comes from `nextGuidanceState` (enter at 0,6, leave when strictly < 0,3 for 20 s). Device detection (`detectDevice`): dev override > kiosk mode configured > kiosk id in the URL (a QR scan means smartphone) > explicit route > touch AND narrow; screen size alone never decides.
 
 ### 12.4 Engine and rules (`adaptation/engine`, `adaptation/rules`)
 
@@ -515,7 +517,7 @@ Pricing and nutrition are one pure function shared by web and API (`computeTotal
 
 ### 12.5 State and transitions
 
-Session state (cart, in-progress plate and step, help answer, customer) lives above the adaptive UI (`state/SessionProvider`, pure reducer in `domain/session`). `AdaptationProvider` applies **explicit** facts immediately (language, account, help answer, contrast, device) and the **behaviour-inferred** guided mode only at step boundaries (`useStepBoundary`), except when the customer answers the help offer. Transitions are CSS (300 ms ease-in-out via `--adapt-transition`, disabled under `prefers-reduced-motion`); screens never remount on a profile change, so typed state and focus survive. The kiosk skeleton (`KioskLayout`: top bar, steps, rail, content, dock, terminal) never changes. The dev panel (`apps/web/src/dev`, lazy-loaded only when `DEV_TOOLS_ENABLED`) forces persona/device and simulates slow, hesitant, mis-tapping behaviour; its clicks are ignored by the signal collector (`data-dev-tools`).
+Session state (cart, in-progress plate and step, help answer, customer) lives above the adaptive UI (`state/SessionProvider`, pure reducer in `domain/session`). `AdaptationProvider` applies explicit facts immediately and commits the behaviour-inferred guided mode at step boundaries (`useStepBoundary`). The kiosk can offer help immediately based on the score. Accepting the offer applies the guided UI on the current screen. Transitions are CSS (300 ms ease-in-out via `--adapt-transition`, disabled under `prefers-reduced-motion`); screens never remount on a profile change. The kiosk skeleton (`KioskLayout`: top bar, steps, rail, content, dock, terminal) never changes. The dev panel (`apps/web/src/dev`, lazy-loaded only when `DEV_TOOLS_ENABLED`) forces persona/device and simulates slow, hesitant, mis-tapping behaviour; its clicks are ignored by the signal collector (`data-dev-tools`).
 
 ### 12.6 API (`/api/v1`, Fastify)
 
@@ -557,12 +559,12 @@ Evaluation: ordering time, abandonment rate, tap errors, average basket, satisfa
 | `docs/requirements-prototype.md` | instructors' prototype requirements (French) |
 | `docs/reponse-sujet-adaptation.md` | point-by-point answer to the subject (French) |
 | `docs/axe-dispositifs.pdf` | PDF added by the user (not authored by the assistant) |
-| `prototypes/pastalavista-prototype-hifi.html` | standalone navigable prototype (14 screens), generated from the canvas; the visual reference of the React app (the file is named `-hifi`, not `pastalavista-prototype.html` as older docs say) |
+| `prototypes/pastalavista-prototype-hifi.html` | standalone navigable prototype based on the canvas, with interactive help and a mock favourites screen |
 | `apps/web`, `apps/api`, `packages/shared` | the implementation (React + Vite, Fastify, shared types and schemas) |
 | `docs/architecture.md`, `docs/api.md`, `docs/migration-base-de-donnees.md` | technical docs (French) |
 | Claude Design canvas | https://claude.ai/artifact/56Pd41hKfBxiUmm6gVZE4W (private; 14 screens + "Composants React" sheet; Share › Export for PDF/PNG) |
 
-The standalone HTML is generated from the canvas files; if the canvas changes, regenerate it. It is plain HTML/CSS and not React. The 14 screens are implemented as real screens: the kiosk standard / Jérémy / Alexovitch variants are ONE set of screens driven by `UiConfig` (Home, Menu, Compose, Pay, Language, Concept, Retrieve, Done), not separate screens.
+The standalone HTML started as a canvas export and includes local interaction demos. Preserve these demos when updating the export. In the application, the kiosk variants share one set of React screens driven by `UiConfig` (Home, Menu, Compose, Pay, Language, Concept, Retrieve, Done).
 
 ## 16. Glossary (FR/EN)
 
