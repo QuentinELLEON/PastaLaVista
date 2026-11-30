@@ -1,4 +1,5 @@
 import type { Locale } from '@pastalavista/shared';
+import type { DietaryFilters } from '../../shared/dietary';
 
 /** Origine d'une valeur : elle décide de qui l'emporte en cas de désaccord. */
 export type FacetSource = 'default' | 'inferred' | 'account' | 'explicit';
@@ -20,12 +21,6 @@ export type Pace = 'free' | 'offered' | 'hurried';
 export type Guidance = 'autonomous' | 'offered' | 'guided';
 export type NutritionDisplay = 'hidden' | 'detailed' | 'protein';
 export type Party = 'unknown' | 'alone' | 'accompanied';
-
-/** Filtres choisis par le client ; leurs valeurs seront typées avec les données du catalogue. */
-export interface DietaryFilters {
-  avoidedAllergens: readonly string[];
-  diets: readonly string[];
-}
 
 /** Intérêt observé pendant la session (identifiant de produit ou de catégorie). */
 export interface Affinity {

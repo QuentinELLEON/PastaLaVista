@@ -24,6 +24,7 @@ export function useUserModel(
     helpAnswer,
     nutritionChoice,
     cleanActionDelays,
+    dietaryFilters,
   } = observations;
   const user = useMemo(() => {
     const model = deriveUserModel(
@@ -37,6 +38,7 @@ export function useUserModel(
         helpAnswer,
         nutritionChoice: nutritionChoice ?? null,
         cleanActionDelays,
+        dietaryFilters,
       },
       config,
       previous.current,
@@ -54,6 +56,7 @@ export function useUserModel(
     helpAnswer,
     nutritionChoice,
     cleanActionDelays,
+    dietaryFilters,
     config,
   ]);
 

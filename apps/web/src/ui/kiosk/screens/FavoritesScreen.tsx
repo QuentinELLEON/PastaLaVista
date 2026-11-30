@@ -4,12 +4,14 @@ import type { OrderLine } from '@pastalavista/shared';
 import { useStepBoundary } from '../../../adaptation/provider/AdaptationProvider';
 import { cartToInputs, cartTotals, describeLine } from '../../../domain/cart/cart';
 import { rankDishes } from '../../../domain/cart/favorites';
+import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { formatDate, formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
 import { Button } from '../../shared/Button';
 import { NutritionBadge } from '../../shared/NutritionBadge';
+import { DietaryNotice } from '../../shared/DietaryNotice';
 import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { KIOSK_PATHS } from '../kioskPaths';
@@ -46,6 +48,12 @@ function FavoriteCard({ entry, onReorder }: { entry: Entry; onReorder: () => voi
         <h2>{name}</h2>
         <p className="k-favorite__details">{details}</p>
         <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
+        {entry.lines.map((line) => (
+          <DietaryNotice
+            key={line.id}
+            issue={dietaryIssue(line, catalog.byId, state.dietaryFilters)}
+          />
+        ))}
       </div>
       <div className="k-favorite__action">
         <b>{formatPrice(totals.totalCents, state.language)}</b>
@@ -89,8 +97,9 @@ export function FavoritesScreen() {
         }));
 
   function reorder(lines: OrderLine[]) {
-    addInputLines(cartToInputs(lines));
-    navigate(KIOSK_PATHS.pay, { state: returnStateFrom(location) });
+    addInputLines(cartToInputs(lines), () =>
+      navigate(KIOSK_PATHS.pay, { state: returnStateFrom(location) }),
+    );
   }
 
   // Navigation clavier d'une liste d'onglets : flèches, Début et Fin

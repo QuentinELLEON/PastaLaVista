@@ -13,6 +13,7 @@ Les marques visibles appartiennent à leurs propriétaires ; les photos illustre
 | `pasta-spaghetti.webp` | [Spaghetti, cooked, in bowl.jpg](<https://commons.wikimedia.org/wiki/File:Spaghetti,_cooked,_in_bowl.jpg>) | Bodhi Peace | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `pasta-tagliatelle.webp` | [Tagliatelle con farina di castagne.jpg](<https://commons.wikimedia.org/wiki/File:Tagliatelle_con_farina_di_castagne.jpg>) | fugzu | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | `pasta-complete.webp` | [Whole wheat penne, cooked and uncooked.jpg](<https://commons.wikimedia.org/wiki/File:Whole_wheat_penne,_cooked_and_uncooked.jpg>) | Ragesoss | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `pasta-gluten-free.webp` | [Fusilli.jpg](https://commons.wikimedia.org/wiki/File:Fusilli.jpg), illustration de la forme | rjp | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
 | `sauce-tomate.webp` | [Fresh Tomato Sauce (Unsplash).jpg](<https://commons.wikimedia.org/wiki/File:Fresh_Tomato_Sauce_(Unsplash).jpg>) | Dennis Klein klein2 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `sauce-bolognaise.webp` | [Ragu.jpg](<https://commons.wikimedia.org/wiki/File:Ragu.jpg>) | Erikatrioschi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `sauce-pesto.webp` | [BasilPesto.JPG](<https://commons.wikimedia.org/wiki/File:BasilPesto.JPG>) | Ɱ | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |

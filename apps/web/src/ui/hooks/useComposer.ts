@@ -4,6 +4,7 @@ import type { DisabledCondition } from '../../adaptation/rules/targetedHelp.data
 import {
   PLATE_STEPS,
   isPlateComplete,
+  plateToLine,
   plateTotals,
   summarizePlate,
   type ComposeStep,
@@ -12,6 +13,7 @@ import {
 import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
 import { newLineId } from './useCartActions';
+import { useDietaryGuard } from '../shared/DietaryConfirmation';
 
 /**
  * Composition pas à pas, commune à la borne et au smartphone. L'état de l'assiette vit dans la session :
@@ -21,6 +23,7 @@ export function useComposer() {
   const { state, dispatch } = useSession();
   const config = useUiConfig();
   const catalog = useCatalog();
+  const guard = useDietaryGuard(catalog);
 
   const steps: ComposeStep[] = config.dialogue.confirmEachStep
     ? [...PLATE_STEPS, 'review']
@@ -55,10 +58,14 @@ export function useComposer() {
     (change: Partial<PlateDraft>) => dispatch({ type: 'patchPlate', patch: change }),
     [dispatch],
   );
-  const finish = useCallback(
-    () => dispatch({ type: 'finishPlate', lineId: newLineId() }),
-    [dispatch],
-  );
+  function finish(onAdded: () => void) {
+    const line = plateToLine(state.plate, newLineId());
+    if (line)
+      guard([line], () => {
+        dispatch({ type: 'finishPlate', lineId: line.id });
+        onAdded();
+      });
+  }
 
   return {
     plate: state.plate,

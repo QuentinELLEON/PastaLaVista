@@ -169,6 +169,28 @@ const seeds: ProductSeedInput[] = [
     ],
   },
   {
+    id: 'pasta-gluten-free',
+    kind: 'pasta',
+    categoryId: COMPOSER,
+    priceCents: 950,
+    kcal: 410,
+    proteinG: 9,
+    xl: [615, 14],
+    allergens: [{ code: 'gluten', presence: 'may-contain' }],
+    dietTags: [{ code: 'vegetarian' }, { code: 'vegan' }, { code: 'pork-free' }],
+    text: [
+      [
+        'Fusilli maïs-riz',
+        'Recette sans ingrédient contenant du gluten. Traces possibles de gluten.',
+      ],
+      [
+        'Corn and rice fusilli',
+        'Made without gluten-containing ingredients. May contain traces of gluten.',
+      ],
+      ['Фузилли из кукурузы и риса', 'Без ингредиентов с глютеном. Возможны следы глютена.'],
+    ],
+  },
+  {
     id: 'sauce-tomate',
     kind: 'sauce',
     categoryId: COMPOSER,

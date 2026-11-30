@@ -11,6 +11,8 @@ import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
+import { dietaryIssue, productLine } from '../../../domain/catalog/dietary';
+import { DietaryNotice } from '../../shared/DietaryNotice';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { LanguageGrid } from '../../shared/LanguageGrid';
@@ -57,6 +59,9 @@ export function ProductRow({ product }: { product: ProductDto }) {
             : ''}
         </span>
         <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
+        <DietaryNotice
+          issue={dietaryIssue(productLine(product.id), catalog.byId, state.dietaryFilters)}
+        />
         <b>{formatPrice(product.priceCents, state.language)}</b>
       </span>
       <button
@@ -113,6 +118,7 @@ export function PhoneHome() {
               <p className="p-row__name">{describeLine(usual, catalog).title}</p>
               <p className="p-row__desc">{describeLine(usual, catalog).details}</p>
               <NutritionBadge kcal={usualTotals.kcal} proteinG={usualTotals.proteinG} />
+              <DietaryNotice issue={dietaryIssue(usual, catalog.byId, state.dietaryFilters)} />
             </div>
             <b>{formatPrice(usualTotals.totalCents, state.language)}</b>
           </div>
@@ -121,8 +127,7 @@ export function PhoneHome() {
               variant="primary"
               grow
               onClick={() => {
-                addUsualOrder();
-                navigate('/m/recap');
+                addUsualOrder(() => navigate('/m/recap'));
               }}
             >
               {t('home.usualOneTouch')}

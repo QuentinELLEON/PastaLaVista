@@ -9,6 +9,8 @@ import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
+import { DietaryNotice } from '../../shared/DietaryNotice';
+import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { QrCode } from '../../shared/QrCode';
@@ -60,6 +62,9 @@ export function HomeScreen() {
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 32, fontWeight: 800 }}>{usualLabel.title}</p>
                 <p style={{ fontSize: 24, color: 'var(--muted)' }}>{usualLabel.details}</p>
+                <DietaryNotice
+                  issue={dietaryIssue(usualLine, catalog.byId, state.dietaryFilters)}
+                />
                 <NutritionBadge kcal={usualTotal.kcal} proteinG={usualTotal.proteinG} />
               </div>
               <b style={{ fontSize: 36 }}>{formatPrice(usualTotal.totalCents, state.language)}</b>
@@ -69,8 +74,9 @@ export function HomeScreen() {
                 variant="primary"
                 grow
                 onClick={() => {
-                  addUsualOrder();
-                  navigate(KIOSK_PATHS.pay, { state: returnStateFrom(location) });
+                  addUsualOrder(() =>
+                    navigate(KIOSK_PATHS.pay, { state: returnStateFrom(location) }),
+                  );
                 }}
               >
                 {t('home.usualOneTouch')}

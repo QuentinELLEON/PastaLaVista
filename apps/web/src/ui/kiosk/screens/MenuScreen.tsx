@@ -15,6 +15,8 @@ import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
+import { dietaryIssue, productLine } from '../../../domain/catalog/dietary';
+import { DietaryNotice } from '../../shared/DietaryNotice';
 import { useEndSession } from '../../hooks/useEndSession';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
@@ -110,7 +112,14 @@ export function MenuScreen() {
         description={product.description}
         priceLabel={formatPrice(product.priceCents, state.language)}
         art={<ProductPhoto productId={product.id} variant="cover" />}
-        extra={<NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />}
+        extra={
+          <>
+            <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
+            <DietaryNotice
+              issue={dietaryIssue(productLine(product.id), catalog.byId, state.dietaryFilters)}
+            />
+          </>
+        }
         showAdd
         onClick={() => addProduct(product)}
       />

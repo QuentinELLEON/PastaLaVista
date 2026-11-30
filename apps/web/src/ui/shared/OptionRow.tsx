@@ -9,6 +9,7 @@ interface Props {
   art: ReactNode;
   selected: boolean;
   nutrition?: { kcal: number; proteinG: number; slowCarbs?: boolean };
+  notice?: ReactNode;
   /** Défini pour un choix multiple avec quantité (garnitures, extras). */
   quantity?: number;
   onSelect?: () => void;
@@ -28,6 +29,7 @@ export function OptionRow({
   art,
   selected,
   nutrition,
+  notice,
   quantity,
   onSelect,
   onQuantityChange,
@@ -51,6 +53,7 @@ export function OptionRow({
             slowCarbs={nutrition.slowCarbs}
           />
         ) : null}
+        {notice}
       </span>
     </>
   );

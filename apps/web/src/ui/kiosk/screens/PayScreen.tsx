@@ -4,13 +4,17 @@ import type { PaymentMethod } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartTotals, describeLine } from '../../../domain/cart/cart';
+import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { formatPrice, formatSurcharge } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { suggestionEngine } from '../../../suggestion/engine';
+import { dietarySuggestionFilter } from '../../../suggestion/dietaryFilter';
 import { useCartActions } from '../../hooks/useCartActions';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
+import { DietaryNotice } from '../../shared/DietaryNotice';
+import { useDietaryGuard } from '../../shared/DietaryConfirmation';
 import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { QtyStepper } from '../../shared/QtyStepper';
@@ -40,6 +44,7 @@ export function PayScreen() {
   const { state, dispatch, t } = useSession();
   const config = useUiConfig();
   const catalog = useCatalog();
+  const guard = useDietaryGuard(catalog);
   const navigate = useNavigate();
   const origin = readReturnState(useLocation().state);
   const { addProduct } = useCartActions();
@@ -55,6 +60,7 @@ export function PayScreen() {
     mode: config.content.upsell,
     catalog,
     cart: state.cart,
+    mandatoryFilters: [dietarySuggestionFilter(catalog, state.cart, state.dietaryFilters)],
   });
   const retrieved = config.content.showRetrievedBanner && state.retrievedFromPhone && state.draft;
 
@@ -78,7 +84,9 @@ export function PayScreen() {
         style={{ width: 340 }}
         disabled={state.cart.length === 0 || checkout.busy}
         data-sense-condition={state.cart.length === 0 ? EMPTY_CART : undefined}
-        onClick={() => void checkout.pay(savedMode ? 'card' : method, savedMode)}
+        onClick={() =>
+          guard(state.cart, () => void checkout.pay(savedMode ? 'card' : method, savedMode), true)
+        }
       >
         {checkout.busy ? t('pay.processing') : t('pay.confirm')}
       </Button>
@@ -100,6 +108,7 @@ export function PayScreen() {
       ) : (
         <h1 className="k-title">{t('pay.title')}</h1>
       )}
+      {retrieved ? <p className="k-subtitle">{t('diet.retrieved')}</p> : null}
 
       {config.dialogue.journey === 'guided' ? (
         <div className="k-grid" role="group" aria-label={t('mode.question')}>
@@ -138,12 +147,16 @@ export function PayScreen() {
                 ) : null}
                 <b style={{ fontSize: 26 }}>{formatPrice(lineTotals.totalCents, state.language)}</b>
                 <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
+                <DietaryNotice issue={dietaryIssue(line, catalog.byId, state.dietaryFilters)} />
               </div>
               <QtyStepper
                 value={line.quantity}
-                onChange={(next) =>
-                  dispatch({ type: 'setLineQuantity', lineId: line.id, quantity: next })
-                }
+                onChange={(next) => {
+                  const apply = () =>
+                    dispatch({ type: 'setLineQuantity', lineId: line.id, quantity: next });
+                  if (next > line.quantity) guard([line], apply);
+                  else apply();
+                }}
                 decreaseLabel={t('cart.remove')}
                 increaseLabel={t('cart.add')}
               />

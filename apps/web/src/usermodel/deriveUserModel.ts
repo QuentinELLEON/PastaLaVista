@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, type Locale } from '@pastalavista/shared';
+import { EMPTY_DIETARY_FILTERS, hasDietaryFilters, type DietaryFilters } from '../shared/dietary';
 import { arbitrate } from './arbitration/arbitrate';
 import { detectGuidance, type GuidanceObservation } from './detectors/guidance';
 import { detectIdentity } from './detectors/identity';
@@ -21,6 +22,7 @@ export interface UserObservations extends GuidanceObservation {
   customerOrderCount: number;
   nutritionChoice?: boolean | null;
   cleanActionDelays?: readonly ActionDelay[];
+  dietaryFilters?: DietaryFilters;
 }
 
 /** Seuils fournis par la couche d'adaptation, qui les centralise en configuration. */
@@ -76,7 +78,10 @@ export function deriveUserModel(
       config.pace,
       previous?.pace,
     ),
-    dietary: defaultFacet({ avoidedAllergens: [], diets: [] }),
+    dietary:
+      observations.dietaryFilters && hasDietaryFilters(observations.dietaryFilters)
+        ? facet(observations.dietaryFilters, 'explicit')
+        : defaultFacet(EMPTY_DIETARY_FILTERS),
     affinities: defaultFacet([]),
     party: defaultFacet<Party>('unknown'),
     guidance,
