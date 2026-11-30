@@ -71,7 +71,8 @@ The repository is an **npm-workspaces monorepo** in **TypeScript (strict)**: Rea
     │   ├── rules/     # Adaptation rules as data + thresholds config (derived from the adaptation matrices)
     │   ├── engine/    # AdaptationEngine interface, static rules engine, conflict resolution
     │   └── provider/  # React provider applying the UiConfig (step-boundary switching)
-    ├── domain/        # Cart, plate, upsell, session reducer (UI- and adaptation-agnostic)
+    ├── suggestion/    # What to offer: candidates, mandatory filters, ranking and policy
+    ├── domain/        # Cart, plate, session reducer (UI- and adaptation-agnostic)
     ├── state/         # React providers for the session and the catalogue
     ├── services/      # HTTP client of the API
     ├── i18n/          # fr / en / ru dictionaries
@@ -81,7 +82,8 @@ The repository is an **npm-workspaces monorepo** in **TypeScript (strict)**: Rea
 ```
 
 Rules of thumb
-- Dependencies point inward: `ui` → `adaptation`/`domain`/`state`/`services` → `shared`, and `adaptation` → `usermodel` → `sensing` → `shared`. `usermodel` never imports `adaptation` or `ui` (thresholds are passed in); it is never sent to the API or logged. `domain` knows nothing about `ui` or `adaptation`. `sensing` only records what happened: its events never leave memory and it never touches the screen; `ui` may feed it (selections, visible sections). The target layer `suggestion/` (next to `adaptation`) is described in `docs/conception/07-architecture.md`. On the API: `http` → `domain/services` → `domain/ports` ← `infrastructure`.
+- Dependencies point inward: `ui` → `adaptation`/`suggestion`/`domain`/`state`/`services` → `shared`, and `adaptation` → `usermodel` → `sensing` → `shared`. `usermodel` never imports `adaptation` or `ui` (thresholds are passed in); it is never sent to the API or logged. `domain` knows nothing about `ui`, `adaptation` or `suggestion`. `sensing` only records what happened: its events never leave memory and it never touches the screen; `ui` may feed it (selections, visible sections). On the API: `http` → `domain/services` → `domain/ports` ← `infrastructure`.
+- Keep mandatory suggestion filters in the engine pipeline, before ranking. Alternative rankers can only reorder or remove eligible candidates.
 - The standard UI must work on its own, with the adaptation engine disabled. Adaptations are an overlay, never a prerequisite.
 - Adaptation rules are **data, not scattered `if` statements** in components. One rule traces back to one row of an adaptation matrix.
 - Context detection and decision making are separate: a detector produces a context value; the engine turns context into an adaptation decision; the UI applies it.

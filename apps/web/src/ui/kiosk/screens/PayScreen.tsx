@@ -4,10 +4,10 @@ import type { PaymentMethod } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartTotals, describeLine } from '../../../domain/cart/cart';
-import { pickUpsell } from '../../../domain/cart/upsell';
 import { formatPrice, formatSurcharge } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
+import { suggestionEngine } from '../../../suggestion/engine';
 import { useCartActions } from '../../hooks/useCartActions';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
@@ -51,7 +51,11 @@ export function PayScreen() {
   const savedCard = state.customer?.savedCard ?? null;
   const savedMode =
     config.dialogue.defaultPayment === 'saved-card' && savedCard !== null && !useOtherMethod;
-  const upsell = pickUpsell(config.content.upsell, catalog, state.cart);
+  const [offer] = suggestionEngine.suggest({
+    mode: config.content.upsell,
+    catalog,
+    cart: state.cart,
+  });
   const retrieved = config.content.showRetrievedBanner && state.retrievedFromPhone && state.draft;
 
   const dock = (
@@ -154,31 +158,31 @@ export function PayScreen() {
         label={t('nutrition.totalOrder')}
       />
 
-      {upsell ? (
+      {offer ? (
         <section
-          aria-label={upsell.kind === 'drink' ? t('pay.drinkTitle') : t('pay.needTitle')}
+          aria-label={offer.kind === 'drink' ? t('pay.drinkTitle') : t('pay.needTitle')}
           className="k-stack"
         >
           <h2 className="k-title" style={{ fontSize: 30 }}>
-            {upsell.kind === 'drink' ? t('pay.drinkTitle') : t('pay.needTitle')}
+            {offer.kind === 'drink' ? t('pay.drinkTitle') : t('pay.needTitle')}
           </h2>
           <div
             className="k-grid"
             style={{
-              gridTemplateColumns: `repeat(${Math.min(upsell.products.length, 3)}, minmax(0, 1fr))`,
+              gridTemplateColumns: `repeat(${Math.min(offer.products.length, 3)}, minmax(0, 1fr))`,
             }}
           >
-            {upsell.products.map((product) => (
+            {offer.products.map((product) => (
               <button
                 key={product.id}
                 type="button"
                 className="k-mini"
                 onClick={() =>
-                  upsell.kind === 'drink'
+                  offer.kind === 'drink'
                     ? addProduct(product)
                     : dispatch({
                         type: 'addOption',
-                        lineId: upsell.targetLineId ?? '',
+                        lineId: offer.targetLineId,
                         productId: product.id,
                       })
                 }
