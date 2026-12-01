@@ -12,6 +12,7 @@ import { DietaryControls } from '../shared/DietaryControls';
 import { useDietaryConfirmationOpen } from '../shared/DietaryConfirmation';
 import { NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
 import { TargetedHelp } from '../shared/TargetedHelp';
+import { CameraIndicator } from './CameraPresence';
 import { HelpGuide } from './help/HelpGuide';
 import { useHelpTutorial } from './help/HelpTutorialProvider';
 import { KioskHelpHost } from './help/KioskHelpDialog';
@@ -171,6 +172,7 @@ export function KioskLayout({
           style={{ ['--kiosk-scale' as string]: scale }}
         >
           <TopBar languageEntry={languageEntry} />
+          <CameraIndicator />
           {step ? <StepIndicator current={step} /> : null}
           <div className="k-mid">
             {rail}

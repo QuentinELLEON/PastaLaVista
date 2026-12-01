@@ -1,0 +1,47 @@
+/* Détection de présence par caméra : information avant activation, puis rappel permanent */
+.card.k-camera-info {
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px;
+  animation: plv-rise var(--adapt-ms) var(--adapt-ease) both;
+}
+.k-camera-info:not([hidden]) {
+  display: flex;
+}
+.k-camera-info h2 {
+  font-size: 28px;
+  font-weight: 800;
+}
+.k-camera-info p {
+  font-size: 22px;
+}
+.k-camera-info__actions {
+  display: flex;
+  gap: 12px;
+}
+/* Accepter et refuser ont le même poids visuel */
+.k-camera-info__actions .btn {
+  flex: 1;
+  --btn-h: 76px;
+  --btn-font: 26px;
+}
+.k-camera-indicator {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--accent-soft);
+  border-bottom: 3px solid var(--ink);
+  animation: plv-rise var(--adapt-ms) var(--adapt-ease) both;
+}
+.k-camera-indicator p {
+  flex: 1;
+  font-size: 22px;
+  font-weight: 800;
+}
+.k-camera-indicator .btn {
+  flex: none;
+  --btn-h: 72px;
+  --btn-font: 24px;
+}

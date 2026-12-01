@@ -12,6 +12,7 @@ import { DietaryNotice } from '../../shared/DietaryNotice';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
+import { CameraPresenceControl } from '../CameraPresence';
 import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { PartyChoice } from '../PartyChoice';
@@ -138,6 +139,7 @@ export function HomeScreen() {
           </Button>
         ) : null}
         <PartyChoice />
+        <CameraPresenceControl />
         {state.customer ? null : (
           <div className="k-bottom-row">
             <KioskLoginPanel login={login} />
