@@ -2,7 +2,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { describeLine } from '../../../domain/cart/cart';
 import { cartTotals } from '../../../domain/cart/cart';
-import { DevOnly } from '../../../dev/Simulators';
 import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
@@ -13,10 +12,10 @@ import { DietaryNotice } from '../../shared/DietaryNotice';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
-import { QrCode } from '../../shared/QrCode';
 import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { PartyChoice } from '../PartyChoice';
+import { KioskLoginPanel } from '../KioskLoginPanel';
 import { useKioskLogin } from '../kioskHooks';
 import { KIOSK_PATHS } from '../kioskPaths';
 import { returnStateFrom } from '../navigationState';
@@ -125,7 +124,7 @@ export function HomeScreen() {
             {t('mode.takeaway')}
           </button>
         </div>
-        {showUsual && state.customer?.recentOrders.length ? (
+        {state.kioskLogin || (showUsual && state.customer?.recentOrders.length) ? (
           <Button block onClick={() => navigate(KIOSK_PATHS.favorites)}>
             <Icon name="star" size={40} />
             {t('favorites.title')}
@@ -141,24 +140,7 @@ export function HomeScreen() {
         <PartyChoice />
         {state.customer ? null : (
           <div className="k-bottom-row">
-            <div className="k-login">
-              {login.qrValue ? (
-                <QrCode value={login.qrValue} size={130} label={t('home.alreadyCustomer')} />
-              ) : null}
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <h3 style={{ fontSize: 30, fontWeight: 800 }}>{t('home.alreadyCustomer')}</h3>
-                <p style={{ fontSize: 22, color: 'var(--muted)' }}>{t('home.scanHint')}</p>
-                <DevOnly>
-                  <Button
-                    variant="success"
-                    onClick={() => void login.simulatePhoneScan()}
-                    style={{ height: 'auto', minHeight: 56, fontSize: 18, padding: '8px 12px' }}
-                  >
-                    {t('home.simulateScan')}
-                  </Button>
-                </DevOnly>
-              </div>
-            </div>
+            <KioskLoginPanel login={login} />
           </div>
         )}
       </section>

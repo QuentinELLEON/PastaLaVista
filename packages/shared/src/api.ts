@@ -24,6 +24,19 @@ export interface PastOrderDto {
   lines: OrderLine[];
 }
 
+export interface FavoriteDishDto {
+  id: string;
+  line: OrderLineInput;
+}
+
+/** L’identité d’un favori ignore la quantité dans le panier et l’ordre des options. */
+export function favoriteDishKey(line: OrderLineInput): string {
+  const options = line.options
+    .map(({ productId, quantity }) => JSON.stringify([productId, quantity]))
+    .sort();
+  return JSON.stringify([line.productId, line.extraXl, options]);
+}
+
 export interface CustomerProfileDto {
   id: string;
   displayName: string;
@@ -51,6 +64,19 @@ export interface KioskLoginSessionDto {
   expiresAt: string;
   /** Présent uniquement quand la session est authentifiée. */
   customer: CustomerProfileDto | null;
+}
+
+export const KIOSK_LOGIN_SESSION_HEADER = 'x-kiosk-login-session';
+
+export interface KioskLoginProof {
+  id: string;
+  token: string;
+}
+
+export interface CreateKioskLoginSessionResponse {
+  session: KioskLoginSessionDto;
+  /** Renvoyé uniquement à la borne qui affiche le QR. */
+  kioskToken: string;
 }
 
 export interface DraftWithTokenResponse {

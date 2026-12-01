@@ -40,6 +40,12 @@ export class DraftLifecycle {
     }
   }
 
+  assertKioskLogin(draft: OrderDraft, sessionId: string | undefined): void {
+    if (draft.kioskLoginSessionId && draft.kioskLoginSessionId !== sessionId) {
+      throw new DomainError('UNAUTHORIZED', 'Cette commande est liée à une session de borne.');
+    }
+  }
+
   private async reload(id: string): Promise<OrderDraft> {
     const draft = await this.drafts.findById(id);
     if (!draft) throw new DomainError('DRAFT_NOT_FOUND', 'Commande introuvable.');

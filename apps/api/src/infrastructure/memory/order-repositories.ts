@@ -36,6 +36,24 @@ export class MemoryOrderDraftRepository implements OrderDraftRepository {
     return row ? copy(row) : null;
   }
 
+  async findLatestAccountDraft(
+    customerId: string,
+    loginSessionId: string,
+    now: string,
+  ): Promise<OrderDraft | null> {
+    const matches = [...this.rows.values()].filter(
+      (draft) =>
+        draft.origin === 'smartphone' &&
+        draft.accountLinked &&
+        draft.customerId === customerId &&
+        draft.expiresAt > now &&
+        (draft.status === 'draft' ||
+          (draft.status === 'retrieved' && draft.kioskLoginSessionId === loginSessionId)),
+    );
+    const [latest] = matches.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return latest ? copy(latest) : null;
+  }
+
   async update(
     draft: OrderDraft,
     expectedStatus: DraftStatus,

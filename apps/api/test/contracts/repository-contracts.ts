@@ -182,24 +182,40 @@ export function runRepositoryContracts(name: string, factory: RepositoriesFactor
       expect((await kitchenQueue.list()).map((t) => t.id)).toEqual(['t1', 't2']);
     });
 
-    it('sessions de connexion : create, findById, save', async () => {
+    it('sessions de connexion : créer, confirmer une fois et supprimer', async () => {
       const { kioskLoginSessions } = await factory();
       const session = {
         id: 's1',
         kioskId: 'kiosk-01',
+        kioskToken: 'preuve-borne',
         status: 'pending' as const,
         customerId: null,
         createdAt: NOW,
         expiresAt: NOW,
       };
       await kioskLoginSessions.create(session);
-      await kioskLoginSessions.save({
-        ...session,
-        status: 'authenticated',
-        customerId: 'cust-jeremy',
-      });
+      await kioskLoginSessions.confirm(session.id, 'cust-jeremy');
       expect((await kioskLoginSessions.findById('s1'))?.status).toBe('authenticated');
+      expect(await kioskLoginSessions.confirm(session.id, 'cust-camille')).toBeNull();
+      await kioskLoginSessions.remove(session.id);
+      expect(await kioskLoginSessions.findById(session.id)).toBeNull();
       expect(await kioskLoginSessions.findById('absente')).toBeNull();
+    });
+
+    it('favoris : ajoute sans doublon, isole les comptes et permet le retrait', async () => {
+      const { favorites } = await factory();
+      const original = {
+        id: 'f1',
+        line: { productId: 'pasta-penne', quantity: 1, extraXl: false, options: [] },
+      };
+      await favorites.add('cust-jeremy', 'penne', original);
+      await favorites.add('cust-jeremy', 'penne', { ...original, id: 'f2' });
+      expect(await favorites.list('cust-jeremy')).toEqual([original]);
+      expect(await favorites.list('cust-camille')).toEqual([]);
+      await favorites.remove('cust-camille', 'penne');
+      expect(await favorites.list('cust-jeremy')).toEqual([original]);
+      await favorites.remove('cust-jeremy', 'penne');
+      expect(await favorites.list('cust-jeremy')).toEqual([]);
     });
   });
 }

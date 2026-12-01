@@ -2,24 +2,31 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { OrderLine } from '@pastalavista/shared';
 import { useStepBoundary } from '../../../adaptation/provider/AdaptationProvider';
-import { cartToInputs, cartTotals, describeLine } from '../../../domain/cart/cart';
-import { rankDishes } from '../../../domain/cart/favorites';
+import { cartToInputs, describeLine } from '../../../domain/cart/cart';
+import { favoriteTotals, rankDishes } from '../../../domain/cart/favorites';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { formatDate, formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
+import { useFavorites } from '../../hooks/useFavorites';
 import { Button } from '../../shared/Button';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { DietaryNotice } from '../../shared/DietaryNotice';
+import { FavoriteStar } from '../../shared/FavoriteStar';
 import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { KIOSK_PATHS } from '../kioskPaths';
 import { returnStateFrom } from '../navigationState';
 
-const TABS = [
+const HISTORY_TABS = [
   { id: 'mostOrdered', label: 'favorites.mostOrdered', hint: 'favorites.mostOrderedHint' },
   { id: 'history', label: 'favorites.history', hint: 'favorites.historyHint' },
+] as const;
+const TABS = [
+  { id: 'chosen', label: 'favorites.chosen', hint: 'favorites.chosenHint' },
+  HISTORY_TABS[1],
+  HISTORY_TABS[0],
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -29,7 +36,15 @@ interface Entry {
   lines: OrderLine[];
 }
 
-function FavoriteCard({ entry, onReorder }: { entry: Entry; onReorder: () => void }) {
+function FavoriteCard({
+  entry,
+  favorites,
+  onReorder,
+}: {
+  entry: Entry;
+  favorites: ReturnType<typeof useFavorites>;
+  onReorder: () => void;
+}) {
   const { state, t } = useSession();
   const catalog = useCatalog();
   const labels = entry.lines.map((line) => ({
@@ -39,27 +54,48 @@ function FavoriteCard({ entry, onReorder }: { entry: Entry; onReorder: () => voi
   }));
   const name = labels.map((label) => label.title).join(' + ');
   const details = labels.map((label) => label.details || label.description).join(' · ');
-  const totals = cartTotals(entry.lines, catalog);
+  const totals = favoriteTotals(entry.lines, catalog);
 
   return (
     <li className="card k-favorite">
       <div className="k-favorite__text">
-        <p className="k-favorite__meta">{entry.meta}</p>
+        {entry.meta ? <p className="k-favorite__meta">{entry.meta}</p> : null}
         <h2>{name}</h2>
         <p className="k-favorite__details">{details}</p>
-        <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
+        {totals ? <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} /> : null}
         {entry.lines.map((line) => (
           <DietaryNotice
             key={line.id}
             issue={dietaryIssue(line, catalog.byId, state.dietaryFilters)}
           />
         ))}
+        {favorites.authorized ? (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {entry.lines.map((line) => (
+              <FavoriteStar
+                key={line.id}
+                name={describeLine(line, catalog).title}
+                selected={favorites.isFavorite(line)}
+                disabled={favorites.loading || favorites.busy}
+                onToggle={() => void favorites.toggle(line)}
+                kiosk
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
       <div className="k-favorite__action">
-        <b>{formatPrice(totals.totalCents, state.language)}</b>
+        <b>
+          {totals ? formatPrice(totals.totalCents, state.language) : t('favorites.unavailable')}
+        </b>
         <Button
           variant="primary"
-          aria-label={t('favorites.reorderLabel', { name, meta: entry.meta })}
+          disabled={!totals}
+          aria-label={
+            entry.meta
+              ? t('favorites.reorderLabel', { name, meta: entry.meta })
+              : t('favorites.reorderDish', { name })
+          }
           onClick={onReorder}
         >
           {t('favorites.reorder')}
@@ -76,25 +112,35 @@ export function FavoritesScreen() {
   const navigate = useNavigate();
   const location = useLocation();
   const { addInputLines } = useCartActions();
-  const [active, setActive] = useState<TabId>('mostOrdered');
+  const favorites = useFavorites();
+  const [selected, setActive] = useState<TabId>('chosen');
   const tabs = useRef(new Map<TabId, HTMLButtonElement>());
   const inProgress = useInProgressOrder();
 
   if (!state.customer) return <Navigate to={KIOSK_PATHS.home} replace />;
   const orders = state.customer.recentOrders;
+  const visibleTabs = favorites.authorized ? TABS : HISTORY_TABS;
+  const activeTab = visibleTabs.find((tab) => tab.id === selected) ?? visibleTabs[0];
+  const active = activeTab.id;
 
   const entries: Entry[] =
-    active === 'mostOrdered'
-      ? rankDishes(orders).map(({ line, orderCount }) => ({
-          key: line.id,
-          meta: t('favorites.orderCount', { count: orderCount }),
-          lines: [line],
+    active === 'chosen'
+      ? favorites.items.map(({ id, line }) => ({
+          key: id,
+          meta: '',
+          lines: [{ ...line, id }],
         }))
-      : orders.map((order) => ({
-          key: order.id,
-          meta: formatDate(order.createdAt, state.language),
-          lines: order.lines,
-        }));
+      : active === 'mostOrdered'
+        ? rankDishes(orders).map(({ line, orderCount }) => ({
+            key: line.id,
+            meta: t('favorites.orderCount', { count: orderCount }),
+            lines: [line],
+          }))
+        : orders.map((order) => ({
+            key: order.id,
+            meta: formatDate(order.createdAt, state.language),
+            lines: order.lines,
+          }));
 
   function reorder(lines: OrderLine[]) {
     addInputLines(cartToInputs(lines), () =>
@@ -105,12 +151,12 @@ export function FavoritesScreen() {
   // Navigation clavier d'une liste d'onglets : flèches, Début et Fin
   function onTabKey(event: KeyboardEvent, index: number) {
     const target = {
-      ArrowLeft: (index + TABS.length - 1) % TABS.length,
-      ArrowRight: (index + 1) % TABS.length,
+      ArrowLeft: (index + visibleTabs.length - 1) % visibleTabs.length,
+      ArrowRight: (index + 1) % visibleTabs.length,
       Home: 0,
-      End: TABS.length - 1,
+      End: visibleTabs.length - 1,
     }[event.key];
-    const tab = target === undefined ? undefined : TABS[target];
+    const tab = target === undefined ? undefined : visibleTabs[target];
     if (!tab) return;
     event.preventDefault();
     setActive(tab.id);
@@ -130,7 +176,7 @@ export function FavoritesScreen() {
       <h1 className="k-title">{t('favorites.title')}</h1>
       {inProgress ? <InProgressCard /> : null}
       <div className="k-tabs" role="tablist" aria-label={t('favorites.tabs')}>
-        {TABS.map((tab, index) => (
+        {visibleTabs.map((tab, index) => (
           <button
             key={tab.id}
             ref={(element) => {
@@ -157,10 +203,22 @@ export function FavoritesScreen() {
         aria-labelledby={`favorites-tab-${active}`}
         tabIndex={0}
       >
-        <p className="k-subtitle">{t(TABS.find((tab) => tab.id === active)!.hint)}</p>
+        <p className="k-subtitle">{t(activeTab.hint)}</p>
+        {favorites.error ? <p role="alert">{t('favorites.error')}</p> : null}
+        {active === 'chosen' && favorites.loading ? (
+          <p role="status">{t('favorites.loading')}</p>
+        ) : null}
+        {active === 'chosen' && !favorites.loading && !favorites.error && entries.length === 0 ? (
+          <p className="k-subtitle">{t('favorites.empty')}</p>
+        ) : null}
         <ul className="k-favorites">
           {entries.map((entry) => (
-            <FavoriteCard key={entry.key} entry={entry} onReorder={() => reorder(entry.lines)} />
+            <FavoriteCard
+              key={entry.key}
+              entry={entry}
+              favorites={favorites}
+              onReorder={() => reorder(entry.lines)}
+            />
           ))}
         </ul>
       </section>

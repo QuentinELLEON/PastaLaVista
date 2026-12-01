@@ -2,6 +2,7 @@ import type {
   CustomerProfileDto,
   DraftProblem,
   HelpAnswer,
+  KioskLoginProof,
   Locale,
   OrderDraftDto,
   OrderLine,
@@ -31,6 +32,7 @@ export interface DraftRef {
   id: string;
   code: string;
   token: string;
+  kioskLoginId?: string;
   expiresAt: string;
   /** Heure de préparation, affichée à la reprise. */
   createdAt: string;
@@ -45,6 +47,7 @@ export interface SessionState {
   mode: OrderMode;
   customer: CustomerProfileDto | null;
   sessionToken: string | null;
+  kioskLogin: KioskLoginProof | null;
   cart: OrderLine[];
   plate: PlateDraft;
   plateStep: ComposeStep;
@@ -78,6 +81,7 @@ export const INITIAL_SESSION: SessionState = {
   mode: 'dine-in',
   customer: null,
   sessionToken: null,
+  kioskLogin: null,
   cart: [],
   ...clearedPlate,
   draft: null,
@@ -99,7 +103,12 @@ export const INITIAL_SESSION: SessionState = {
 export type SessionAction =
   | { type: 'setLanguage'; language: Locale }
   | { type: 'setMode'; mode: OrderMode }
-  | { type: 'login'; customer: CustomerProfileDto; sessionToken: string | null }
+  | {
+      type: 'login';
+      customer: CustomerProfileDto;
+      sessionToken: string | null;
+      kioskLogin?: KioskLoginProof;
+    }
   | { type: 'logout' }
   | { type: 'addLine'; line: OrderLine }
   | { type: 'setLineQuantity'; lineId: string; quantity: number }
@@ -116,6 +125,7 @@ export type SessionAction =
       type: 'receiveDraft';
       draft: OrderDraftDto;
       token: string;
+      kioskLoginId?: string;
       customer: CustomerProfileDto | null;
       /** Ajouter au panier de la borne au lieu de le remplacer (choix du client). */
       merge?: boolean;
@@ -164,9 +174,14 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     case 'setMode':
       return { ...state, mode: action.mode };
     case 'login':
-      return { ...state, customer: action.customer, sessionToken: action.sessionToken };
+      return {
+        ...state,
+        customer: action.customer,
+        sessionToken: action.sessionToken,
+        kioskLogin: action.kioskLogin ?? null,
+      };
     case 'logout':
-      return { ...state, customer: null, sessionToken: null };
+      return { ...state, customer: null, sessionToken: null, kioskLogin: null };
     case 'addLine':
       return { ...state, cart: addLine(state.cart, action.line) };
     case 'setLineQuantity':
@@ -241,7 +256,10 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         mode: action.draft.mode,
         language: action.draft.locale,
         customer: action.customer ?? state.customer,
-        draft: draftRef(action.draft, action.token),
+        draft: {
+          ...draftRef(action.draft, action.token),
+          ...(action.kioskLoginId ? { kioskLoginId: action.kioskLoginId } : {}),
+        },
         retrievedFromPhone: true,
         unavailableProductIds: [
           ...new Set([

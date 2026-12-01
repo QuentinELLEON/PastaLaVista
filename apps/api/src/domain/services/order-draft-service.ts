@@ -27,6 +27,12 @@ import type { DraftLifecycle } from './draft-lifecycle';
 const MS_PER_MINUTE = 60_000;
 const MAX_CODE_ATTEMPTS = 20;
 
+interface AccountKiosk {
+  id: string;
+  kioskId: string;
+  customerId: string;
+}
+
 export interface DraftPolicy {
   ttlMinutes: number;
 }
@@ -45,7 +51,7 @@ export interface OrderDraftServiceDeps {
 export class OrderDraftService {
   constructor(private readonly deps: OrderDraftServiceDeps) {}
 
-  async create(input: CreateDraftRequest): Promise<OrderDraft> {
+  async create(input: CreateDraftRequest, accountCustomerId?: string): Promise<OrderDraft> {
     const { clock, customers, drafts, ids } = this.deps;
     if (input.origin === 'kiosk' && !input.kioskId) {
       throw new DomainError('VALIDATION_ERROR', 'Un brouillon de borne doit indiquer son kioskId.');
@@ -76,6 +82,9 @@ export class OrderDraftService {
         updatedAt: now.toISOString(),
         expiresAt: this.expiryFrom(now),
         retrievedAt: isKiosk ? now.toISOString() : null,
+        ...(accountCustomerId && input.customerId === accountCustomerId && !isKiosk
+          ? { accountLinked: true }
+          : {}),
       };
       try {
         return await drafts.create(draft);
@@ -98,10 +107,14 @@ export class OrderDraftService {
     id: string,
     token: string | undefined,
     input: UpdateDraftRequest,
+    kioskLoginSessionId?: string,
   ): Promise<OrderDraft> {
     const { lifecycle, clock, drafts } = this.deps;
     const current = await lifecycle.expireIfNeeded(await this.loadWithToken(id, token));
     lifecycle.assertUsable(current);
+    if (current.kioskLoginSessionId && current.kioskLoginSessionId !== kioskLoginSessionId) {
+      throw new DomainError('DRAFT_ALREADY_RETRIEVED', 'La commande est en cours sur une borne.');
+    }
     const plateInProgress =
       input.plateInProgress === undefined ? current.plateInProgress : input.plateInProgress;
     await this.validateContents(input.lines, plateInProgress);
@@ -124,17 +137,48 @@ export class OrderDraftService {
 
   /** Le jeton (QR code) ou le code (PL-xxxx) est présenté à une borne : le brouillon lui est lié. */
   async retrieve(input: RetrieveDraftRequest): Promise<OrderDraft> {
-    const { drafts, lifecycle, clock } = this.deps;
     await this.requireKiosk(input.kioskId);
-
     const found = await this.find(input);
     if (!found) throw new DomainError('DRAFT_NOT_FOUND', 'Commande introuvable.');
+    return this.claimDraft(found, input.kioskId);
+  }
+
+  async retrieveForAccount(access: AccountKiosk): Promise<OrderDraft | null> {
+    await this.requireKiosk(access.kioskId);
+    const draft = await this.deps.drafts.findLatestAccountDraft(
+      access.customerId,
+      access.id,
+      this.deps.clock.now().toISOString(),
+    );
+    return draft ? this.claimDraft(draft, access.kioskId, access.id) : null;
+  }
+
+  async authorizeAccountDraft(id: string, access: AccountKiosk): Promise<string> {
+    const draft = await this.deps.drafts.findById(id);
+    if (
+      !draft ||
+      draft.customerId !== access.customerId ||
+      draft.kioskId !== access.kioskId ||
+      draft.kioskLoginSessionId !== access.id
+    ) {
+      throw new DomainError('UNAUTHORIZED', 'Cette commande n’est pas liée à cette session.');
+    }
+    return draft.token;
+  }
+
+  private async claimDraft(
+    found: OrderDraft,
+    kioskId: string,
+    kioskLoginSessionId?: string,
+  ): Promise<OrderDraft> {
+    const { drafts, lifecycle, clock } = this.deps;
     const draft = await lifecycle.expireIfNeeded(found);
     lifecycle.assertUsable(draft);
 
     if (draft.status === 'retrieved') {
       // Relecture par la même borne (rechargement de page) : autorisée ; une autre borne : refusée
-      if (draft.kioskId === input.kioskId) return draft;
+      if (draft.kioskId === kioskId && draft.kioskLoginSessionId === kioskLoginSessionId)
+        return draft;
       throw new DomainError(
         'DRAFT_ALREADY_RETRIEVED',
         'Cette commande a déjà été récupérée sur une autre borne.',
@@ -144,7 +188,8 @@ export class OrderDraftService {
     const next: OrderDraft = {
       ...draft,
       status: 'retrieved',
-      kioskId: input.kioskId,
+      kioskId,
+      ...(kioskLoginSessionId ? { kioskLoginSessionId } : {}),
       retrievedAt: now,
       updatedAt: now,
     };

@@ -52,6 +52,9 @@ export const orderLineInputSchema = z.object({
     .default([]),
 });
 
+export const setFavoriteSchema = z.object({ line: orderLineInputSchema, selected: z.boolean() });
+export type SetFavoriteRequest = z.infer<typeof setFavoriteSchema>;
+
 const linesSchema = z.array(orderLineInputSchema).max(MAX_LINES_PER_ORDER);
 const plateOptionsSchema = z.record(z.string().min(1), quantitySchema);
 const plateInProgressSchema = z.object({

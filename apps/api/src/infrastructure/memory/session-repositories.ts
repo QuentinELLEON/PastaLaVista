@@ -20,9 +20,16 @@ export class MemoryKioskLoginSessionRepository implements KioskLoginSessionRepos
     return row ? copy(row) : null;
   }
 
-  async save(session: KioskLoginSession): Promise<KioskLoginSession> {
-    this.rows.set(session.id, copy(session));
-    return copy(session);
+  async confirm(id: string, customerId: string): Promise<KioskLoginSession | null> {
+    const pending = this.rows.get(id);
+    if (!pending || pending.status !== 'pending') return null;
+    const confirmed: KioskLoginSession = { ...pending, status: 'authenticated', customerId };
+    this.rows.set(id, confirmed);
+    return copy(confirmed);
+  }
+
+  async remove(id: string): Promise<void> {
+    this.rows.delete(id);
   }
 }
 

@@ -3,6 +3,7 @@ import type { Repositories } from './domain/ports/repositories';
 import { AuthService, type AuthPolicy } from './domain/services/auth-service';
 import { CatalogService } from './domain/services/catalog-service';
 import { DraftLifecycle } from './domain/services/draft-lifecycle';
+import { FavoriteService } from './domain/services/favorite-service';
 import { KitchenService } from './domain/services/kitchen-service';
 import { OrderDraftService, type DraftPolicy } from './domain/services/order-draft-service';
 import { PaymentService } from './domain/services/payment-service';
@@ -16,6 +17,7 @@ export interface Container {
   payments: PaymentService;
   kitchen: KitchenService;
   auth: AuthService;
+  favorites: FavoriteService;
   chat: ChatEngine;
 }
 
@@ -43,6 +45,7 @@ export function createContainer(options: ContainerOptions): Container {
 
   return {
     catalog,
+    favorites: new FavoriteService(repositories.favorites, catalog, ids),
     drafts: new OrderDraftService({
       drafts: repositories.orderDrafts,
       customers: repositories.customers,

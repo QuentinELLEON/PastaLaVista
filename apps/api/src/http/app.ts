@@ -1,10 +1,11 @@
 import cors from '@fastify/cors';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { DRAFT_TOKEN_HEADER } from '@pastalavista/shared';
+import { DRAFT_TOKEN_HEADER, KIOSK_LOGIN_SESSION_HEADER } from '@pastalavista/shared';
 import type { Container } from '../composition-root';
 import { handleError, handleNotFound } from './errors';
 import { authRoutes } from './routes/auth-routes';
 import { catalogRoutes } from './routes/catalog-routes';
+import { favoriteRoutes } from './routes/favorite-routes';
 import { orderRoutes } from './routes/order-routes';
 
 export const API_PREFIX = '/api/v1';
@@ -42,7 +43,12 @@ export async function buildApp(
   await app.register(cors, {
     origin: options.corsOrigins,
     methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
-    allowedHeaders: ['content-type', 'authorization', DRAFT_TOKEN_HEADER],
+    allowedHeaders: [
+      'content-type',
+      'authorization',
+      DRAFT_TOKEN_HEADER,
+      KIOSK_LOGIN_SESSION_HEADER,
+    ],
   });
   app.setErrorHandler(handleError);
   app.setNotFoundHandler(handleNotFound);
@@ -51,6 +57,7 @@ export async function buildApp(
     async (api) => {
       api.get('/health', async () => ({ status: 'ok', time: new Date().toISOString() }));
       catalogRoutes(api, container);
+      favoriteRoutes(api, container);
       authRoutes(api, container);
       orderRoutes(api, container);
     },

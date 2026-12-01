@@ -1,12 +1,16 @@
-import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { LOCALES, type Locale } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { CHOOSE_LANGUAGE, LANGUAGE_UNAVAILABLE } from '../../../adaptation/rules/targetedHelp.data';
 import { translate } from '../../../i18n';
+import { SimulateTicketScan } from '../../../dev/Simulators';
+import { QUERY_PARAMS } from '../../../shared/constants';
 import { useSession } from '../../../state/SessionProvider';
 import { Button } from '../../shared/Button';
 import { KioskLayout } from '../KioskLayout';
+import { KioskLoginPanel } from '../KioskLoginPanel';
+import { useKioskLogin } from '../kioskHooks';
 import { KIOSK_PATHS } from '../kioskPaths';
 import { LanguageFlag, type FlagCode } from '../LanguageFlag';
 import { readReturnState } from '../navigationState';
@@ -33,13 +37,28 @@ const isTranslated = (code: FlagCode): code is Locale =>
  */
 export function LanguageScreen() {
   useStepBoundary('language');
-  const { state, dispatch } = useSession();
+  const { state, dispatch, t } = useSession();
   const config = useUiConfig();
   const navigate = useNavigate();
-  const origin = readReturnState(useLocation().state);
+  const location = useLocation();
+  const origin = readReturnState(location.state);
   const [initialLanguage] = useState(state.language);
   const [selected, setSelected] = useState<Locale | null>(origin ? initialLanguage : null);
   const labelLocale = selected ?? initialLanguage;
+  const [scanMissing, setScanMissing] = useState(false);
+  const token = new URLSearchParams(location.search).get(QUERY_PARAMS.token);
+  const login = useKioskLogin(!origin && !token && !state.customer);
+
+  useEffect(() => {
+    if (!origin && login.status === 'authenticated') navigate(KIOSK_PATHS.home, { replace: true });
+  }, [login.status, navigate, origin]);
+
+  if (!origin && token) return <Navigate to={KIOSK_PATHS.retrieve + location.search} replace />;
+
+  function scan(orderToken: string) {
+    const search = new URLSearchParams({ [QUERY_PARAMS.token]: orderToken });
+    navigate(`${KIOSK_PATHS.retrieve}?${search}`, { replace: true });
+  }
 
   function select(locale: Locale) {
     setSelected(locale);
@@ -132,6 +151,14 @@ export function LanguageScreen() {
       <p id="language-available" className="k-subtitle" lang={labelLocale}>
         {translate(labelLocale, 'language.available')}
       </p>
+      {!origin && !state.customer ? (
+        <section className="k-stack">
+          <KioskLoginPanel login={login} />
+          <SimulateTicketScan onScan={scan} onNothingToScan={() => setScanMissing(true)} />
+          {scanMissing ? <p role="alert">{t('retrieve.simulateNone')}</p> : null}
+          <Button onClick={() => navigate(KIOSK_PATHS.retrieve)}>{t('home.retrieve')}</Button>
+        </section>
+      ) : null}
     </KioskLayout>
   );
 }

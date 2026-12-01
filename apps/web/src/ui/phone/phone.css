@@ -134,7 +134,7 @@
   font-size: 16px;
   font-weight: 800;
 }
-.p-seg button[aria-pressed='true'] {
+.p-seg button:is([aria-pressed='true'], [aria-selected='true']) {
   background: var(--ink);
   color: #fff;
 }

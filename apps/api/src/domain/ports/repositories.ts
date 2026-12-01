@@ -43,6 +43,11 @@ export interface OrderDraftRepository {
   findById(id: string): Promise<OrderDraft | null>;
   findByToken(token: string): Promise<OrderDraft | null>;
   findByCode(code: string): Promise<OrderDraft | null>;
+  findLatestAccountDraft(
+    customerId: string,
+    loginSessionId: string,
+    now: string,
+  ): Promise<OrderDraft | null>;
   /**
    * Remplace le brouillon seulement si son statut stocké vaut `expectedStatus`
    * (verrou optimiste : empêche deux bornes de récupérer ou de payer le même brouillon).
@@ -80,12 +85,19 @@ export interface KitchenQueueRepository {
 export interface KioskLoginSessionRepository {
   create(session: KioskLoginSession): Promise<KioskLoginSession>;
   findById(id: string): Promise<KioskLoginSession | null>;
-  save(session: KioskLoginSession): Promise<KioskLoginSession>;
+  confirm(id: string, customerId: string): Promise<KioskLoginSession | null>;
+  remove(id: string): Promise<void>;
 }
 
 export interface AuthSessionRepository {
   create(session: AuthSession): Promise<AuthSession>;
   findByToken(token: string): Promise<AuthSession | null>;
+}
+
+export interface FavoriteRepository {
+  list(customerId: string): Promise<FavoriteDishDto[]>;
+  add(customerId: string, key: string, favorite: FavoriteDishDto): Promise<void>;
+  remove(customerId: string, key: string): Promise<void>;
 }
 
 export interface Repositories {
@@ -100,4 +112,6 @@ export interface Repositories {
   kitchenQueue: KitchenQueueRepository;
   kioskLoginSessions: KioskLoginSessionRepository;
   authSessions: AuthSessionRepository;
+  favorites: FavoriteRepository;
 }
+import type { FavoriteDishDto } from '@pastalavista/shared';

@@ -1,6 +1,7 @@
 import type { FastifyRequest } from 'fastify';
 import {
   DRAFT_TOKEN_HEADER,
+  KIOSK_LOGIN_SESSION_HEADER,
   type KitchenTicketDto,
   type OrderDraftDto,
   type OrderDto,
@@ -24,6 +25,10 @@ export function draftToken(request: FastifyRequest): string | undefined {
 export function bearerToken(request: FastifyRequest): string | undefined {
   const header = singleHeader(request, 'authorization');
   return header?.startsWith(BEARER_PREFIX) ? header.slice(BEARER_PREFIX.length) : undefined;
+}
+
+export function kioskLoginSessionId(request: FastifyRequest): string | undefined {
+  return singleHeader(request, KIOSK_LOGIN_SESSION_HEADER);
 }
 
 export function draftToDto(container: Container, draft: OrderDraft): Promise<OrderDraftDto> {

@@ -77,6 +77,8 @@ export interface OrderDraft {
   updatedAt: string;
   expiresAt: string;
   retrievedAt: string | null;
+  accountLinked?: boolean;
+  kioskLoginSessionId?: string;
 }
 
 export interface Order {
@@ -118,6 +120,7 @@ export interface KitchenTicket {
 export interface KioskLoginSession {
   id: string;
   kioskId: string;
+  kioskToken: string;
   status: 'pending' | 'authenticated';
   customerId: string | null;
   createdAt: string;

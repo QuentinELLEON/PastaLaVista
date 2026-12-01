@@ -48,23 +48,28 @@ describe('AuthService (authentification simulée)', () => {
 
   describe('connexion par QR code de la borne', () => {
     it('la borne crée une session, le smartphone la confirme, la borne reconnaît le client', async () => {
-      const session = await ctx.container.auth.createKioskLoginSession('kiosk-01');
+      const { session, kioskToken } = await ctx.container.auth.createKioskLoginSession('kiosk-01');
       expect(session.status).toBe('pending');
       expect(session.customer).toBeNull();
 
       const { sessionToken } = await ctx.container.auth.mockLogin('cust-jeremy');
       await ctx.container.auth.confirmKioskLogin(session.id, sessionToken);
 
-      const polled = await ctx.container.auth.getKioskLoginSession(session.id);
+      await expect(
+        ctx.container.auth.getKioskLoginSession(session.id, undefined),
+      ).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+      const polled = await ctx.container.auth.getKioskLoginSession(session.id, kioskToken);
       expect(polled.status).toBe('authenticated');
       expect(polled.customer?.displayName).toBe('Jérémy Martin');
     });
 
     it('la session expire et ne peut plus être confirmée', async () => {
-      const session = await ctx.container.auth.createKioskLoginSession('kiosk-01');
+      const { session, kioskToken } = await ctx.container.auth.createKioskLoginSession('kiosk-01');
       const { sessionToken } = await ctx.container.auth.mockLogin('cust-jeremy');
       ctx.clock.advanceSeconds(LOGIN_TTL_SECONDS + 1);
-      expect((await ctx.container.auth.getKioskLoginSession(session.id)).status).toBe('expired');
+      expect((await ctx.container.auth.getKioskLoginSession(session.id, kioskToken)).status).toBe(
+        'expired',
+      );
       await expect(
         ctx.container.auth.confirmKioskLogin(session.id, sessionToken),
       ).rejects.toMatchObject({
@@ -76,10 +81,10 @@ describe('AuthService (authentification simulée)', () => {
       await expect(ctx.container.auth.createKioskLoginSession('x')).rejects.toMatchObject({
         code: 'KIOSK_NOT_FOUND',
       });
-      await expect(ctx.container.auth.getKioskLoginSession('x')).rejects.toMatchObject({
+      await expect(ctx.container.auth.getKioskLoginSession('x', undefined)).rejects.toMatchObject({
         code: 'LOGIN_SESSION_NOT_FOUND',
       });
-      const session = await ctx.container.auth.createKioskLoginSession('kiosk-01');
+      const { session } = await ctx.container.auth.createKioskLoginSession('kiosk-01');
       await expect(
         ctx.container.auth.confirmKioskLogin(session.id, undefined),
       ).rejects.toMatchObject({

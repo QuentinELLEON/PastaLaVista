@@ -39,7 +39,7 @@ export function PhoneTicket() {
   const total = cartTotals(state.cart, catalog).totalCents;
   const hasPlate = hasPlateSelections(state.plate);
   // Le QR code porte une URL : un vrai lecteur de la borne l'ouvre et récupère la commande
-  const payload = `${window.location.origin}/kiosk/retrieve?${QUERY_PARAMS.token}=${encodeURIComponent(draft.token)}`;
+  const payload = `${window.location.origin}/kiosk?${QUERY_PARAMS.token}=${encodeURIComponent(draft.token)}`;
   return (
     <PhoneLayout
       footer={

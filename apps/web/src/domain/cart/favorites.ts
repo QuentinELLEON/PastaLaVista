@@ -1,4 +1,11 @@
-import type { OrderLine, PastOrderDto } from '@pastalavista/shared';
+import {
+  favoriteDishKey,
+  UnknownProductError,
+  type OrderLine,
+  type PastOrderDto,
+} from '@pastalavista/shared';
+import type { Catalog } from '../catalog/catalog';
+import { cartTotals } from './cart';
 
 export interface RankedDish {
   line: OrderLine;
@@ -6,13 +13,13 @@ export interface RankedDish {
   orderCount: number;
 }
 
-/** Identité d'un plat : produit, portion XL et options, quels que soient l'ordre et la quantité. */
-function dishKey(line: OrderLine): string {
-  const options = line.options
-    .map((option) => `${option.productId}x${option.quantity}`)
-    .sort()
-    .join('+');
-  return `${line.productId}|${line.extraXl}|${options}`;
+export function favoriteTotals(lines: OrderLine[], catalog: Catalog) {
+  try {
+    return cartTotals(lines, catalog);
+  } catch (error) {
+    if (error instanceof UnknownProductError) return null;
+    throw error;
+  }
 }
 
 /**
@@ -22,7 +29,7 @@ function dishKey(line: OrderLine): string {
 export function rankDishes(orders: readonly PastOrderDto[]): RankedDish[] {
   const ranking = new Map<string, RankedDish>();
   for (const order of orders) {
-    const distinct = new Map(order.lines.map((line) => [dishKey(line), line]));
+    const distinct = new Map(order.lines.map((line) => [favoriteDishKey(line), line]));
     for (const [key, line] of distinct) {
       const entry = ranking.get(key);
       if (entry) entry.orderCount += 1;

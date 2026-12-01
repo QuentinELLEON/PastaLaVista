@@ -34,7 +34,12 @@ export function useDemoLogin() {
   return { login, busy, error };
 }
 
-const RESTARTABLE = new Set(['DRAFT_EXPIRED', 'DRAFT_ALREADY_PAID', 'DRAFT_NOT_FOUND']);
+const RESTARTABLE = new Set([
+  'DRAFT_EXPIRED',
+  'DRAFT_ALREADY_PAID',
+  'DRAFT_ALREADY_RETRIEVED',
+  'DRAFT_NOT_FOUND',
+]);
 
 /** Enregistre la commande préparée (jamais de paiement ici) et renvoie vers l'écran du QR code. */
 export function usePhoneDraft() {
@@ -67,11 +72,14 @@ export function usePhoneDraft() {
         }
       }
       if (!current) {
-        const created = await orderApi.createDraft({
-          ...body,
-          origin: 'smartphone',
-          customerId: state.customer?.id ?? null,
-        });
+        const created = await orderApi.createDraft(
+          {
+            ...body,
+            origin: 'smartphone',
+            customerId: state.customer?.id ?? null,
+          },
+          state.sessionToken,
+        );
         current = {
           id: created.draft.id,
           code: created.draft.code,

@@ -50,11 +50,13 @@ export class PaymentService {
     draftId: string,
     token: string | undefined,
     input: PayDraftRequest,
+    kioskLoginSessionId?: string,
   ): Promise<PaymentResult> {
     const { drafts, lifecycle, clock, ids } = this.deps;
     const found = await drafts.findById(draftId);
     if (!found) throw new DomainError('DRAFT_NOT_FOUND', 'Commande introuvable.');
     lifecycle.assertToken(found, token);
+    lifecycle.assertKioskLogin(found, kioskLoginSessionId);
     const draft = await lifecycle.expireIfNeeded(found);
     lifecycle.assertUsable(draft);
     await this.assertPayableAt(draft, input.kioskId);
