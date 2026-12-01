@@ -19,6 +19,7 @@ export function standardUiConfig(language: Locale = 'fr'): UiConfig {
       showRetrievedBanner: false,
       restartOffer: false,
       showWherePayGuide: false,
+      groupOffer: null,
     },
     presentation: { density: 'standard', optionStyle: 'tiles', highContrast: false },
     dialogue: {

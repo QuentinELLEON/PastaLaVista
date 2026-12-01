@@ -8,6 +8,27 @@ import { STANDARD_UI_CONFIG } from './defaultConfig';
 const engine = new StaticRulesEngine();
 const fired = (context = makeContext()) => engine.explain(context).firedRuleIds;
 
+describe('offre à plusieurs', () => {
+  it('n’est demandée qu’à la borne pour un client accompagné', () => {
+    const offer = (party: 'unknown' | 'alone' | 'accompanied') => {
+      const context = makeContext();
+      return engine.decide({
+        ...context,
+        user: { ...context.user, party: { ...context.user.party, value: party } },
+      }).content.groupOffer;
+    };
+    expect(offer('accompanied')).toBe('duo');
+    expect(offer('alone')).toBeNull();
+    expect(offer('unknown')).toBeNull();
+
+    const phone = makeContext({ device: 'smartphone' });
+    const accompanied = { ...phone.user.party, value: 'accompanied' as const };
+    expect(
+      engine.decide({ ...phone, user: { ...phone.user, party: accompanied } }).content.groupOffer,
+    ).toBeNull();
+  });
+});
+
 describe('parcours pressé', () => {
   it.each([makeContext, jeremyContext])('attend un accord et respecte le guidage', (make) => {
     const context = make();

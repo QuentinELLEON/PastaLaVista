@@ -43,6 +43,20 @@ export const RULES: readonly Rule[] = [
     patch: { dialogue: { journey: 'express' } },
   },
   {
+    id: 'RU-group-offer',
+    summary: 'Propose l’offre duo quand le client est, ou se dit, accompagné.',
+    levels: ['content'],
+    axis: 'user',
+    priority: 210,
+    when: {
+      all: [
+        { fact: 'device', op: 'eq', value: 'kiosk' },
+        { fact: 'party', op: 'eq', value: 'accompanied' },
+      ],
+    },
+    patch: { content: { groupOffer: 'duo' } },
+  },
+  {
     id: 'RA1',
     summary: 'Contraste élevé demandé : accessibilité prioritaire sur toute adaptation',
     levels: ['presentation'],

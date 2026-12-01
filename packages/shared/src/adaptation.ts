@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { OFFER_IDS, type OfferId } from './catalog';
 import { localeSchema } from './schemas';
 import type { Locale } from './locale';
 
@@ -33,6 +34,8 @@ export interface UiConfig {
     showRetrievedBanner: boolean;
     restartOffer: boolean;
     showWherePayGuide: boolean;
+    /** Offre à plusieurs à proposer à l'écran de paiement. */
+    groupOffer: OfferId | null;
   };
   presentation: {
     density: 'standard' | 'comfortable';
@@ -63,6 +66,7 @@ export const FACT_NAMES = [
   'guidanceMode',
   'helpAnswer',
   'pace',
+  'party',
   'helpRequested',
   'highContrast',
   'handoverReceived',
@@ -103,6 +107,7 @@ const contentShape = {
   showRetrievedBanner: z.boolean(),
   restartOffer: z.boolean(),
   showWherePayGuide: z.boolean(),
+  groupOffer: z.enum(OFFER_IDS).nullable(),
 };
 const presentationShape = {
   density: z.enum(['standard', 'comfortable']),

@@ -1,7 +1,7 @@
-import { cartItemCount, cartTotals } from '../../domain/cart/cart';
+import { cartItemCount } from '../../domain/cart/cart';
 import { formatPrice } from '../../shared/format';
-import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
+import { useOrderTotals } from '../hooks/useOrderTotals';
 import { Button } from '../shared/Button';
 
 export type ResumeChoice = 'merge' | 'replace';
@@ -17,7 +17,7 @@ interface Props {
  */
 export function ResumeChoiceDialog({ onChoose, onCancel }: Props) {
   const { state, t } = useSession();
-  const catalog = useCatalog();
+  const { totals } = useOrderTotals();
   return (
     <div
       className="k-overlay"
@@ -34,7 +34,7 @@ export function ResumeChoiceDialog({ onChoose, onCancel }: Props) {
         <p id="resume-description">
           {t('resume.body', {
             count: cartItemCount(state.cart),
-            total: formatPrice(cartTotals(state.cart, catalog).totalCents, state.language),
+            total: formatPrice(totals.totalCents, state.language),
           })}
         </p>
         <Button variant="success" onClick={() => onChoose('merge')}>

@@ -1,8 +1,9 @@
 import {
   MAX_LINE_QUANTITY,
-  computeTotals,
+  computeOrderTotals,
   findUnavailableProducts,
   lineProductIds,
+  type OfferId,
   type OrderLine,
   type OrderLineInput,
   type Totals,
@@ -57,10 +58,15 @@ export function replaceLine(cart: OrderLine[], lineId: string, line: OrderLine):
   return cart.map((candidate) => (candidate.id === lineId ? line : candidate));
 }
 
-export function cartTotals(cart: OrderLine[], catalog: Catalog): Totals {
-  return computeTotals(
+export function cartTotals(
+  cart: OrderLine[],
+  catalog: Catalog,
+  offerId: OfferId | null = null,
+): Totals {
+  return computeOrderTotals(
     cart.filter((line) => isLineAvailable(line, catalog)),
     catalog.index,
+    offerId,
   );
 }
 
