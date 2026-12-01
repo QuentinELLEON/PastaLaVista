@@ -13,7 +13,8 @@ import { returnStateFrom } from './navigationState';
 /** Commande commencée sur le téléphone, reprise sur cette borne et pas encore payée. */
 export function useInProgressOrder(): DraftRef | null {
   const { state } = useSession();
-  const pending = state.retrievedFromPhone && !state.order && state.cart.length > 0;
+  const pending =
+    state.retrievedFromPhone && !state.order && (state.cart.length > 0 || state.resumingPhonePlate);
   return pending ? state.draft : null;
 }
 
@@ -43,12 +44,13 @@ export function InProgressCard() {
   const navigate = useNavigate();
   const location = useLocation();
   const totals = cartTotals(state.cart, catalog);
-  const titles = state.cart.map((line) => describeLine(line, catalog).title).join(' · ');
+  const titles = state.cart.map((line) => describeLine(line, catalog).title);
+  if (state.resumingPhonePlate) titles.push(t('phone.plateInProgress'));
 
   return (
     <section className="card k-in-progress" aria-labelledby="in-progress-title">
       <h2 id="in-progress-title">{t('pay.retrievedBanner')}</h2>
-      <p>{titles}</p>
+      <p>{titles.join(" · ")}</p>
       <NutritionBadge
         kcal={totals.kcal}
         proteinG={totals.proteinG}
@@ -58,7 +60,11 @@ export function InProgressCard() {
       <Button
         variant="primary"
         block
-        onClick={() => navigate(KIOSK_PATHS.pay, { state: returnStateFrom(location) })}
+        onClick={() =>
+          navigate(state.resumingPhonePlate ? KIOSK_PATHS.compose : KIOSK_PATHS.pay, {
+            state: returnStateFrom(location),
+          })
+        }
       >
         {t('inProgress.finish')}
       </Button>

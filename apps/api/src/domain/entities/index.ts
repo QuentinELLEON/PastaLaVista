@@ -7,6 +7,7 @@ import type {
   OrderMode,
   PaymentMethod,
   ProductDietaryData,
+  PlateInProgress,
   ProductKind,
   TranslatedText,
 } from '@pastalavista/shared';
@@ -70,6 +71,8 @@ export interface OrderDraft {
   customerId: string | null;
   kioskId: string | null;
   lines: OrderLine[];
+  plateInProgress?: PlateInProgress | null;
+  revision?: number;
   createdAt: string;
   updatedAt: string;
   expiresAt: string;

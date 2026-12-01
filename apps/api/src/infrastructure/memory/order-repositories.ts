@@ -36,11 +36,18 @@ export class MemoryOrderDraftRepository implements OrderDraftRepository {
     return row ? copy(row) : null;
   }
 
-  async update(draft: OrderDraft, expectedStatus: DraftStatus): Promise<OrderDraft | null> {
+  async update(
+    draft: OrderDraft,
+    expectedStatus: DraftStatus,
+    expectedRevision?: number,
+  ): Promise<OrderDraft | null> {
     const current = this.rows.get(draft.id);
     if (!current || current.status !== expectedStatus) return null;
-    this.rows.set(draft.id, copy(draft));
-    return copy(draft);
+    const revision = current.revision ?? 0;
+    if (expectedRevision !== undefined && revision !== expectedRevision) return null;
+    const next = { ...draft, revision: revision + 1 };
+    this.rows.set(draft.id, copy(next));
+    return copy(next);
   }
 }
 

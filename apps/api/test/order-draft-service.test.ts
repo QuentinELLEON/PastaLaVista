@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { PlateInProgress } from '@pastalavista/shared';
 import { DomainError } from '../src/domain/errors';
 import {
   TTL_MINUTES,
@@ -29,8 +30,78 @@ describe('OrderDraftService', () => {
 
   it('calcule les totaux côté serveur (usuelle de Jérémy = 10,00 €)', async () => {
     const draft = await ctx.container.drafts.create(phoneDraft());
-    const totals = await ctx.container.drafts.totalsOf(draft.lines);
+    const { totals } = await ctx.container.drafts.toDto(draft);
     expect(totals.totalCents).toBe(1000);
+  });
+
+  it('transmet une assiette seule, sans autoriser le paiement avant sa validation', async () => {
+    const plateInProgress: PlateInProgress = {
+      step: 'sauce',
+      plate: { pastaId: 'pasta-penne', sauceId: null, extraXl: true, toppings: {}, extras: {} },
+    };
+    const drafts = ctx.container.drafts;
+    const draft = await drafts.create(phoneDraft({ lines: [], plateInProgress }));
+    const retrieved = await drafts.retrieve({ code: draft.code, kioskId: 'kiosk-01' });
+    expect(await drafts.toDto(retrieved)).toMatchObject({
+      lines: [],
+      plateInProgress,
+      totals: { totalCents: 0 },
+    });
+    const pay = () =>
+      ctx.container.payments.pay(draft.id, draft.token, {
+        kioskId: 'kiosk-01',
+        method: 'card',
+        useSavedCard: false,
+      });
+    await expectCode(pay(), 'VALIDATION_ERROR');
+    await drafts.update(draft.id, draft.token, {
+      mode: 'dine-in',
+      locale: 'fr',
+      lines: USUAL_LINES,
+    });
+    await expectCode(pay(), 'VALIDATION_ERROR');
+    expect(await ctx.container.kitchen.listTickets()).toHaveLength(0);
+    await drafts.update(draft.id, draft.token, {
+      mode: 'dine-in',
+      locale: 'fr',
+      lines: USUAL_LINES,
+      plateInProgress: null,
+    });
+    expect((await pay()).order.totalCents).toBe(1000);
+  });
+
+  it('conserve une ligne dont le produit a disparu et bloque son paiement', async () => {
+    let available = true;
+    ctx = buildTestContext({
+      transform: (repos) => ({
+        ...repos,
+        products: {
+          findById: (id) => repos.products.findById(id),
+          list: async () =>
+            (await repos.products.list()).filter(({ id }) => available || id !== 'pasta-penne'),
+        },
+      }),
+    });
+    const draft = await ctx.container.drafts.create(phoneDraft());
+    available = false;
+    const retrieved = await ctx.container.drafts.retrieve({
+      code: draft.code,
+      kioskId: 'kiosk-01',
+    });
+    expect(await ctx.container.drafts.toDto(retrieved)).toMatchObject({
+      lines: draft.lines,
+      unavailableProductIds: ['pasta-penne'],
+      totals: { totalCents: 0 },
+    });
+    await expectCode(
+      ctx.container.payments.pay(draft.id, draft.token, {
+        kioskId: 'kiosk-01',
+        method: 'card',
+        useSavedCard: false,
+      }),
+      'UNKNOWN_PRODUCT',
+    );
+    expect(await ctx.container.kitchen.listTickets()).toHaveLength(0);
   });
 
   it('refuse un produit inconnu et un client inconnu', async () => {

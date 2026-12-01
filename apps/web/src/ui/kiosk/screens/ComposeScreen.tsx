@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
 import { formatPrice } from '../../../shared/format';
@@ -10,19 +10,34 @@ import { NutritionBadge } from '../../shared/NutritionBadge';
 import { PlateStepChoices } from '../../shared/PlateStepChoices';
 import { KioskLayout } from '../KioskLayout';
 import { CartDock, CategoryRail } from '../KioskParts';
+import { KIOSK_PATHS } from '../kioskPaths';
+import { readReturnState } from '../navigationState';
 
 /**
  * Composition de l'assiette sur la borne : tuiles en IHM standard, lignes larges avec kcal,
  * protéines et quantités en mode guidé. Même écran, même ossature, même état.
  */
 export function ComposeScreen() {
-  const { state, t } = useSession();
+  const { state, dispatch, t } = useSession();
   const config = useUiConfig();
   const catalog = useCatalog();
   const navigate = useNavigate();
+  const origin = readReturnState(useLocation().state);
   const composer = useComposer();
   useStepBoundary(`compose:${composer.step}`);
   const sectionRef = useSectionSensing(`compose:${composer.step}`);
+  const editing = state.editingLineId !== null;
+
+  function returnToPay() {
+    navigate(KIOSK_PATHS.pay, {
+      state: origin?.from === KIOSK_PATHS.pay ? origin.fromState : origin,
+    });
+  }
+
+  function cancelEdit() {
+    dispatch({ type: 'resetPlate' });
+    returnToPay();
+  }
 
   const entries = composer.steps.map((step, index) => ({
     id: step,
@@ -37,14 +52,16 @@ export function ComposeScreen() {
       return;
     }
     // Parcours guidé ou express : on enchaîne vers la vérification de la commande et le paiement
-    composer.finish(() =>
-      navigate(config.dialogue.journey === 'free' ? '/kiosk/menu' : '/kiosk/pay'),
-    );
+    composer.finish(() => {
+      if (editing || state.resumingPhonePlate) returnToPay();
+      else navigate(config.dialogue.journey === 'free' ? '/kiosk/menu' : '/kiosk/pay');
+    });
   }
 
   function back() {
-    if (composer.index === 0) navigate('/kiosk/menu');
-    else composer.previous();
+    if (composer.index > 0) composer.previous();
+    else if (editing) cancelEdit();
+    else navigate(KIOSK_PATHS.menu);
   }
 
   const lines = composer.summary.map((line) => ({
@@ -94,7 +111,9 @@ export function ComposeScreen() {
             data-sense-condition={composer.missing ?? undefined}
             onClick={advance}
           >
-            {composer.isLast ? t('compose.finish') : t('compose.next')}
+            {composer.isLast
+              ? t(editing ? 'compose.saveChanges' : 'compose.finish')
+              : t('compose.next')}
           </Button>
         </CartDock>
       }
@@ -113,6 +132,15 @@ export function ComposeScreen() {
           <p className="k-subtitle">{t('compose.multi')}</p>
         ) : null}
       </div>
+      {composer.unavailable.length > 0 ? (
+        <section className="card k-stack" style={{ padding: 24 }}>
+          <p role="alert">
+            {t('compose.unavailable', { products: composer.unavailable.join(', ') })}
+          </p>
+          <Button onClick={composer.removeUnavailable}>{t('compose.removeUnavailable')}</Button>
+        </section>
+      ) : null}
+      {editing ? <Button onClick={cancelEdit}>{t('compose.cancelChanges')}</Button> : null}
       {composer.step === 'review' ? (
         <section
           className="card"

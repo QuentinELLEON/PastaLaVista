@@ -95,7 +95,7 @@ describe('sessionReducer', () => {
       INITIAL_SESSION,
       { type: 'patchPlate', patch: { pastaId: 'pasta-penne', sauceId: 'sauce-tomate' } },
       { type: 'setPlateStep', step: 'extras' },
-      { type: 'finishPlate', lineId: 'new' },
+      { type: 'finishPlate', lineId: 'new', catalog },
     );
     expect(next.cart).toHaveLength(1);
     expect(next.plate.pastaId).toBeNull();
@@ -105,17 +105,47 @@ describe('sessionReducer', () => {
   it('modifier une ligne remplace cette ligne (et non en ajoute une)', () => {
     const start = run(
       INITIAL_SESSION,
-      { type: 'addLine', line: plateLine },
+      { type: 'addLine', line: { ...plateLine, quantity: 2 } },
       { type: 'editLine', lineId: 'l1', catalog },
     );
     expect(start.plate.pastaId).toBe('pasta-penne');
     const done = run(
       start,
       { type: 'patchPlate', patch: { extraXl: true } },
-      { type: 'finishPlate', lineId: 'ignored' },
+      { type: 'finishPlate', lineId: 'ignored', catalog },
     );
     expect(done.cart).toHaveLength(1);
-    expect(done.cart[0]).toMatchObject({ id: 'l1', extraXl: true });
+    expect(done.cart[0]).toMatchObject({ id: 'l1', extraXl: true, quantity: 2 });
+  });
+
+  it('reprend la composition à chacune des étapes avec tous les choix', () => {
+    const plate = {
+      pastaId: 'pasta-penne',
+      sauceId: 'sauce-tomate',
+      extraXl: true,
+      toppings: { 'top-poulet': 2 },
+      extras: { 'extra-parmesan': 1 },
+    };
+    for (const step of ['pasta', 'sauce', 'toppings', 'extras', 'review'] as const) {
+      const next = run(INITIAL_SESSION, {
+        type: 'receiveDraft',
+        draft: { ...draft, lines: [], plateInProgress: { step, plate } },
+        token: 't',
+        customer: null,
+      });
+      expect(next).toMatchObject({ cart: [], plate, plateStep: step, resumingPhonePlate: true });
+    }
+  });
+
+  it('annuler la modification d’une ligne conserve le panier original', () => {
+    const next = run(
+      { ...INITIAL_SESSION, cart: [plateLine, kioskLine] },
+      { type: 'editLine', lineId: plateLine.id, catalog },
+      { type: 'patchPlate', patch: { extraXl: true } },
+      { type: 'resetPlate' },
+    );
+    expect(next.cart).toEqual([plateLine, kioskLine]);
+    expect(next.editingLineId).toBeNull();
   });
 
   it('l’état de composition survit à un changement de profil (réponse à l’aide, langue)', () => {

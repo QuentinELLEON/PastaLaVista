@@ -28,6 +28,46 @@ export interface OrderLine {
 
 export type OrderLineInput = Omit<OrderLine, 'id'>;
 
+export const PLATE_STEPS = ['pasta', 'sauce', 'toppings', 'extras'] as const;
+export const COMPOSE_STEPS = [...PLATE_STEPS, 'review'] as const;
+export type ComposeStep = (typeof COMPOSE_STEPS)[number];
+
+export interface PlateDraft {
+  pastaId: string | null;
+  extraXl: boolean;
+  sauceId: string | null;
+  toppings: Record<string, number>;
+  extras: Record<string, number>;
+}
+
+export interface PlateInProgress {
+  plate: PlateDraft;
+  step: ComposeStep;
+}
+
+export function hasPlateSelections(plate: PlateDraft): boolean {
+  return (
+    plate.pastaId !== null ||
+    plate.sauceId !== null ||
+    plate.extraXl ||
+    Object.keys(plate.toppings).length > 0 ||
+    Object.keys(plate.extras).length > 0
+  );
+}
+
+export function plateProductIds(plate: PlateDraft): string[] {
+  return [
+    plate.pastaId,
+    plate.sauceId,
+    ...Object.keys(plate.toppings),
+    ...Object.keys(plate.extras),
+  ].filter((id): id is string => id !== null);
+}
+
+export function lineProductIds(line: OrderLineInput): string[] {
+  return [line.productId, ...line.options.map(({ productId }) => productId)];
+}
+
 export interface Totals {
   totalCents: number;
   kcal: number;
@@ -44,6 +84,8 @@ export interface OrderDraftDto {
   customerId: string | null;
   kioskId: string | null;
   lines: OrderLine[];
+  plateInProgress?: PlateInProgress;
+  unavailableProductIds?: string[];
   totals: Totals;
   createdAt: string;
   updatedAt: string;

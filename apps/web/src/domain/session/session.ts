@@ -8,7 +8,14 @@ import type {
   OrderMode,
   PayDraftResponse,
 } from '@pastalavista/shared';
-import { addLine, addOptionToLine, replaceLine, setLineQuantity } from '../cart/cart';
+import {
+  addLine,
+  addOptionToLine,
+  isLineAvailable,
+  isSameLine,
+  replaceLine,
+  setLineQuantity,
+} from '../cart/cart';
 import {
   EMPTY_PLATE,
   lineToPlate,
@@ -42,8 +49,10 @@ export interface SessionState {
   plate: PlateDraft;
   plateStep: ComposeStep;
   editingLineId: string | null;
+  resumingPhonePlate: boolean;
   draft: DraftRef | null;
   retrievedFromPhone: boolean;
+  unavailableProductIds: string[];
   draftProblem: DraftProblem;
   order: PayDraftResponse | null;
   helpAnswer: HelpAnswer;
@@ -57,17 +66,23 @@ export interface SessionState {
   staffCalled: boolean;
 }
 
+const clearedPlate = {
+  plate: EMPTY_PLATE,
+  plateStep: 'pasta' as const,
+  editingLineId: null,
+  resumingPhonePlate: false,
+};
+
 export const INITIAL_SESSION: SessionState = {
   language: 'fr',
   mode: 'dine-in',
   customer: null,
   sessionToken: null,
   cart: [],
-  plate: EMPTY_PLATE,
-  plateStep: 'pasta',
-  editingLineId: null,
+  ...clearedPlate,
   draft: null,
   retrievedFromPhone: false,
+  unavailableProductIds: [],
   draftProblem: 'none',
   order: null,
   helpAnswer: 'none',
@@ -94,7 +109,7 @@ export type SessionAction =
   | { type: 'setPlateStep'; step: ComposeStep }
   | { type: 'editLine'; lineId: string; catalog: Catalog }
   | { type: 'startPlateFromLine'; line: OrderLine; catalog: Catalog }
-  | { type: 'finishPlate'; lineId: string }
+  | { type: 'finishPlate'; lineId: string; catalog: Catalog }
   | { type: 'resetPlate' }
   | { type: 'setDraft'; draft: DraftRef | null }
   | {
@@ -106,6 +121,7 @@ export type SessionAction =
       merge?: boolean;
     }
   | { type: 'setDraftProblem'; problem: DraftProblem }
+  | { type: 'markUnavailableProduct'; productId: string }
   | { type: 'setOrder'; order: PayDraftResponse }
   | { type: 'answerHelp'; answer: HelpAnswer }
   | { type: 'requestHelp'; requested: boolean }
@@ -183,30 +199,66 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     case 'finishPlate': {
       const line = plateToLine(state.plate, action.lineId);
       if (!line) return state;
-      const cart = state.editingLineId
-        ? replaceLine(state.cart, state.editingLineId, { ...line, id: state.editingLineId })
-        : addLine(state.cart, line);
-      return { ...state, cart, plate: EMPTY_PLATE, plateStep: 'pasta', editingLineId: null };
+      const original = state.cart.find(({ id }) => id === state.editingLineId);
+      if (state.editingLineId && !original) return state;
+      let cart = state.cart;
+      if (original) {
+        const originalPlate = plateToLine(lineToPlate(original, action.catalog), original.id);
+        if (
+          !isLineAvailable(original, action.catalog) ||
+          !originalPlate ||
+          !isSameLine(originalPlate, line)
+        ) {
+          cart = replaceLine(cart, original.id, {
+            ...line,
+            id: original.id,
+            quantity: original.quantity,
+          });
+        }
+      } else {
+        cart = addLine(cart, line);
+      }
+      return { ...state, cart, ...clearedPlate };
     }
     case 'resetPlate':
-      return { ...state, plate: EMPTY_PLATE, plateStep: 'pasta', editingLineId: null };
+      return { ...state, ...clearedPlate };
     case 'setDraft':
       return { ...state, draft: action.draft };
-    case 'receiveDraft':
+    case 'receiveDraft': {
+      const { plateInProgress } = action.draft;
+      const keepLocalPlate = action.merge && state.draft?.id === action.draft.id;
       // La commande du téléphone remplace le panier de la borne, ou s'y ajoute si le client l'a choisi ;
       // le tout sera payé en une fois sous le code du téléphone
       return {
         ...state,
+        ...(!keepLocalPlate && {
+          ...clearedPlate,
+          plate: plateInProgress?.plate ?? EMPTY_PLATE,
+          plateStep: plateInProgress?.step ?? 'pasta',
+          resumingPhonePlate: !!plateInProgress,
+        }),
         cart: receivedCart(state, action.draft, action.merge ?? false),
         mode: action.draft.mode,
         language: action.draft.locale,
         customer: action.customer ?? state.customer,
         draft: draftRef(action.draft, action.token),
         retrievedFromPhone: true,
+        unavailableProductIds: [
+          ...new Set([
+            ...state.unavailableProductIds,
+            ...(action.draft.unavailableProductIds ?? []),
+          ]),
+        ],
         draftProblem: 'none',
       };
+    }
     case 'setDraftProblem':
       return { ...state, draftProblem: action.problem };
+    case 'markUnavailableProduct':
+      return {
+        ...state,
+        unavailableProductIds: [...new Set([...state.unavailableProductIds, action.productId])],
+      };
     case 'setOrder':
       return { ...state, order: action.order };
     case 'answerHelp':

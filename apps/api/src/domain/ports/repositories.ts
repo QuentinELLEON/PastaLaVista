@@ -46,9 +46,14 @@ export interface OrderDraftRepository {
   /**
    * Remplace le brouillon seulement si son statut stocké vaut `expectedStatus`
    * (verrou optimiste : empêche deux bornes de récupérer ou de payer le même brouillon).
-   * Renvoie null si le statut a changé entre-temps ou si le brouillon n'existe pas.
+   * La révision permet de refuser aussi une modification qui conserve le statut.
+   * Renvoie null si le brouillon n'existe pas ou si le statut ou la révision ont changé.
    */
-  update(draft: OrderDraft, expectedStatus: DraftStatus): Promise<OrderDraft | null>;
+  update(
+    draft: OrderDraft,
+    expectedStatus: DraftStatus,
+    expectedRevision?: number,
+  ): Promise<OrderDraft | null>;
 }
 
 export interface OrderRepository {

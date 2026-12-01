@@ -1,25 +1,19 @@
 import {
+  PLATE_STEPS,
   XL_SURCHARGE_CENTS,
   computeTotals,
+  findUnavailableProducts,
+  plateProductIds,
   type OrderLine,
   type OrderLineOption,
+  type PlateDraft,
   type Totals,
 } from '@pastalavista/shared';
 import type { Catalog } from '../catalog/catalog';
 
-export const PLATE_STEPS = ['pasta', 'sauce', 'toppings', 'extras'] as const;
+export { PLATE_STEPS };
+export type { ComposeStep, PlateDraft } from '@pastalavista/shared';
 export type PlateStep = (typeof PLATE_STEPS)[number];
-/** Étape de vérification en plus, ajoutée par le parcours guidé (confirmation à chaque étape). */
-export type ComposeStep = PlateStep | 'review';
-
-/** Assiette en cours de composition (état conservé quand l'IHM s'adapte). */
-export interface PlateDraft {
-  pastaId: string | null;
-  extraXl: boolean;
-  sauceId: string | null;
-  toppings: Record<string, number>;
-  extras: Record<string, number>;
-}
 
 export const EMPTY_PLATE: PlateDraft = {
   pastaId: null,
@@ -31,6 +25,24 @@ export const EMPTY_PLATE: PlateDraft = {
 
 export function isPlateComplete(plate: PlateDraft): boolean {
   return plate.pastaId !== null && plate.sauceId !== null;
+}
+
+export function unavailablePlateProducts(plate: PlateDraft, catalog: Catalog): string[] {
+  return findUnavailableProducts(plateProductIds(plate), catalog.index);
+}
+
+export function removeUnavailablePlateProducts(plate: PlateDraft, catalog: Catalog): PlateDraft {
+  const { pastaId, sauceId, toppings, extras } = plate;
+  const isAvailable = (id: string | null) => id !== null && catalog.byId.has(id);
+  const availableOptions = (options: Record<string, number>) =>
+    Object.fromEntries(Object.entries(options).filter(([id]) => isAvailable(id)));
+  return {
+    ...plate,
+    pastaId: isAvailable(pastaId) ? pastaId : null,
+    sauceId: isAvailable(sauceId) ? sauceId : null,
+    toppings: availableOptions(toppings),
+    extras: availableOptions(extras),
+  };
 }
 
 function toOptions(quantities: Record<string, number>): OrderLineOption[] {
@@ -56,6 +68,9 @@ export function plateToLine(plate: PlateDraft, lineId: string): OrderLine | null
 
 /** Totaux (prix, kcal, protéines) de l'assiette en cours, vides tant qu'il manque des pâtes. */
 export function plateTotals(plate: PlateDraft, catalog: Catalog): Totals {
+  if (unavailablePlateProducts(plate, catalog).length > 0) {
+    return { totalCents: 0, kcal: 0, proteinG: 0 };
+  }
   if (plate.pastaId === null) return { totalCents: 0, kcal: 0, proteinG: 0 };
   const partial: OrderLine = {
     id: 'preview',
@@ -78,13 +93,17 @@ export function lineToPlate(line: OrderLine, catalog: Catalog): PlateDraft {
   const base = catalog.byId.get(line.productId);
   const expanded =
     base?.kind === 'composition' ? [...base.compositionItems, ...line.options] : parts;
+  if (!base && line.options.length > 0) plate.pastaId = line.productId;
   for (const part of expanded) {
     const product = catalog.byId.get(part.productId);
     if (!product) continue;
     if (product.kind === 'pasta') plate.pastaId = product.id;
     else if (product.kind === 'sauce') plate.sauceId = product.id;
-    else if (product.kind === 'topping') plate.toppings[product.id] = part.quantity;
-    else if (product.kind === 'extra') plate.extras[product.id] = part.quantity;
+    else if (product.kind === 'topping') {
+      plate.toppings[product.id] = (plate.toppings[product.id] ?? 0) + part.quantity;
+    } else if (product.kind === 'extra') {
+      plate.extras[product.id] = (plate.extras[product.id] ?? 0) + part.quantity;
+    }
   }
   plate.extraXl = line.extraXl;
   return plate;

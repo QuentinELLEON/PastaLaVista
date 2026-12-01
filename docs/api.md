@@ -63,8 +63,8 @@ Cycle : `draft` → `retrieved` → `paid` → `sent-to-kitchen`, ou `expired`. 
 
 | Endpoint | Description |
 |---|---|
-| `POST /order-drafts` | Crée un brouillon `{ origin: "smartphone"\|"kiosk", mode, locale, customerId?, kioskId?, lines }` → `201 { draft, token }`. Sur smartphone : statut `draft`, code `PL-xxxx`, **jeton à usage unique**. Sur borne : directement `retrieved` (`kioskId` obligatoire) |
-| `PUT /order-drafts/:id` (`x-draft-token`) | Modifie `{ mode, locale, lines }` tant que le brouillon est `draft` ou `retrieved` |
+| `POST /order-drafts` | Crée un brouillon `{ origin: "smartphone"\|"kiosk", mode, locale, customerId?, kioskId?, lines, plateInProgress? }` → `201 { draft, token }`. Sur smartphone : statut `draft`, code `PL-xxxx`, **jeton à usage unique**. Sur borne : directement `retrieved` (`kioskId` obligatoire) |
+| `PUT /order-drafts/:id` (`x-draft-token`) | Modifie `{ mode, locale, lines, plateInProgress? }` tant que le brouillon est `draft` ou `retrieved`. Omettre `plateInProgress` le conserve. Envoyer `null` l'efface. |
 | `GET /order-drafts/:id` (`x-draft-token`) | Relit le brouillon |
 | `POST /order-drafts/retrieve` | **La borne** présente un jeton ou un code : `{ kioskId, token }` ou `{ kioskId, code }` → `{ draft, token, customer }`. Le brouillon passe à `retrieved` et se lie à la borne. La même borne peut le relire ; une autre reçoit `DRAFT_ALREADY_RETRIEVED` |
 | `POST /order-drafts/:id/pay` (`x-draft-token`) | Paiement **simulé**, borne uniquement : `{ kioskId, method: "card"\|"mobile"\|"cash", useSavedCard? }` → `{ order, payment, ticket }` |
@@ -72,6 +72,10 @@ Cycle : `draft` → `retrieved` → `paid` → `sent-to-kitchen`, ou `expired`. 
 `lines[]` : `{ productId, quantity, extraXl, options: [{ productId, quantity }] }`. Le prix et la nutrition sont recalculés côté serveur (`draft.totals`).
 
 Règles : un brouillon jamais présenté à une borne ne peut pas être payé (`DRAFT_NOT_RETRIEVED` : pas de paiement sur smartphone) ; **rien n'est envoyé en cuisine avant le paiement** ; un brouillon payé ou expiré est refusé explicitement.
+
+`plateInProgress` contient `step` (`pasta`, `sauce`, `toppings`, `extras` ou `review`) et `plate` (`pastaId`, `sauceId`, `extraXl`, `toppings`, `extras`). Les identifiants de pâtes et de sauce peuvent être `null`. `toppings` et `extras` associent des identifiants de produits à leurs quantités. `lines` peut être vide si l'assiette contient une sélection. Le serveur refuse le paiement tant qu'une assiette est en cours ou que le panier est vide.
+
+Le serveur recalcule les montants au paiement. Si un produit du brouillon a disparu, `unavailableProductIds` indique les références manquantes. Le brouillon conserve les lignes concernées et son total exclut leurs montants. Le paiement reste bloqué jusqu'à leur correction ou leur retrait.
 
 ## Cuisine
 

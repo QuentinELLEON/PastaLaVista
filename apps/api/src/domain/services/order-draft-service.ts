@@ -1,13 +1,16 @@
 import {
   computeTotals,
+  findUnavailableProducts,
+  lineProductIds,
   normalizeDraftCode,
-  UnknownProductError,
+  plateProductIds,
   type CreateDraftRequest,
   type OrderDraftDto,
   type OrderLine,
   type OrderLineInput,
+  type PlateInProgress,
+  type ProductKind,
   type RetrieveDraftRequest,
-  type Totals,
   type UpdateDraftRequest,
 } from '@pastalavista/shared';
 import type { OrderDraft } from '../entities';
@@ -51,7 +54,7 @@ export class OrderDraftService {
     if (input.customerId && !(await customers.findById(input.customerId))) {
       throw new DomainError('CUSTOMER_NOT_FOUND', 'Client introuvable.');
     }
-    await this.totalsFor(input.lines);
+    await this.validateContents(input.lines, input.plateInProgress);
 
     const now = clock.now();
     const isKiosk = input.origin === 'kiosk';
@@ -68,6 +71,7 @@ export class OrderDraftService {
         customerId: input.customerId,
         kioskId: input.kioskId ?? null,
         lines: this.withIds(input.lines),
+        plateInProgress: input.plateInProgress ?? null,
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
         expiresAt: this.expiryFrom(now),
@@ -98,7 +102,9 @@ export class OrderDraftService {
     const { lifecycle, clock, drafts } = this.deps;
     const current = await lifecycle.expireIfNeeded(await this.loadWithToken(id, token));
     lifecycle.assertUsable(current);
-    await this.totalsFor(input.lines);
+    const plateInProgress =
+      input.plateInProgress === undefined ? current.plateInProgress : input.plateInProgress;
+    await this.validateContents(input.lines, plateInProgress);
 
     const now = clock.now();
     const next: OrderDraft = {
@@ -106,11 +112,12 @@ export class OrderDraftService {
       mode: input.mode,
       locale: input.locale,
       lines: this.withIds(input.lines),
+      plateInProgress: plateInProgress ?? null,
       updatedAt: now.toISOString(),
       // Délai glissant tant que le client prépare sur son smartphone ; fixe une fois à la borne
       expiresAt: current.status === 'draft' ? this.expiryFrom(now) : current.expiresAt,
     };
-    const saved = await drafts.update(next, current.status);
+    const saved = await drafts.update(next, current.status, current.revision ?? 0);
     if (!saved) throw new DomainError('CONCURRENT_UPDATE', 'La commande a changé, rechargez-la.');
     return saved;
   }
@@ -141,17 +148,25 @@ export class OrderDraftService {
       retrievedAt: now,
       updatedAt: now,
     };
-    const saved = await drafts.update(next, 'draft');
+    const saved = await drafts.update(next, 'draft', draft.revision ?? 0);
     if (!saved)
       throw new DomainError('CONCURRENT_UPDATE', 'La commande vient d’être récupérée ailleurs.');
     return saved;
   }
 
-  async totalsOf(lines: OrderLineInput[]): Promise<Totals> {
-    return this.totalsFor(lines);
-  }
-
-  toDto(draft: OrderDraft, totals: Totals): OrderDraftDto {
+  async toDto(draft: OrderDraft): Promise<OrderDraftDto> {
+    const products = await this.deps.catalog.pricingIndex();
+    const unavailable = new Set<string>();
+    const availableLines = draft.lines.filter((line) => {
+      const missing = findUnavailableProducts(lineProductIds(line), products);
+      missing.forEach((id) => unavailable.add(id));
+      return missing.length === 0;
+    });
+    if (draft.plateInProgress) {
+      findUnavailableProducts(plateProductIds(draft.plateInProgress.plate), products).forEach(
+        (id) => unavailable.add(id),
+      );
+    }
     return {
       id: draft.id,
       code: draft.code,
@@ -162,7 +177,9 @@ export class OrderDraftService {
       customerId: draft.customerId,
       kioskId: draft.kioskId,
       lines: draft.lines,
-      totals,
+      ...(draft.plateInProgress ? { plateInProgress: draft.plateInProgress } : {}),
+      totals: computeTotals(availableLines, products),
+      ...(unavailable.size ? { unavailableProductIds: [...unavailable] } : {}),
       createdAt: draft.createdAt,
       updatedAt: draft.updatedAt,
       expiresAt: draft.expiresAt,
@@ -188,14 +205,31 @@ export class OrderDraftService {
     if (!kiosk || !kiosk.active) throw new DomainError('KIOSK_NOT_FOUND', 'Borne inconnue.');
   }
 
-  private async totalsFor(lines: OrderLineInput[]): Promise<Totals> {
-    try {
-      return computeTotals(lines, await this.deps.catalog.pricingIndex());
-    } catch (error) {
-      if (error instanceof UnknownProductError) {
-        throw new DomainError('UNKNOWN_PRODUCT', error.message, { productId: error.productId });
+  private async validateContents(
+    lines: OrderLineInput[],
+    pending: PlateInProgress | null | undefined,
+  ): Promise<void> {
+    if (lines.length === 0 && !pending) {
+      throw new DomainError('VALIDATION_ERROR', 'Commande vide.');
+    }
+    const products = await this.deps.catalog.pricingIndex();
+    const unavailable = findUnavailableProducts(lines.flatMap(lineProductIds), products)[0];
+    if (unavailable !== undefined) throw unknownProduct(unavailable);
+    if (!pending) return;
+    const { pastaId, sauceId, toppings, extras } = pending.plate;
+    const choices: [string | null, ProductKind][] = [
+      [pastaId, 'pasta'],
+      [sauceId, 'sauce'],
+      ...Object.keys(toppings).map((id): [string, ProductKind] => [id, 'topping']),
+      ...Object.keys(extras).map((id): [string, ProductKind] => [id, 'extra']),
+    ];
+    for (const [productId, kind] of choices) {
+      if (productId === null) continue;
+      const product = products.get(productId);
+      if (!product) throw unknownProduct(productId);
+      if (product.kind !== kind) {
+        throw new DomainError('VALIDATION_ERROR', 'Produit incompatible avec l’assiette en cours.');
       }
-      throw error;
     }
   }
 
@@ -210,4 +244,8 @@ export class OrderDraftService {
   private expiryFrom(now: Date): string {
     return new Date(now.getTime() + this.deps.policy.ttlMinutes * MS_PER_MINUTE).toISOString();
   }
+}
+
+function unknownProduct(productId: string): DomainError {
+  return new DomainError('UNKNOWN_PRODUCT', `Produit inconnu : ${productId}`, { productId });
 }

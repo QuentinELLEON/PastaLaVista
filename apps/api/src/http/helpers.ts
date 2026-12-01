@@ -26,8 +26,8 @@ export function bearerToken(request: FastifyRequest): string | undefined {
   return header?.startsWith(BEARER_PREFIX) ? header.slice(BEARER_PREFIX.length) : undefined;
 }
 
-export async function draftToDto(container: Container, draft: OrderDraft): Promise<OrderDraftDto> {
-  return container.drafts.toDto(draft, await container.drafts.totalsOf(draft.lines));
+export function draftToDto(container: Container, draft: OrderDraft): Promise<OrderDraftDto> {
+  return container.drafts.toDto(draft);
 }
 
 export function orderToDto(order: Order): OrderDto {

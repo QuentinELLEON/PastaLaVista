@@ -106,11 +106,45 @@ export function runRepositoryContracts(name: string, factory: RepositoriesFactor
       expect(await orderDrafts.update(draft({ id: 'inconnu' }), 'draft')).toBeNull();
     });
 
+    it('brouillons : refuse un paiement si les lignes ont changé entre-temps', async () => {
+      const { orderDrafts } = await factory();
+      const retrieved = await orderDrafts.create(draft({ status: 'retrieved' }));
+      await orderDrafts.update(
+        { ...retrieved, mode: 'takeaway' },
+        'retrieved',
+        retrieved.revision ?? 0,
+      );
+      expect(
+        await orderDrafts.update(
+          { ...retrieved, status: 'paid' },
+          'retrieved',
+          retrieved.revision ?? 0,
+        ),
+      ).toBeNull();
+    });
+
     it('brouillons : les objets renvoyés sont des copies', async () => {
       const { orderDrafts } = await factory();
       const created = await orderDrafts.create(draft());
       created.lines.length = 0;
       expect((await orderDrafts.findById('draft-1'))?.lines).toHaveLength(1);
+    });
+
+    it('brouillons : conserve une assiette en cours sans lignes de commande', async () => {
+      const { orderDrafts } = await factory();
+      const plateInProgress = {
+        step: 'extras' as const,
+        plate: {
+          pastaId: 'pasta-penne',
+          sauceId: 'sauce-tomate',
+          extraXl: true,
+          toppings: { 'top-poulet': 2 },
+          extras: {},
+        },
+      };
+      const created = await orderDrafts.create(draft({ lines: [], plateInProgress }));
+      if (created.plateInProgress) created.plateInProgress.plate.toppings['top-poulet'] = 1;
+      expect(await orderDrafts.findByCode('PL-1111')).toMatchObject({ lines: [], plateInProgress });
     });
 
     it('commandes : numéros séquentiels, comptage par client', async () => {

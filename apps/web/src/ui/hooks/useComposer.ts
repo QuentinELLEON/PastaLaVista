@@ -6,7 +6,9 @@ import {
   isPlateComplete,
   plateToLine,
   plateTotals,
+  removeUnavailablePlateProducts,
   summarizePlate,
+  unavailablePlateProducts,
   type ComposeStep,
   type PlateDraft,
 } from '../../domain/cart/plate';
@@ -26,9 +28,10 @@ export function useComposer() {
   const catalog = useCatalog();
   const guard = useDietaryGuard(catalog);
 
-  const steps: ComposeStep[] = config.dialogue.confirmEachStep
-    ? [...PLATE_STEPS, 'review']
-    : [...PLATE_STEPS];
+  const steps: ComposeStep[] =
+    config.dialogue.confirmEachStep || (state.resumingPhonePlate && state.plateStep === 'review')
+      ? [...PLATE_STEPS, 'review']
+      : [...PLATE_STEPS];
   // Si le profil change pendant la composition, l'étape courante reste valide (repli sur la dernière étape)
   const step: ComposeStep = steps.includes(state.plateStep)
     ? state.plateStep
@@ -36,6 +39,7 @@ export function useComposer() {
   useAffinityStepBoundary(step);
   const index = steps.indexOf(step);
   const isLast = index === steps.length - 1;
+  const unavailable = unavailablePlateProducts(state.plate, catalog);
 
   const canProceed =
     step === 'pasta'
@@ -43,10 +47,10 @@ export function useComposer() {
       : step === 'sauce'
         ? state.plate.sauceId !== null
         : true;
-  const canFinish = isPlateComplete(state.plate);
+  const canFinish = isPlateComplete(state.plate) && unavailable.length === 0;
   const advanceDisabled = isLast ? !canFinish : !canProceed;
   // Ce qui manque pour avancer, à expliquer si le client insiste sur le bouton inactif
-  const missing: DisabledCondition | null = !advanceDisabled
+  const missing: DisabledCondition | null = !advanceDisabled || unavailable.length > 0
     ? null
     : state.plate.pastaId === null
       ? 'choose-pasta'
@@ -64,7 +68,7 @@ export function useComposer() {
     const line = plateToLine(state.plate, newLineId());
     if (line)
       guard([line], () => {
-        dispatch({ type: 'finishPlate', lineId: line.id });
+        dispatch({ type: 'finishPlate', lineId: line.id, catalog });
         onAdded();
       });
   }
@@ -81,6 +85,8 @@ export function useComposer() {
     missing,
     totals: plateTotals(state.plate, catalog),
     summary: summarizePlate(state.plate, catalog),
+    unavailable,
+    removeUnavailable: () => patch(removeUnavailablePlateProducts(state.plate, catalog)),
     goTo,
     patch,
     finish,

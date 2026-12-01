@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { CreateDraftRequest, PaymentMethod } from '@pastalavista/shared';
+import {
+  hasPlateSelections,
+  type CreateDraftRequest,
+  type PaymentMethod,
+} from '@pastalavista/shared';
 import { cartToInputs } from '../../domain/cart/cart';
 import { ApiError } from '../../services/apiClient';
 import { authApi, orderApi } from '../../services/api';
@@ -9,6 +13,7 @@ import { getKioskId } from '../../shared/kioskId';
 import { useSession } from '../../state/SessionProvider';
 import type { DictionaryKey } from '../../i18n';
 import type { ResumeChoice } from './ResumeChoiceDialog';
+import { KIOSK_PATHS } from './kioskPaths';
 
 type LoginStatus = 'creating' | 'pending' | 'authenticated' | 'error';
 
@@ -104,7 +109,11 @@ export function useRetrieveDraft() {
           ...input,
         });
         dispatch({ type: 'receiveDraft', draft, token, customer: customer ?? null, merge });
-        navigate('/kiosk/pay');
+        const resuming =
+          merge && state.draft?.id === draft.id
+            ? state.resumingPhonePlate
+            : !!draft.plateInProgress;
+        navigate(resuming ? KIOSK_PATHS.compose : KIOSK_PATHS.pay);
       } catch (cause) {
         const code = cause instanceof ApiError ? cause.code : '';
         setError(t(RETRIEVE_ERRORS[code] ?? 'retrieve.generic'));
@@ -115,10 +124,11 @@ export function useRetrieveDraft() {
         setBusy(false);
       }
     },
-    [dispatch, navigate, t],
+    [dispatch, navigate, state.draft?.id, state.resumingPhonePlate, t],
   );
 
-  const hasCart = state.cart.length > 0;
+  const hasLocalPlate = hasPlateSelections(state.plate);
+  const hasCart = state.cart.length > 0 || hasLocalPlate;
   const retrieve = useCallback(
     async (input: RetrieveInput) => {
       if (hasCart) setPending(input);
@@ -130,6 +140,10 @@ export function useRetrieveDraft() {
   const choose = (choice: ResumeChoice) => {
     const input = pending;
     setPending(null);
+    if (choice === 'merge' && hasLocalPlate) {
+      setError(t('retrieve.finishLocalPlate'));
+      return;
+    }
     if (input) void load(input, choice === 'merge');
   };
 
@@ -152,11 +166,17 @@ export function useCheckout() {
 
   const pay = useCallback(
     async (method: PaymentMethod, useSavedCard: boolean) => {
+      if (state.resumingPhonePlate) return;
       setBusy(true);
       setError(null);
       try {
         const kioskId = getKioskId();
-        const body = { mode: state.mode, locale: state.language, lines: cartToInputs(state.cart) };
+        const body = {
+          mode: state.mode,
+          locale: state.language,
+          lines: cartToInputs(state.cart),
+          plateInProgress: null,
+        };
         let draft = state.draft;
         if (draft) {
           await orderApi.updateDraft(draft.id, draft.token, body);
@@ -185,6 +205,19 @@ export function useCheckout() {
         if (code === 'DRAFT_EXPIRED') dispatch({ type: 'setDraftProblem', problem: 'expired' });
         if (code === 'DRAFT_ALREADY_PAID')
           dispatch({ type: 'setDraftProblem', problem: 'already-paid' });
+        if (cause instanceof ApiError && code === 'UNKNOWN_PRODUCT') {
+          const { details } = cause;
+          if (
+            details &&
+            typeof details === 'object' &&
+            'productId' in details &&
+            typeof details.productId === 'string'
+          ) {
+            dispatch({ type: 'markUnavailableProduct', productId: details.productId });
+          }
+          setError(t('pay.unavailable'));
+          return;
+        }
         setError(t('pay.failed', { message: cause instanceof Error ? cause.message : '' }));
       } finally {
         setBusy(false);

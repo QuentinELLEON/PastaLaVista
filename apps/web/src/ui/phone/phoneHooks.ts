@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { hasPlateSelections } from '@pastalavista/shared';
 import { cartToInputs } from '../../domain/cart/cart';
 import { rememberTicketForDev } from '../../dev/Simulators';
 import { ApiError } from '../../services/apiClient';
@@ -45,7 +46,14 @@ export function usePhoneDraft() {
   const save = useCallback(async () => {
     setBusy(true);
     setError(null);
-    const body = { mode: state.mode, locale: state.language, lines: cartToInputs(state.cart) };
+    const body = {
+      mode: state.mode,
+      locale: state.language,
+      lines: cartToInputs(state.cart),
+      plateInProgress: hasPlateSelections(state.plate)
+        ? { plate: state.plate, step: state.plateStep }
+        : null,
+    };
     try {
       let current = state.draft;
       if (current) {

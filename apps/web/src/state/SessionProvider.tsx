@@ -27,7 +27,7 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 /** Seuls ces champs survivent à un rechargement du smartphone (le jeton du brouillon en fait partie). */
 type PersistedSession = Pick<
   SessionState,
-  'language' | 'mode' | 'customer' | 'sessionToken' | 'cart' | 'draft'
+  'language' | 'mode' | 'customer' | 'sessionToken' | 'cart' | 'draft' | 'plate' | 'plateStep'
 >;
 
 function loadPersisted(storageKey: string | null): SessionState {
@@ -41,11 +41,11 @@ function loadPersisted(storageKey: string | null): SessionState {
 }
 
 function persist(storageKey: string, state: SessionState): void {
-  const { language, mode, customer, sessionToken, cart, draft } = state;
+  const { language, mode, customer, sessionToken, cart, draft, plate, plateStep } = state;
   try {
     window.sessionStorage.setItem(
       storageKey,
-      JSON.stringify({ language, mode, customer, sessionToken, cart, draft }),
+      JSON.stringify({ language, mode, customer, sessionToken, cart, draft, plate, plateStep }),
     );
   } catch {
     // Stockage indisponible (navigation privée) : l'application fonctionne sans persistance

@@ -6,6 +6,7 @@ export class ApiError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    public readonly details?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -56,6 +57,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       response.status,
       detail?.code ?? 'HTTP_ERROR',
       detail?.message ?? response.statusText,
+      detail?.details,
     );
   }
   return payload as T;

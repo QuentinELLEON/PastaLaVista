@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { PaymentMethod } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
-import { cartTotals, describeLine } from '../../../domain/cart/cart';
+import { cartTotals, describeLine, isLineAvailable } from '../../../domain/cart/cart';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { formatPrice, formatSurcharge } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
@@ -21,7 +21,7 @@ import { QtyStepper } from '../../shared/QtyStepper';
 import { InProgressBanner } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
 import { KIOSK_PATHS } from '../kioskPaths';
-import { readReturnState } from '../navigationState';
+import { readReturnState, returnStateFrom } from '../navigationState';
 import { CartDock } from '../KioskParts';
 import { useCheckout } from '../kioskHooks';
 
@@ -46,7 +46,8 @@ export function PayScreen() {
   const catalog = useCatalog();
   const guard = useDietaryGuard(catalog);
   const navigate = useNavigate();
-  const origin = readReturnState(useLocation().state);
+  const location = useLocation();
+  const origin = readReturnState(location.state);
   const { addProduct } = useCartActions();
   const checkout = useCheckout();
   const [method, setMethod] = useState<PaymentMethod>('card');
@@ -63,6 +64,7 @@ export function PayScreen() {
     mandatoryFilters: [dietarySuggestionFilter(catalog, state.cart, state.dietaryFilters)],
   });
   const retrieved = config.content.showRetrievedBanner && state.retrievedFromPhone && state.draft;
+  const hasUnavailable = state.cart.some((line) => !isLineAvailable(line, catalog));
 
   const dock = (
     <CartDock
@@ -82,7 +84,9 @@ export function PayScreen() {
       <Button
         variant="primary"
         style={{ width: 340 }}
-        disabled={state.cart.length === 0 || checkout.busy}
+        disabled={
+          state.cart.length === 0 || checkout.busy || state.resumingPhonePlate || hasUnavailable
+        }
         data-sense-condition={state.cart.length === 0 ? EMPTY_CART : undefined}
         onClick={() =>
           guard(state.cart, () => void checkout.pay(savedMode ? 'card' : method, savedMode), true)
@@ -110,6 +114,12 @@ export function PayScreen() {
       )}
       {retrieved ? <p className="k-subtitle">{t('diet.retrieved')}</p> : null}
 
+      {state.resumingPhonePlate ? (
+        <Button onClick={() => navigate(KIOSK_PATHS.compose, { state: returnStateFrom(location) })}>
+          {t('phone.continuePlate')}
+        </Button>
+      ) : null}
+
       {config.dialogue.journey === 'guided' ? (
         <div className="k-grid" role="group" aria-label={t('mode.question')}>
           {(['dine-in', 'takeaway'] as const).map((mode) => (
@@ -132,6 +142,10 @@ export function PayScreen() {
         {state.cart.map((line) => {
           const label = describeLine(line, catalog);
           const lineTotals = cartTotals([line], catalog);
+          const available = isLineAvailable(line, catalog);
+          const kind = catalog.byId.get(line.productId)?.kind;
+          const canCompose =
+            kind === 'pasta' || kind === 'composition' || (!kind && line.options.length > 0);
           return (
             <section
               key={line.id}
@@ -145,9 +159,30 @@ export function PayScreen() {
                 {label.details ? (
                   <p style={{ fontSize: 22, color: 'var(--muted)' }}>{label.details}</p>
                 ) : null}
-                <b style={{ fontSize: 26 }}>{formatPrice(lineTotals.totalCents, state.language)}</b>
-                <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
+                {available ? (
+                  <b style={{ fontSize: 26 }}>
+                    {formatPrice(lineTotals.totalCents, state.language)}
+                  </b>
+                ) : (
+                  <p role="status">{t('pay.unavailableLine')}</p>
+                )}
+                {available ? (
+                  <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
+                ) : null}
                 <DietaryNotice issue={dietaryIssue(line, catalog.byId, state.dietaryFilters)} />
+                {canCompose && !state.resumingPhonePlate ? (
+                  <Button
+                    style={{ alignSelf: 'flex-start', minHeight: 72 }}
+                    disabled={checkout.busy}
+                    aria-label={t('pay.editLineLabel', { name: label.title })}
+                    onClick={() => {
+                      dispatch({ type: 'editLine', lineId: line.id, catalog });
+                      navigate(KIOSK_PATHS.compose, { state: returnStateFrom(location) });
+                    }}
+                  >
+                    {t('pay.editLine')}
+                  </Button>
+                ) : null}
               </div>
               <QtyStepper
                 value={line.quantity}
