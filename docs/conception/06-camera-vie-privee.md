@@ -20,6 +20,8 @@
 
 ## 3. Détection de présence : conditions
 
+La décision **D3 n'est pas encore confirmée** par les enseignants (voir [section 7](#7-périmètre-du-sujet)).
+
 | Exigence | Règle |
 |---|---|
 | Finalité unique | Savoir si **plus d'une personne** est devant la borne, pour une offre |
@@ -69,14 +71,45 @@ flowchart LR
 
 Une erreur ne doit **jamais** modifier un prix, retirer un produit ou afficher une affirmation sur le client.
 
-## 6. Technique envisagée
+## 6. Technique retenue
 
-- Un port `PresenceSensor` avec trois implémentations : **simulée** (panneau de debug), **webcam**, **désactivée** ([07](07-architecture.md)).
-- Piste pour la webcam : le [détecteur de visages MediaPipe pour le web](https://developers.google.com/edge/mediapipe/solutions/vision/face_detector/web_js), qui s'exécute dans le navigateur et renvoie les visages détectés.
-  - Il s'agit d'une **nouvelle dépendance** : accord de l'équipe nécessaire.
-  - Le modèle et les fichiers doivent être **servis par l'application** ; vérifier qu'aucune requête externe ne part pendant l'usage.
-  - La détection est synchrone d'après sa documentation : limiter la cadence ou utiliser un *worker*.
-- Commencer par le **simulateur** : l'offre duo peut être développée, testée et montrée sans caméra.
+Un port `PresenceSensor` avec trois implémentations : **simulée** (panneau de debug), **webcam**, **désactivée** ([07](07-architecture.md)). La webcam est coupée par défaut.
+
+| Sujet | Réalisation (`apps/web/src/sensing/presence/`) |
+|---|---|
+| Bibliothèque | [`@mediapipe/tasks-vision`](https://developers.google.com/edge/mediapipe/solutions/vision/face_detector/web_js) 1.2.3 (Apache 2.0), version exacte |
+| Fichiers | WebAssembly et [modèle BlazeFace](../../apps/web/src/sensing/presence/models/README.md) **servis par l'application**, jamais par un CDN |
+| Chargement | La bibliothèque n'est chargée qu'après « Activer la caméra » ; le modèle est prêt **avant** l'ouverture de la caméra |
+| Cadence | Une image toutes les 500 ms (hypothèse), car la détection est synchrone |
+| Proximité | Un visage de moins de 12 % de la largeur de l'image est ignoré (hypothèse) |
+| Sortie | 0 visage proche : `unknown` ; 1 : `alone` ; 2 ou plus : `accompanied`. Puis la stabilisation commune (3 s, 10 s) |
+| Images | La vidéo n'est ni affichée, ni conservée, ni envoyée, ni journalisée |
+| Information | Finalité, traitement local et refus affichés **avant** l'activation ; bannière permanente tant que la caméra est sollicitée |
+| Arrêt | Bouton « Couper la caméra », fin de session, refus ou erreur : les pistes vidéo sont arrêtées |
+
+### Mesures envoyées par MediaPipe : bloquées
+
+La [notice de confidentialité de MediaPipe Tasks](https://goo.gle/mediapipe-privacy), reproduite dans le paquet, indique que les images sont traitées sur l'appareil, **mais que la bibliothèque envoie à Google des mesures de performance et d'utilisation** de ses API (`odml.pa.googleapis.com`). Elle demande à l'éditeur de l'application d'obtenir le consentement des utilisateurs pour ce traitement. La version 1.2.3 ne propose pas de réglage pour l'arrêter.
+
+L'application **empêche cet envoi** avec une [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src) `connect-src` écrite dans la page : le navigateur n'autorise de requêtes que vers l'application et son API (`apps/web/src/shared/contentSecurityPolicy.ts`). La console signale alors une requête refusée ; c'est attendu.
+
+> **À ne pas faire :** retirer ou élargir cette politique sans revoir ce point. **À revérifier** à chaque mise à jour de la bibliothèque et sur le navigateur de la borne réelle.
+
+### Vérifications du 01/12/2026
+
+| Vérifié | Comment |
+|---|---|
+| États, filtre de proximité, refus, erreur, arrêt de la caméra, fin de session | Tests automatisés avec caméra et détecteur **factices** |
+| Aucun appel réseau par le capteur ; politique sans hôte de Google | Tests automatisés |
+| MediaPipe démarre avec les fichiers de l'application (développement et build) | À la main, avec un **flux vidéo de synthèse** |
+| Pendant la détection : aucune requête externe ; l'envoi de mesures est refusé par le navigateur | À la main, même flux |
+| Pistes arrêtées après « Couper la caméra » et en fin de session | À la main, même flux |
+
+**Pas encore vérifié :** la détection de vrais visages avec une vraie webcam (seuils non calibrés), les navigateurs autres que celui de l'essai, et la consommation sur une borne. Aucune personne n'a été filmée. Une démonstration ne doit filmer que des **personnes informées et d'accord**.
+
+La page charge par ailleurs la police Manrope depuis Google Fonts à l'ouverture ; ce n'est pas lié à la caméra.
+
+L'offre duo reste développable et démontrable sans caméra, avec le simulateur ou le bouton « Vous êtes plusieurs ? ».
 
 ## 7. Périmètre du sujet
 

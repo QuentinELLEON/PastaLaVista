@@ -28,6 +28,21 @@ export const fr = {
   'home.modify': 'Modifier',
   'home.compose': 'Composer autre chose',
   'home.popular': 'Les plus populaires',
+  'camera.entry': 'Compter les personnes par caméra (facultatif)',
+  'camera.title': 'Comptage par caméra',
+  'camera.purpose':
+    'La caméra sert seulement à savoir si vous êtes plusieurs, pour proposer une offre à plusieurs.',
+  'camera.privacy':
+    'Tout est traité sur la borne : aucune image n’est envoyée ni enregistrée, et personne n’est identifié.',
+  'camera.choice':
+    'Vous pouvez refuser : la borne fonctionne de la même façon et « Vous êtes plusieurs ? » reste disponible. Avant d’activer, prévenez les personnes avec vous.',
+  'camera.enable': 'Activer la caméra',
+  'camera.decline': 'Ne pas activer',
+  'camera.starting': 'Démarrage de la caméra…',
+  'camera.active': 'Caméra active : comptage de personnes, aucune image enregistrée.',
+  'camera.stop': 'Couper la caméra',
+  'camera.refused': 'Accès à la caméra refusé. La borne fonctionne sans elle.',
+  'camera.unavailable': 'Caméra indisponible. La borne fonctionne sans elle.',
   'duo.title': 'Offre duo −{percent} %',
   'duo.description': '{mains} plats et {drinks} boissons : −{percent} % sur ces articles.',
   'duo.missing': 'Offre activée. Encore à ajouter — {items}.',

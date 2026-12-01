@@ -19,11 +19,16 @@ import type {
 import { attachInteractionListeners } from '../../sensing/interaction/domListeners';
 import { InteractionProvider } from '../../sensing/interaction/InteractionContext';
 import { InteractionRecorder } from '../../sensing/interaction/interactionRecorder';
+import { createWebcamSensor } from '../../sensing/presence/browserWebcam';
 import type { Party, PresenceSensor } from '../../sensing/presence/PresenceSensor';
 import { ADAPTATION_TICK_MS } from '../../shared/constants';
 import type { DietaryFilters } from '../../shared/dietary';
 import type { ProductAffinity } from '../../shared/affinities';
-import { usePartyPresence } from '../../usermodel/provider/usePartyPresence';
+import {
+  usePartyPresence,
+  type CameraControls,
+  type CameraSensorFactory,
+} from '../../usermodel/provider/usePartyPresence';
 import { useUserModel } from '../../usermodel/provider/useUserModel';
 import { INITIAL_HYSTERESIS, computeGuidanceScore, nextGuidanceState } from '../context/guidance';
 import { SignalCollector } from '../context/signalCollector';
@@ -72,6 +77,7 @@ export interface AdaptationValue {
   resetGuidance: () => void;
   setPartyChoice: (party: Exclude<Party, 'unknown'>) => void;
   setPresenceSensor: (sensor: PresenceSensor) => void;
+  camera: CameraControls;
 }
 
 const AdaptationContext = createContext<AdaptationValue | null>(null);
@@ -89,6 +95,7 @@ interface Props {
   collector?: SignalCollector;
   recorder?: InteractionRecorder;
   now?: () => number;
+  createCameraSensor?: CameraSensorFactory;
 }
 
 /**
@@ -104,6 +111,7 @@ export function AdaptationProvider({
   collector,
   recorder,
   now = Date.now,
+  createCameraSensor = createWebcamSensor,
 }: Props) {
   const ownRecorder = useMemo(() => recorder ?? new InteractionRecorder(now), [recorder, now]);
   useEffect(() => attachInteractionListeners(ownRecorder), [ownRecorder]);
@@ -118,7 +126,8 @@ export function AdaptationProvider({
     setSensor: setPresenceSensor,
     applyAtBoundary: applyPresence,
     reset: resetPresence,
-  } = usePartyPresence(THRESHOLDS.presence, now);
+    camera,
+  } = usePartyPresence(THRESHOLDS.presence, now, createCameraSensor);
   const hysteresis = useRef(INITIAL_HYSTERESIS);
   const inferredRef = useRef(inferred);
   inferredRef.current = inferred;
@@ -233,8 +242,10 @@ export function AdaptationProvider({
       resetGuidance,
       setPartyChoice,
       setPresenceSensor,
+      camera,
     }),
     [
+      camera,
       decision,
       context,
       inferred,

@@ -29,6 +29,21 @@ export const en: Dictionary = {
   'home.modify': 'Modify',
   'home.compose': 'Compose something else',
   'home.popular': 'Most popular',
+  'camera.entry': 'Count people with the camera (optional)',
+  'camera.title': 'Camera head count',
+  'camera.purpose':
+    'The camera is only used to know whether there are several of you, to offer a group deal.',
+  'camera.privacy':
+    'Everything is processed on this kiosk: no picture is sent or saved, and nobody is identified.',
+  'camera.choice':
+    'You can say no: the kiosk works the same and “Ordering as a group?” stays available. Before turning it on, tell the people with you.',
+  'camera.enable': 'Turn on the camera',
+  'camera.decline': 'Don’t turn it on',
+  'camera.starting': 'Starting the camera…',
+  'camera.active': 'Camera on: counting people, no picture is saved.',
+  'camera.stop': 'Turn off the camera',
+  'camera.refused': 'Camera access denied. The kiosk works without it.',
+  'camera.unavailable': 'Camera unavailable. The kiosk works without it.',
   'duo.title': 'Duo deal −{percent}%',
   'duo.description': '{mains} mains and {drinks} drinks: {percent}% off these items.',
   'duo.missing': 'Deal on. Still to add – {items}.',
