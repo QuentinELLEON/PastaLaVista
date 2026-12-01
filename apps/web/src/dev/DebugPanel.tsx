@@ -5,14 +5,13 @@ import { THRESHOLDS } from '../adaptation/rules/thresholds.config';
 import { disabledPresenceSensor } from '../sensing/presence/PresenceSensor';
 import { authApi } from '../services/api';
 import { useSession } from '../state/SessionProvider';
-import { actionReferenceMs } from '../usermodel/klm/reference';
+import { ComparisonControls } from './ComparisonControls';
 import { useDeviceOverride } from './DeviceOverride';
+import { Evidence } from './Evidence';
 import { InteractionEvents } from './InteractionEvents';
 import { SimulatedPresenceSensor } from './SimulatedPresenceSensor';
+import { SLOW_DELAYS } from './simulatedSignals';
 import './debug.css';
-
-const SLOW_RATIO = THRESHOLDS.slowness.factor + 1;
-const REFERENCE_MS = actionReferenceMs('default', THRESHOLDS.klmScreens);
 
 type Persona = 'standard' | 'jeremy' | 'alexei';
 
@@ -43,11 +42,6 @@ export default function DebugPanel() {
     return () => setPresenceSensor(disabledPresenceSensor);
   }, [isKiosk, presenceSensor, setPresenceSensor]);
 
-  const slowDelays = Array.from({ length: THRESHOLDS.slowness.windowSize }, () => ({
-    delayMs: REFERENCE_MS * SLOW_RATIO,
-    referenceMs: REFERENCE_MS,
-  }));
-
   async function forcePersona(persona: Persona) {
     resetGuidance();
     dispatch({ type: 'reset' });
@@ -58,7 +52,7 @@ export default function DebugPanel() {
     if (persona === 'alexei') {
       dispatch({ type: 'setLanguage', language: 'ru' });
       collector.inject({
-        actionDelays: slowDelays,
+        actionDelays: SLOW_DELAYS,
         backAndForth: THRESHOLDS.backAndForth.saturationCount,
       });
     }
@@ -105,7 +99,7 @@ export default function DebugPanel() {
           </div>
           <h2>Comportement simulé</h2>
           <div className="dev-panel__row">
-            <button type="button" onClick={() => collector.inject({ actionDelays: slowDelays })}>
+            <button type="button" onClick={() => collector.inject({ actionDelays: SLOW_DELAYS })}>
               Lenteur
             </button>
             <button
@@ -152,6 +146,9 @@ export default function DebugPanel() {
               </div>
             </>
           ) : null}
+          <ComparisonControls />
+          <h2>Preuves</h2>
+          <Evidence />
           <h2>État</h2>
           <dl>
             <dt>Appareil</dt>
@@ -170,13 +167,6 @@ export default function DebugPanel() {
             </dd>
             <dt>Aide</dt>
             <dd>{state.helpAnswer}</dd>
-            <dt>Rythme</dt>
-            <dd>
-              {context.user.pace.value}
-              {context.user.pace.evidence.length
-                ? ` · ${context.user.pace.evidence.join(', ')}`
-                : ''}
-            </dd>
             <dt>Profil</dt>
             <dd>{config.profile}</dd>
             <dt>Règles</dt>
