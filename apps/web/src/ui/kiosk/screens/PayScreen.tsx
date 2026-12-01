@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PaymentMethod } from '@pastalavista/shared';
-import { useAdaptation, useStepBoundary } from '../../../adaptation/provider/AdaptationProvider';
+import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartTotals, describeLine, isLineAvailable } from '../../../domain/cart/cart';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
@@ -10,7 +10,10 @@ import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { engineForProteinMode } from '../../../suggestion/protein';
 import { dietarySuggestionFilter } from '../../../suggestion/dietaryFilter';
+import { offerStep } from '../../../suggestion/offer';
 import { useCartActions } from '../../hooks/useCartActions';
+import { useOrderTotals } from '../../hooks/useOrderTotals';
+import { DuoOfferCard } from '../DuoOfferCard';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { DietaryNotice } from '../../shared/DietaryNotice';
@@ -42,7 +45,7 @@ const METHODS: Array<{
 export function PayScreen() {
   useStepBoundary('pay');
   const { state, dispatch, t } = useSession();
-  const { config, context } = useAdaptation();
+  const config = useUiConfig();
   const catalog = useCatalog();
   const guard = useDietaryGuard(catalog);
   const navigate = useNavigate();
@@ -53,18 +56,27 @@ export function PayScreen() {
   const [method, setMethod] = useState<PaymentMethod>('card');
   const [useOtherMethod, setUseOtherMethod] = useState(false);
 
-  const totals = cartTotals(state.cart, catalog);
+  const { offerId, totals } = useOrderTotals();
   const savedCard = state.customer?.savedCard ?? null;
   const savedMode =
     config.dialogue.defaultPayment === 'saved-card' && savedCard !== null && !useOtherMethod;
   const express = config.dialogue.journey === 'express';
+  const duo = offerStep({
+    offerId: config.content.groupOffer,
+    state: state.duoOffer,
+    visit: location.key,
+    singleSuggestion: express,
+    suggestionUsed: state.expressSuggestionUsed,
+    catalog,
+    cart: state.cart,
+    filters: state.dietaryFilters,
+  });
   const [offer] = engineForProteinMode(state.proteinMode, catalog).suggest({
     mode: state.proteinMode ? 'need-based' : express ? 'single' : config.content.upsell,
     catalog,
     cart: state.cart,
     mandatoryFilters: [dietarySuggestionFilter(catalog, state.cart, state.dietaryFilters)],
-    stepClosed:
-      express && (state.expressSuggestionUsed || context.user.party.value === 'accompanied'),
+    stepClosed: duo.replacesSuggestion || (express && state.expressSuggestionUsed),
   });
   const retrieved = config.content.showRetrievedBanner && state.retrievedFromPhone && state.draft;
   const hasUnavailable = state.cart.some((line) => !isLineAvailable(line, catalog));
@@ -92,7 +104,11 @@ export function PayScreen() {
         }
         data-sense-condition={state.cart.length === 0 ? EMPTY_CART : undefined}
         onClick={() =>
-          guard(state.cart, () => void checkout.pay(savedMode ? 'card' : method, savedMode), true)
+          guard(
+            state.cart,
+            () => void checkout.pay(savedMode ? 'card' : method, savedMode, offerId),
+            true,
+          )
         }
       >
         {checkout.busy ? t('pay.processing') : t('pay.confirm')}
@@ -208,6 +224,14 @@ export function PayScreen() {
         proteinG={totals.proteinG}
         label={t('nutrition.totalOrder')}
       />
+
+      {duo.view.status !== 'hidden' ? (
+        <DuoOfferCard
+          view={duo.view}
+          discountCents={totals.discountCents ?? 0}
+          visit={location.key}
+        />
+      ) : null}
 
       {offer ? (
         <section

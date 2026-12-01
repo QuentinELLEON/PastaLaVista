@@ -50,6 +50,7 @@ export function toFacts(context: Context): Facts {
     guidanceScore: context.guidanceScore,
     guidanceMode: context.guidanceMode,
     pace: context.user.pace.value,
+    party: context.user.party.value,
     helpAnswer: context.helpAnswer,
     helpRequested: context.helpRequested,
     highContrast: context.highContrast,

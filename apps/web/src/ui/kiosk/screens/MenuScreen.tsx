@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { ProductDto } from '@pastalavista/shared';
+import { OFFERS, type ProductDto } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
@@ -15,6 +15,7 @@ import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
+import { useOrderTotals } from '../../hooks/useOrderTotals';
 import { dietaryIssue, productLine } from '../../../domain/catalog/dietary';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { AffinitySuggestions } from '../../shared/AffinitySuggestions';
@@ -43,7 +44,18 @@ const ICON_BY_CATEGORY = {
 export function useCartDockProps() {
   const { state, t } = useSession();
   const catalog = useCatalog();
-  const totals = cartTotals(state.cart, catalog);
+  const { totals } = useOrderTotals();
+  // La remise acceptée reste visible dans le panier permanent, pas seulement au paiement
+  const discountLine = totals.discountCents
+    ? [
+        {
+          id: 'duo-offer',
+          label: t('duo.title', { percent: OFFERS.duo.discountPercent }),
+          priceLabel: `−${formatPrice(totals.discountCents, state.language)}`,
+          nutrition: null,
+        },
+      ]
+    : [];
   return {
     title: `${t('cart.title')} · ${t('cart.count', { count: cartItemCount(state.cart) })}`,
     subtitle: (
@@ -58,16 +70,19 @@ export function useCartDockProps() {
         />
       </>
     ),
-    lines: state.cart.map((line) => {
-      const label = describeLine(line, catalog);
-      const lineTotals = cartTotals([line], catalog);
-      return {
-        id: line.id,
-        label: [label.title, label.details].filter(Boolean).join(' · '),
-        priceLabel: formatPrice(lineTotals.totalCents, state.language),
-        nutrition: <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />,
-      };
-    }),
+    lines: [
+      ...state.cart.map((line) => {
+        const label = describeLine(line, catalog);
+        const lineTotals = cartTotals([line], catalog);
+        return {
+          id: line.id,
+          label: [label.title, label.details].filter(Boolean).join(' · '),
+          priceLabel: formatPrice(lineTotals.totalCents, state.language),
+          nutrition: <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />,
+        };
+      }),
+      ...discountLine,
+    ],
     totalLabel: t('cart.total'),
     totalValue: formatPrice(totals.totalCents, state.language),
   };

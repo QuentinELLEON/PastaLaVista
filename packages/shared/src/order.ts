@@ -1,3 +1,4 @@
+import type { OfferId } from './catalog';
 import type { Locale } from './locale';
 
 export const ORDER_MODES = ['dine-in', 'takeaway'] as const;
@@ -72,6 +73,8 @@ export interface Totals {
   totalCents: number;
   kcal: number;
   proteinG: number;
+  /** Remise déjà déduite de totalCents ; absente sans remise. */
+  discountCents?: number;
 }
 
 export interface OrderDraftDto {
@@ -86,6 +89,8 @@ export interface OrderDraftDto {
   lines: OrderLine[];
   plateInProgress?: PlateInProgress;
   unavailableProductIds?: string[];
+  /** Offre acceptée par le client ; la remise ne s'applique que si le panier la remplit. */
+  offerId?: OfferId;
   totals: Totals;
   createdAt: string;
   updatedAt: string;

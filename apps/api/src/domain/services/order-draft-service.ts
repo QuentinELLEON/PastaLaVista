@@ -1,5 +1,5 @@
 import {
-  computeTotals,
+  computeOrderTotals,
   findUnavailableProducts,
   lineProductIds,
   normalizeDraftCode,
@@ -78,6 +78,7 @@ export class OrderDraftService {
         kioskId: input.kioskId ?? null,
         lines: this.withIds(input.lines),
         plateInProgress: input.plateInProgress ?? null,
+        offerId: input.offerId ?? null,
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
         expiresAt: this.expiryFrom(now),
@@ -126,6 +127,8 @@ export class OrderDraftService {
       locale: input.locale,
       lines: this.withIds(input.lines),
       plateInProgress: plateInProgress ?? null,
+      // Champ absent : l'offre déjà acceptée est conservée ; null : le client la retire
+      offerId: input.offerId === undefined ? current.offerId : input.offerId,
       updatedAt: now.toISOString(),
       // Délai glissant tant que le client prépare sur son smartphone ; fixe une fois à la borne
       expiresAt: current.status === 'draft' ? this.expiryFrom(now) : current.expiresAt,
@@ -223,7 +226,8 @@ export class OrderDraftService {
       kioskId: draft.kioskId,
       lines: draft.lines,
       ...(draft.plateInProgress ? { plateInProgress: draft.plateInProgress } : {}),
-      totals: computeTotals(availableLines, products),
+      ...(draft.offerId ? { offerId: draft.offerId } : {}),
+      totals: computeOrderTotals(availableLines, products, draft.offerId),
       ...(unavailable.size ? { unavailableProductIds: [...unavailable] } : {}),
       createdAt: draft.createdAt,
       updatedAt: draft.updatedAt,

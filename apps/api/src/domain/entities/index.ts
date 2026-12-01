@@ -3,6 +3,7 @@ import type {
   DraftOrigin,
   DraftStatus,
   Locale,
+  OfferId,
   OrderLine,
   OrderMode,
   PaymentMethod,
@@ -72,6 +73,7 @@ export interface OrderDraft {
   kioskId: string | null;
   lines: OrderLine[];
   plateInProgress?: PlateInProgress | null;
+  offerId?: OfferId | null;
   revision?: number;
   createdAt: string;
   updatedAt: string;
@@ -94,6 +96,9 @@ export interface Order {
   totalCents: number;
   kcal: number;
   proteinG: number;
+  /** Offre réellement appliquée et sa remise, déjà déduite de totalCents. */
+  offerId?: OfferId;
+  discountCents?: number;
   status: 'sent-to-kitchen' | 'completed';
   createdAt: string;
 }

@@ -11,6 +11,34 @@ export const PRODUCT_KINDS = [
 ] as const;
 export type ProductKind = (typeof PRODUCT_KINDS)[number];
 
+export const OFFER_IDS = ['duo'] as const;
+export type OfferId = (typeof OFFER_IDS)[number];
+
+/** Emplacement d'une offre : nombre d'unités attendues et types de produits de base acceptés. */
+export interface OfferSlot {
+  id: 'main' | 'drink';
+  kinds: readonly ProductKind[];
+  quantity: number;
+}
+
+export interface Offer {
+  id: OfferId;
+  discountPercent: number;
+  slots: readonly OfferSlot[];
+}
+
+/** Un « plat » est une assiette composée (ligne de pâtes) ou une composition populaire. */
+export const OFFERS: Readonly<Record<OfferId, Offer>> = {
+  duo: {
+    id: 'duo',
+    discountPercent: 10,
+    slots: [
+      { id: 'main', kinds: ['pasta', 'composition'], quantity: 2 },
+      { id: 'drink', kinds: ['drink'], quantity: 2 },
+    ],
+  },
+};
+
 export const ALLERGEN_CODES = [
   'gluten',
   'crustaceans',

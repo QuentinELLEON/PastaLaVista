@@ -1,0 +1,23 @@
+/* Offre à plusieurs : bandeau à la place de la suggestion, apparition d'environ 300 ms */
+.card.k-offer {
+  padding: 20px 24px;
+  border: 3px solid var(--green);
+  animation: plv-rise var(--adapt-ms) var(--adapt-ease) both;
+}
+.k-offer h2 {
+  font-size: 30px;
+  font-weight: 800;
+}
+.k-offer p {
+  font-size: 24px;
+}
+.k-offer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.k-offer__actions .btn {
+  flex: 1;
+  --btn-h: 76px;
+  --btn-font: 26px;
+}

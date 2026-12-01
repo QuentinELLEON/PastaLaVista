@@ -1,4 +1,4 @@
-import type { PricingProduct } from './catalog';
+import { OFFERS, type Offer, type OfferId, type OfferSlot, type PricingProduct } from './catalog';
 import type { OrderLineInput, Totals } from './order';
 
 /** Supplément de la portion XL (centimes). */
@@ -85,6 +85,63 @@ export function unitNutrition(line: OrderLineInput, products: ProductIndex): Nut
       proteinG: acc.proteinG + part.proteinG * option.quantity,
     };
   }, base);
+}
+
+/** Prix de chaque unité du panier qui peut occuper un emplacement. */
+function slotUnitPrices(
+  lines: readonly OrderLineInput[],
+  products: ProductIndex,
+  slot: OfferSlot,
+): number[] {
+  return lines.flatMap((line) =>
+    slot.kinds.includes(requireProduct(products, line.productId).kind)
+      ? Array<number>(line.quantity).fill(unitPriceCents(line, products))
+      : [],
+  );
+}
+
+/** Unités manquantes par emplacement : tout à zéro quand le panier remplit l'offre. */
+export function missingOfferUnits(
+  lines: readonly OrderLineInput[],
+  products: ProductIndex,
+  offer: Offer,
+): Record<OfferSlot['id'], number> {
+  const missing: Record<OfferSlot['id'], number> = { main: 0, drink: 0 };
+  for (const slot of offer.slots) {
+    missing[slot.id] = Math.max(0, slot.quantity - slotUnitPrices(lines, products, slot).length);
+  }
+  return missing;
+}
+
+/**
+ * Remise appliquée une seule fois par commande, sur les unités les plus chères de chaque
+ * emplacement (le plus favorable au client). Arrondi unique, au centime le plus proche.
+ */
+export function offerDiscountCents(
+  lines: readonly OrderLineInput[],
+  products: ProductIndex,
+  offer: Offer,
+): number {
+  let discountedBaseCents = 0;
+  for (const slot of offer.slots) {
+    const prices = slotUnitPrices(lines, products, slot).sort((a, b) => b - a);
+    if (prices.length < slot.quantity) return 0;
+    discountedBaseCents += prices.slice(0, slot.quantity).reduce((sum, price) => sum + price, 0);
+  }
+  return Math.round((discountedBaseCents * offer.discountPercent) / 100);
+}
+
+/** Totaux d'une commande, remise de l'offre acceptée comprise : calcul commun à l'API et au web. */
+export function computeOrderTotals(
+  lines: readonly OrderLineInput[],
+  products: ProductIndex,
+  offerId?: OfferId | null,
+): Totals {
+  const totals = computeTotals(lines, products);
+  const discountCents = offerId ? offerDiscountCents(lines, products, OFFERS[offerId]) : 0;
+  return discountCents > 0
+    ? { ...totals, totalCents: totals.totalCents - discountCents, discountCents }
+    : totals;
 }
 
 export function computeTotals(lines: readonly OrderLineInput[], products: ProductIndex): Totals {

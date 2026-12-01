@@ -1,9 +1,10 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { cartTotals, describeLine } from '../../domain/cart/cart';
+import { describeLine } from '../../domain/cart/cart';
 import type { DraftRef } from '../../domain/session/session';
 import { formatPrice, formatTime } from '../../shared/format';
 import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
+import { useOrderTotals } from '../hooks/useOrderTotals';
 import { Button } from '../shared/Button';
 import { NutritionBadge } from '../shared/NutritionBadge';
 import { ProductPhoto } from '../shared/ProductPhoto';
@@ -43,7 +44,7 @@ export function InProgressCard() {
   const catalog = useCatalog();
   const navigate = useNavigate();
   const location = useLocation();
-  const totals = cartTotals(state.cart, catalog);
+  const { totals } = useOrderTotals();
   const titles = state.cart.map((line) => describeLine(line, catalog).title);
   if (state.resumingPhonePlate) titles.push(t('phone.plateInProgress'));
 

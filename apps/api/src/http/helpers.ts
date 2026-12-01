@@ -45,7 +45,12 @@ export function orderToDto(order: Order): OrderDto {
     mode: order.mode,
     locale: order.locale,
     lines: order.lines,
-    totals: { totalCents: order.totalCents, kcal: order.kcal, proteinG: order.proteinG },
+    totals: {
+      totalCents: order.totalCents,
+      kcal: order.kcal,
+      proteinG: order.proteinG,
+      ...(order.discountCents ? { discountCents: order.discountCents } : {}),
+    },
     status: order.status,
     createdAt: order.createdAt,
   };

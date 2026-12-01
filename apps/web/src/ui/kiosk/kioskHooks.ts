@@ -4,6 +4,7 @@ import {
   hasPlateSelections,
   type CreateDraftRequest,
   type KioskLoginProof,
+  type OfferId,
   type PaymentMethod,
 } from '@pastalavista/shared';
 import { cartToInputs } from '../../domain/cart/cart';
@@ -200,7 +201,7 @@ export function useCheckout() {
   const [busy, setBusy] = useState(false);
 
   const pay = useCallback(
-    async (method: PaymentMethod, useSavedCard: boolean) => {
+    async (method: PaymentMethod, useSavedCard: boolean, offerId: OfferId | null) => {
       if (state.resumingPhonePlate) return;
       setBusy(true);
       setError(null);
@@ -211,6 +212,8 @@ export function useCheckout() {
           locale: state.language,
           lines: cartToInputs(state.cart),
           plateInProgress: null,
+          // L'identifiant seulement : l'API calcule elle-même la remise
+          offerId,
         };
         let draft = state.draft;
         if (draft) {

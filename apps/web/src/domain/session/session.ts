@@ -27,6 +27,7 @@ import {
 import type { Catalog } from '../catalog/catalog';
 import { EMPTY_DIETARY_FILTERS, type DietaryFilters } from '../../shared/dietary';
 import type { ProductAffinity } from '../../shared/affinities';
+import { INITIAL_OFFER_STATE, type OfferState } from '../../shared/offer';
 
 export interface DraftRef {
   id: string;
@@ -61,6 +62,7 @@ export interface SessionState {
   helpAnswer: HelpAnswer;
   paceAnswer: HelpAnswer;
   expressSuggestionUsed: boolean;
+  duoOffer: OfferState;
   helpRequested: boolean;
   nutritionChoice: boolean | null;
   dietaryFilters: DietaryFilters;
@@ -94,6 +96,7 @@ export const INITIAL_SESSION: SessionState = {
   helpAnswer: 'none',
   paceAnswer: 'none',
   expressSuggestionUsed: false,
+  duoOffer: INITIAL_OFFER_STATE,
   helpRequested: false,
   nutritionChoice: null,
   dietaryFilters: EMPTY_DIETARY_FILTERS,
@@ -140,6 +143,8 @@ export type SessionAction =
   | { type: 'answerHelp'; answer: HelpAnswer }
   | { type: 'answerPace'; answer: 'accepted' | 'declined' }
   | { type: 'consumeExpressSuggestion' }
+  | { type: 'seeDuoOffer'; visit: string }
+  | { type: 'answerDuoOffer'; answer: 'accepted' | 'declined' }
   | { type: 'requestHelp'; requested: boolean }
   | { type: 'setNutritionChoice'; enabled: boolean }
   | { type: 'setDietaryFilters'; filters: DietaryFilters }
@@ -289,6 +294,13 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       return { ...state, paceAnswer: action.answer };
     case 'consumeExpressSuggestion':
       return { ...state, expressSuggestionUsed: true };
+    case 'seeDuoOffer':
+      // Seule la première présentation compte : elle permet de ne pas relancer le client
+      return state.duoOffer.seenVisit === null
+        ? { ...state, duoOffer: { ...state.duoOffer, seenVisit: action.visit } }
+        : state;
+    case 'answerDuoOffer':
+      return { ...state, duoOffer: { ...state.duoOffer, answer: action.answer } };
     case 'answerHelp':
       return { ...state, helpAnswer: action.answer, helpRequested: false };
     case 'requestHelp':
