@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { SimulateTicketScan } from '../../../dev/Simulators';
 import { DONE_SCREEN_RESET_MS, QUERY_PARAMS } from '../../../shared/constants';
@@ -11,6 +11,7 @@ import { OrderCodeInput } from '../../shared/OrderCodeInput';
 import { KioskLayout } from '../KioskLayout';
 import { useRetrieveDraft } from '../kioskHooks';
 import { ResumeChoiceDialog } from '../ResumeChoiceDialog';
+import { KIOSK_PATHS } from '../kioskPaths';
 
 /** Terminer une commande préparée sur smartphone : lecture du QR code (ou simulation) ou saisie du code PL-xxxx. */
 export function RetrieveScreen() {
@@ -18,6 +19,8 @@ export function RetrieveScreen() {
   const { state, t } = useSession();
   const config = useUiConfig();
   const endSession = useEndSession();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const { retrieve, error, busy, awaitingChoice, choose, cancelChoice } = useRetrieveDraft();
   const tokenFromUrl = params.get(QUERY_PARAMS.token);
@@ -33,6 +36,8 @@ export function RetrieveScreen() {
   }, [tokenFromUrl, retrieve]);
 
   const restart = () => endSession();
+  // Ouvert par erreur, l'écran doit pouvoir se quitter ; sans écran précédent : l'accueil
+  const goBack = () => (location.key === 'default' ? navigate(KIOSK_PATHS.home) : navigate(-1));
 
   return (
     <KioskLayout
@@ -78,6 +83,13 @@ export function RetrieveScreen() {
         </section>
       ) : null}
       {error && !config.dialogue.codeEntryFallback ? <p role="alert">{error}</p> : null}
+      <Button
+        signal="back"
+        style={{ alignSelf: 'flex-start', minWidth: 300, flex: 'none' }}
+        onClick={goBack}
+      >
+        {t('common.back')}
+      </Button>
       {config.content.restartOffer || state.draftProblem !== 'none' ? (
         <Button variant="primary" onClick={restart}>
           {t('retrieve.restart')}

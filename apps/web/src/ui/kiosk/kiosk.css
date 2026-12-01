@@ -237,8 +237,10 @@
 }
 .k-dock__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  column-gap: 16px;
   font-size: 28px;
   font-weight: 800;
 }
@@ -263,6 +265,29 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.k-dock__head > span {
+  white-space: nowrap;
+}
+/* La vérification sert à tout relire : rien n'y est tronqué */
+.k-review .k-dock__line {
+  padding: 8px 0;
+}
+.k-review .k-dock__line span {
+  white-space: normal;
+}
+/* Question « pressé » : lisible comme les boutons qui y répondent */
+.k-pace {
+  padding: 18px;
+}
+.k-pace p {
+  font-size: 30px;
+  font-weight: 800;
+}
+.k-pace__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 .k-dock__line .nutrition {
   display: inline-flex;

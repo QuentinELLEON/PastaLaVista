@@ -143,7 +143,7 @@ export function ComposeScreen() {
       {editing ? <Button onClick={cancelEdit}>{t('compose.cancelChanges')}</Button> : null}
       {composer.step === 'review' ? (
         <section
-          className="card"
+          className="card k-review"
           style={{ padding: '6px 24px' }}
           aria-label={t('compose.title.review')}
         >

@@ -16,14 +16,39 @@
 }
 .diet-controls fieldset {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13ch, 1fr));
+  /* Un fieldset refuse par défaut de passer sous la largeur de son contenu : il débordait en russe */
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18ch), 1fr));
   gap: 0.25em;
   padding: 0.35em;
 }
 .diet-controls label {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 0.4em;
+  overflow-wrap: break-word;
+}
+/* Borne : texte lisible debout, à distance de bras */
+.kiosk .diet-controls {
+  font-size: 22px;
+}
+/* Deux colonnes suffisent aux plus longs libellés russes */
+.kiosk .diet-controls fieldset {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24ch), 1fr));
+}
+.kiosk .diet-controls summary {
+  padding: 20px 18px;
+  font-size: 24px;
+  font-weight: 800;
+}
+.kiosk .diet-controls input {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.kiosk .diet-notice {
+  font-size: 20px;
 }
 .diet-notice {
   display: block;
@@ -43,10 +68,16 @@
   --btn-h: 48px;
   --touch-min: 44px;
 }
+/* La boîte est hors de la borne mise à l'échelle : ses tailles sont fixées ici */
 .diet-dialog[data-device='kiosk'] {
   --btn-h: 72px;
+  --btn-font: 24px;
   --touch-min: 72px;
+  width: min(640px, calc(100% - 32px));
   font-size: 24px;
+}
+.diet-dialog[data-device='kiosk'] h2 {
+  font-size: 34px;
 }
 .diet-dialog::backdrop {
   background: rgb(0 0 0 / 65%);

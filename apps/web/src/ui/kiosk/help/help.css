@@ -43,7 +43,7 @@
 }
 .k-help-dialog .k-help-dialog__close {
   justify-self: start;
-  min-height: 58px;
+  min-height: 72px;
 }
 
 .k-guide {
@@ -76,6 +76,11 @@
 .kiosk[data-help-topic='retrieve'] [data-help-target='retrieve'] input {
   outline: 5px solid var(--green);
   outline-offset: 5px;
+}
+/* Le contour a besoin de place : sans cet écart, il recouvrait le prix de la garniture */
+.kiosk[data-help-topic='nutrition'] [data-compose-step='toppings'] .nutrition {
+  margin-block: 10px;
+  outline-offset: 2px;
 }
 .kiosk[data-help-topic='payment'] .k-terminal {
   outline: 5px solid #fff;

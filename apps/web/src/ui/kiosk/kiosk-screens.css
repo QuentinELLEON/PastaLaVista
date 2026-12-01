@@ -111,7 +111,8 @@
   background: var(--red-soft);
 }
 .k-mini {
-  height: 130px;
+  /* La carte grandit quand les kcal et protéines sont affichées */
+  min-height: 130px;
   background: var(--surface);
   border: 3px solid var(--line);
   border-radius: 22px;
@@ -122,7 +123,7 @@
   gap: 4px;
   font-size: 26px;
   font-weight: 800;
-  padding: 0 8px;
+  padding: 8px;
 }
 .k-mini small {
   font-size: 22px;

@@ -1,0 +1,102 @@
+# Vérification visuelle du 01/12/2026
+
+Contrôle de la borne (810 × 1440) et du smartphone (390 × 844) en **français, anglais et russe**, demandé par [L21](https://github.com/QuentinELLEON/PastaLaVista/issues/27).
+
+## Méthode
+
+- Application lancée avec `npm run dev`, parcourue dans Google Chrome sans fenêtre, par de **vrais clics** sur les éléments (en vérifiant qu'aucun autre ne les recouvre).
+- **218 captures**. Sur chacune, un contrôle automatique : débordements, textes coupés, éléments hors écran, cibles sous 72 px (borne) ou 44 px (smartphone), texte sous 18 px à la borne, contraste du texte (AA), images cassées, erreurs de console.
+- Relecture à l'œil des planches : **toutes** les captures en français ; en russe, la borne et le smartphone en partie ; en anglais, quelques planches de la borne. Le contrôle automatique couvre les trois langues.
+- Le panneau « Dev » est masqué. Les boutons de simulation (« Simuler le scan », « Prototype ») sont propres au mode développement.
+
+Les captures ci-dessous montrent l'état **après corrections**, en français.
+
+## Défauts constatés et corrections
+
+| N° | Écran | Défaut | Correction |
+|---|---|---|---|
+| 1 | Borne, récupération | **Aucun bouton Retour** : ouvert par erreur, l'écran ne se quittait qu'à l'inactivité | Bouton « Retour » |
+| 2 | Borne, filtres alimentaires | Texte de 16 px, cases minuscules | Texte de 22 à 24 px, cases de 28 px |
+| 3 | Borne et smartphone, filtres en russe | Les listes débordaient en largeur | Colonnes adaptées aux libellés longs |
+| 4 | Borne, avertissement d'allergène sur un produit | Texte de 16 px | 20 px |
+| 5 | Borne, confirmation d'un produit signalé | Petits boutons et petit titre | Boutons en 24 px, titre en 34 px, boîte élargie |
+| 6 | Borne, « Vous êtes pressé ? » | Question en 16 px à côté de grands boutons | 30 px, en gras |
+| 7 | Borne, aide « ? » | Bouton « Fermer » de 59 px de haut | 72 px |
+| 8 | Borne, paiement avec kcal | Les cartes de suggestion débordaient | La carte grandit avec son contenu |
+| 9 | Borne, panier avec kcal | L'en-tête se cassait mot par mot | Le total passe proprement à la ligne |
+| 10 | Borne, vérification en mode guidé | Lignes **tronquées** à l'endroit où l'on relit sa commande | Texte complet sur plusieurs lignes |
+| 11 | Borne, tutoriel « comparer les protéines » | Le contour de mise en évidence recouvrait le prix | Écart ajouté |
+| 12 | Smartphone, assistant | Réglages collés au bord de l'écran | Marges des autres écrans |
+
+## Écrans contrôlés
+
+« — » : aucun défaut relevé sur l'état final.
+
+### Borne
+
+| Écran (nom sur la planche) | Planche | Défaut |
+|---|---|---|
+| `langue`, `langue-choisie`, `accueil`, `accueil-options` | [1](verification-visuelle/kiosk-fr-1.webp) | — |
+| `proposition-presse` | [1](verification-visuelle/kiosk-fr-1.webp) | n° 6 |
+| `recuperation` | [1](verification-visuelle/kiosk-fr-1.webp) | n° 1 |
+| `menu`, `menu-boissons` | [1](verification-visuelle/kiosk-fr-1.webp) | — |
+| `menu-desserts`, `menu-menus` | [2](verification-visuelle/kiosk-fr-2.webp) | — (catégories vides, « Bientôt disponible ») |
+| `menu-kcal` | [2](verification-visuelle/kiosk-fr-2.webp) | n° 9 |
+| `filtres`, `menu-filtre`, `confirmation-allergene` | [2](verification-visuelle/kiosk-fr-2.webp) | n° 2 à 5 |
+| `compo-1-pates`, `compo-2-sauce`, `compo-3-garnitures` | [2](verification-visuelle/kiosk-fr-2.webp), [3](verification-visuelle/kiosk-fr-3.webp) | — |
+| `compo-4-extras`, `paiement` | [3](verification-visuelle/kiosk-fr-3.webp) | n° 8 avec kcal |
+| `aide-offre`, `aide-questions` | [3](verification-visuelle/kiosk-fr-3.webp) | n° 7 |
+| 5 tutoriels : `aide-payment`, `aide-sauce`, `aide-portion`, `aide-nutrition`, `aide-retrieve` | [3](verification-visuelle/kiosk-fr-3.webp) | n° 11 |
+| `paiement-contraste` (contraste élevé) | [3](verification-visuelle/kiosk-fr-3.webp), [4](verification-visuelle/kiosk-fr-4.webp) | — |
+| `fin`, `accueil-habitue`, `favoris`, `offre-duo`, `mode-presse`, `aide-proposee` | [4](verification-visuelle/kiosk-fr-4.webp) | — |
+| `guide-menu`, `guide-compo` | [4](verification-visuelle/kiosk-fr-4.webp), [5](verification-visuelle/kiosk-fr-5.webp) | — |
+| `guide-verification`, `guide-paiement` | [5](verification-visuelle/kiosk-fr-5.webp) | n° 10 |
+
+La connexion au compte repasse l'interface dans la **langue du compte** (français pour Jérémy) : les écrans `accueil-habitue` et `favoris` restent donc en français quelle que soit la langue choisie avant. C'est le comportement prévu.
+
+### Smartphone
+
+| Écran | Planche | Défaut |
+|---|---|---|
+| `accueil`, `menu`, `compo-1-pates` à `compo-4-extras` | [1](verification-visuelle/phone-fr-1.webp) | n° 3 avec les filtres en russe |
+| `recapitulatif`, `ticket`, `accueil-commande` | [1](verification-visuelle/phone-fr-1.webp) | — |
+| `assistant` | [2](verification-visuelle/phone-fr-2.webp) (après correction) | n° 12 |
+| `connexion-borne`, `accueil-connecte`, `favoris`, `aide` | [2](verification-visuelle/phone-fr-2.webp) | — |
+
+### Réglages d'accessibilité
+
+| Contrôle | Résultat |
+|---|---|
+| `prefers-reduced-motion` | Plus aucune animation ni transition de plus d'1 ms sur les écrans d'entrée de la borne et du smartphone |
+| Focus au clavier | Contour de 4 px sur les six premiers éléments de ces deux écrans |
+| Contraste du texte | Aucun écart AA signalé par le contrôle automatique sur les écrans parcourus |
+| Contraste élevé | Relu seulement sur le paiement de la borne |
+
+## Photos remplacées
+
+Quatre photos jugées faibles, toutes sous licence libre ([crédits](../apps/web/src/assets/products/CREDITS.md)), en WebP 560 × 420, sans EXIF.
+
+| Fichier | Raison | Nouvelle source | Licence | Source téléchargée | Fichier final |
+|---|---|---|---|---|---|
+| `pasta-penne.webp` | Sombre et en sauce alors que le choix porte sur les pâtes seules | « Barilla penne 4 », Mx. Granger | CC0 | 515 Ko | 23 Ko |
+| `extra-pain-ail.webp` | Peu lisible, couvert en partie par une fourchette | « Home made garlic bread 2022 », Infrogmation of New Orleans | CC BY-SA 4.0 | 774 Ko (original : 12,9 Mo) | 37 Ko |
+| `top-legumes.webp` | Aucune courgette, pourtant annoncée | « Verdure grigliate », Camelia.boban | CC BY-SA 4.0 | 242 Ko | 37 Ko |
+| `comp-proteinee.webp` | Bords très sombres | **Même photo** (Daderot), recadrée et éclaircie | CC0 | 764 Ko (original : 1,6 Mo) | 37 Ko |
+
+Aucune photo libre réunissant pâtes complètes, bolognaise et poulet n'a été trouvée : La Protéinée reste une illustration approchante. La nouvelle photo du pain à l'ail montre plus de deux tranches, alors que la description en annonce deux.
+
+Les crédits ne sont **pas** affichés dans l'application (point à décider). Personne n'a été contacté, y compris l'auteur de la photo du thon qui dit apprécier d'être prévenu.
+
+## Non vérifié
+
+- Écran tactile et borne réels, autres navigateurs, lecteurs d'écran.
+- Relecture du russe et de l'anglais **en tant que langues**. À signaler au relecteur : l'étape des garnitures s'intitule « Выберите белок » (choisissez la protéine) alors qu'elle propose aussi des légumes.
+- Écrans rares non parcourus systématiquement : avertissement d'inactivité (aperçu seulement), choix « ajouter ou remplacer le panier », reprise à la borne d'une commande du téléphone, aides ciblées sur les erreurs, bannière de la caméra (contrôlée avec L11).
+
+## Remarques non corrigées
+
+| Constat | Pourquoi |
+|---|---|
+| L'onglet demande une icône absente (`favicon.ico`, erreur 404 en console) | Sans effet sur les écrans |
+| Sur smartphone, la sauce tomate affiche « incluse · Incluse » | Répétition entre la description du catalogue et l'étiquette de prix : à traiter avec les textes |
+| Sur smartphone, « Voir ma commande · 0 » tient sur deux lignes | Lisible, bouton inactif |
