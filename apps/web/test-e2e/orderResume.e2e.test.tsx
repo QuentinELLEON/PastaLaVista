@@ -126,6 +126,24 @@ describe('commande en cours : reprise à la borne et rappel sur smartphone', () 
     expect(tickets[0]!.lines.map((line) => line.productId)).toEqual(['comp-veggie']);
   });
 
+  it('ouvert par erreur depuis l’accueil, l’écran de récupération se quitte par « Retour »', async () => {
+    openApp('/kiosk');
+    await press('Français');
+    await press('Continuer');
+    await press('Terminer ma commande du téléphone');
+    await screen.findByLabelText('Code de commande');
+    await press('Retour');
+
+    await screen.findByRole('heading', { name: 'Où mangez-vous ?' });
+    expect(retrievals).toBe(0);
+  });
+
+  it('sans écran précédent, « Retour » ramène à l’accueil', async () => {
+    openApp('/kiosk/retrieve');
+    await press('Retour');
+    await screen.findByRole('heading', { name: 'Où mangez-vous ?' });
+  });
+
   it('avec un panier vide, la reprise est directe et propose d’ajouter autre chose', async () => {
     const code = await preparePhoneOrder();
     openApp('/kiosk/retrieve');
