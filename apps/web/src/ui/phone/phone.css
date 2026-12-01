@@ -79,9 +79,6 @@
   /* Le corps défile : aucun bloc ne doit être écrasé pour tenir dans l'écran */
   flex-shrink: 0;
 }
-.phone main:not(.p-body) > .nutrition-toggle {
-  margin: 8px 20px;
-}
 .phone .option-row {
   gap: 8px;
   padding-inline: 10px;
@@ -98,6 +95,11 @@
 .p-sub {
   color: var(--muted);
   font-size: 16px;
+}
+/* Écran à défilement propre (assistant) : ses réglages gardent la marge des autres écrans */
+.phone main:not(.p-body) > .nutrition-modes,
+.phone main:not(.p-body) > .diet-controls {
+  margin: 8px 20px 0;
 }
 .p-bar {
   flex: none;

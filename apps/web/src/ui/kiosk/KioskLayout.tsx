@@ -65,9 +65,9 @@ function PaceNotice() {
   }
   if (!config.dialogue.paceOffer) return null;
   return (
-    <section className="card k-stack" style={{ padding: 18 }} aria-label={t('pace.question')}>
+    <section className="card k-stack k-pace" aria-label={t('pace.question')}>
       <p>{t('pace.question')}</p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+      <div className="k-pace__actions">
         <Button onClick={() => dispatch({ type: 'answerPace', answer: 'accepted' })}>
           {t('pace.accept')}
         </Button>
