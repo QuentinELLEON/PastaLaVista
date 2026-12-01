@@ -1,4 +1,8 @@
-import { computeTotals, UnknownProductError, type PayDraftRequest } from '@pastalavista/shared';
+import {
+  computeOrderTotals,
+  UnknownProductError,
+  type PayDraftRequest,
+} from '@pastalavista/shared';
 import type { KitchenTicket, Order, OrderDraft, Payment } from '../entities';
 import { DomainError } from '../errors';
 import type {
@@ -66,7 +70,11 @@ export class PaymentService {
 
     let totals;
     try {
-      totals = computeTotals(draft.lines, await this.deps.catalog.pricingIndex());
+      totals = computeOrderTotals(
+        draft.lines,
+        await this.deps.catalog.pricingIndex(),
+        draft.offerId,
+      );
     } catch (error) {
       if (error instanceof UnknownProductError) {
         throw new DomainError('UNKNOWN_PRODUCT', error.message, { productId: error.productId });
@@ -98,6 +106,9 @@ export class PaymentService {
       totalCents: totals.totalCents,
       kcal: totals.kcal,
       proteinG: totals.proteinG,
+      ...(totals.discountCents && draft.offerId
+        ? { offerId: draft.offerId, discountCents: totals.discountCents }
+        : {}),
       status: 'sent-to-kitchen',
       createdAt: now,
     });

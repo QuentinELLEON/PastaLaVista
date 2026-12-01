@@ -3,6 +3,7 @@ import {
   ALLERGEN_CODES,
   ALLERGEN_PRESENCES,
   ALLERGEN_STATUSES,
+  OFFER_IDS,
   UNCERTIFIED_DIET_CODES,
   type ProductDietaryData,
 } from './catalog';
@@ -81,6 +82,8 @@ const draftContent = z.object({
   locale: localeSchema,
   lines: linesSchema,
   plateInProgress: plateInProgressSchema.nullable().optional(),
+  /** Seul l'identifiant de l'offre acceptée est reçu : jamais de montant. */
+  offerId: z.enum(OFFER_IDS).nullable().optional(),
 });
 
 function hasDraftContent(draft: z.infer<typeof draftContent>): boolean {
