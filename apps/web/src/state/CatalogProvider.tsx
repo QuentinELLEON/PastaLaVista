@@ -46,7 +46,18 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   }, [state.language, attempt]);
 
   const reload = useCallback(() => setAttempt((value) => value + 1), []);
-  const value = useMemo(() => ({ catalog, status, reload }), [catalog, status, reload]);
+  const currentCatalog = useMemo(() => {
+    if (!catalog || state.unavailableProductIds.length === 0) return catalog;
+    const unavailable = new Set(state.unavailableProductIds);
+    return buildCatalog(
+      catalog.products.filter(({ id }) => !unavailable.has(id)),
+      catalog.categories,
+    );
+  }, [catalog, state.unavailableProductIds]);
+  const value = useMemo(
+    () => ({ catalog: currentCatalog, status, reload }),
+    [currentCatalog, status, reload],
+  );
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }
 

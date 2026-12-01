@@ -40,6 +40,7 @@ export interface AdaptationInputs {
   customerId: string | null;
   customerOrderCount: number;
   helpAnswer: HelpAnswer;
+  paceAnswer?: HelpAnswer;
   helpRequested: boolean;
   nutritionChoice?: boolean | null;
   dietaryFilters?: DietaryFilters;
@@ -168,6 +169,7 @@ export function AdaptationProvider({
       customerId: inputs.customerId,
       customerOrderCount: inputs.customerOrderCount,
       helpAnswer: inputs.helpAnswer,
+      paceAnswer: inputs.paceAnswer,
       nutritionChoice: inputs.nutritionChoice ?? null,
       guidanceScore: inferred.score,
       guidanceMode: appliedMode,

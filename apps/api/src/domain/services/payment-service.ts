@@ -1,4 +1,4 @@
-import { computeTotals, type PayDraftRequest } from '@pastalavista/shared';
+import { computeTotals, UnknownProductError, type PayDraftRequest } from '@pastalavista/shared';
 import type { KitchenTicket, Order, OrderDraft, Payment } from '../entities';
 import { DomainError } from '../errors';
 import type {
@@ -50,24 +50,39 @@ export class PaymentService {
     draftId: string,
     token: string | undefined,
     input: PayDraftRequest,
+    kioskLoginSessionId?: string,
   ): Promise<PaymentResult> {
     const { drafts, lifecycle, clock, ids } = this.deps;
     const found = await drafts.findById(draftId);
     if (!found) throw new DomainError('DRAFT_NOT_FOUND', 'Commande introuvable.');
     lifecycle.assertToken(found, token);
+    lifecycle.assertKioskLogin(found, kioskLoginSessionId);
     const draft = await lifecycle.expireIfNeeded(found);
     lifecycle.assertUsable(draft);
     await this.assertPayableAt(draft, input.kioskId);
+    if (draft.lines.length === 0 || draft.plateInProgress) {
+      throw new DomainError('VALIDATION_ERROR', 'Terminez la commande avant de payer.');
+    }
 
-    const totals = computeTotals(draft.lines, await this.deps.catalog.pricingIndex());
+    let totals;
+    try {
+      totals = computeTotals(draft.lines, await this.deps.catalog.pricingIndex());
+    } catch (error) {
+      if (error instanceof UnknownProductError) {
+        throw new DomainError('UNKNOWN_PRODUCT', error.message, { productId: error.productId });
+      }
+      throw error;
+    }
     const cardLast4 = await this.resolveCardLast4(draft, input);
 
     // 1. Paiement : verrou optimiste retrieved -> paid (deux paiements simultanés : un seul passe)
     const paidDraft = await drafts.update(
       { ...draft, status: 'paid', updatedAt: clock.now().toISOString() },
       'retrieved',
+      draft.revision ?? 0,
     );
-    if (!paidDraft) throw new DomainError('CONCURRENT_UPDATE', 'Le paiement est déjà en cours.');
+    if (!paidDraft)
+      throw new DomainError('CONCURRENT_UPDATE', 'La commande a changé, rechargez-la.');
 
     const now = clock.now().toISOString();
     const orderId = ids.newId();

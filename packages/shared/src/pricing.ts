@@ -17,6 +17,20 @@ export function indexProducts(products: readonly PricingProduct[]): ProductIndex
   return new Map(products.map((product) => [product.id, product]));
 }
 
+export function findUnavailableProducts(ids: readonly string[], products: ProductIndex): string[] {
+  const visited = new Set<string>();
+  const unavailable: string[] = [];
+  function visit(id: string): void {
+    if (visited.has(id)) return;
+    visited.add(id);
+    const product = products.get(id);
+    if (product) product.compositionItems.forEach(({ productId }) => visit(productId));
+    else unavailable.push(id);
+  }
+  ids.forEach(visit);
+  return unavailable;
+}
+
 function requireProduct(products: ProductIndex, productId: string): PricingProduct {
   const product = products.get(productId);
   if (!product) throw new UnknownProductError(productId);

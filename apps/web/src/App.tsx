@@ -1,10 +1,11 @@
-import { Suspense, lazy, type ReactElement } from 'react';
+import { Suspense, lazy, useEffect, type ReactElement } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { detectDevice, readDeviceSignals } from './adaptation/context/deviceDetection';
 import { DeviceOverrideProvider } from './dev/DeviceOverride';
+import { authApi } from './services/api';
 import { STORAGE_KEYS } from './shared/constants';
 import { DEV_TOOLS_ENABLED } from './shared/env';
-import { SessionProvider } from './state/SessionProvider';
+import { SessionProvider, useSession } from './state/SessionProvider';
 import { AdaptiveRoot } from './ui/AdaptiveRoot';
 import { CatalogGate } from './ui/shared/CatalogGate';
 import { HelpTutorialProvider } from './ui/kiosk/help/HelpTutorialProvider';
@@ -17,6 +18,7 @@ import { PayScreen } from './ui/kiosk/screens/PayScreen';
 import { DoneScreen, RetrieveScreen } from './ui/kiosk/screens/RetrieveAndDoneScreens';
 import { PhoneCompose, PhoneRecap } from './ui/phone/screens/ComposeAndRecap';
 import { PhoneHome, PhoneMenu } from './ui/phone/screens/HomeAndMenu';
+import { PhoneFavorites } from './ui/phone/screens/PhoneFavorites';
 import { PhoneChat, PhoneLogin, PhoneTicket } from './ui/phone/screens/TicketChatLogin';
 
 // Panneau de debug : chargé uniquement si les outils de développement sont activés
@@ -25,6 +27,16 @@ const DebugPanel = DEV_TOOLS_ENABLED ? lazy(() => import('./dev/DebugPanel')) : 
 const gated = (screen: ReactElement) => <CatalogGate>{screen}</CatalogGate>;
 
 function KioskRoutes() {
+  const {
+    state: { kioskLogin },
+  } = useSession();
+  useEffect(
+    () => () => {
+      if (kioskLogin) void authApi.endKioskLoginSession(kioskLogin).catch(() => undefined);
+    },
+    [kioskLogin],
+  );
+
   return (
     <HelpTutorialProvider>
       <Routes>
@@ -52,6 +64,7 @@ function PhoneRoutes() {
       <Route path="menu" element={gated(<PhoneMenu />)} />
       <Route path="compose" element={gated(<PhoneCompose />)} />
       <Route path="recap" element={gated(<PhoneRecap />)} />
+      <Route path="favorites" element={gated(<PhoneFavorites />)} />
       <Route path="ticket" element={gated(<PhoneTicket />)} />
       <Route path="chat" element={gated(<PhoneChat />)} />
       <Route path="*" element={<Navigate to="/m" replace />} />

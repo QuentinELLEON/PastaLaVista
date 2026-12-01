@@ -111,6 +111,11 @@ export function PhoneHome() {
       </h1>
       <ModeSwitch />
       <PhoneInProgressCard />
+      {state.sessionToken ? (
+        <Button block onClick={() => navigate('/m/favorites')}>
+          {t('favorites.title')}
+        </Button>
+      ) : null}
 
       {config.content.showUsualFirst && usual && usualTotals ? (
         <section className="p-card" aria-label={t('home.usual')}>

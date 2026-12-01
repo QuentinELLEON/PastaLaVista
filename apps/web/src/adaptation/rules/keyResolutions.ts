@@ -12,6 +12,11 @@ export interface KeyResolution {
 
 export const KEY_RESOLUTIONS: readonly KeyResolution[] = [
   {
+    key: 'dialogue.journey',
+    weakestToStrongest: ['RU-pace-express', 'RU5'],
+    reason: 'Le guidage accepté prime sur le parcours pressé.',
+  },
+  {
     key: 'profile',
     weakestToStrongest: ['RU8', 'RU1', 'RU5'],
     reason:

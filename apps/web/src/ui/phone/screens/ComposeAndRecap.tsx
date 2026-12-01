@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { hasPlateSelections } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
@@ -27,6 +28,7 @@ export function PhoneCompose() {
   const catalog = useCatalog();
   const navigate = useNavigate();
   const composer = useComposer();
+  const draft = usePhoneDraft();
   useStepBoundary(`compose:${composer.step}`);
   const sectionRef = useSectionSensing(`compose:${composer.step}`);
   const stepLabel = t('compose.stepOf', {
@@ -53,7 +55,7 @@ export function PhoneCompose() {
           <Button
             variant="primary"
             grow
-            disabled={composer.advanceDisabled}
+            disabled={composer.advanceDisabled || draft.busy}
             data-sense-condition={composer.missing ?? undefined}
             onClick={advance}
           >
@@ -96,6 +98,12 @@ export function PhoneCompose() {
         <NutritionBadge kcal={composer.totals.kcal} proteinG={composer.totals.proteinG} />
         <b style={{ fontSize: 20 }}>{formatPrice(composer.totals.totalCents, state.language)}</b>
       </p>
+      {hasPlateSelections(state.plate) ? (
+        <Button block disabled={draft.busy} onClick={() => void draft.save()}>
+          {draft.busy ? t('phone.saving') : t('phone.finishPlateAtKiosk')}
+        </Button>
+      ) : null}
+      {draft.error ? <p role="alert">{draft.error}</p> : null}
     </PhoneLayout>
   );
 }
@@ -117,6 +125,7 @@ export function PhoneRecap() {
         mandatoryFilters: [dietarySuggestionFilter(catalog, state.cart, state.dietaryFilters)],
       })
     : [];
+  const hasPlate = hasPlateSelections(state.plate);
 
   return (
     <PhoneLayout
@@ -129,8 +138,8 @@ export function PhoneRecap() {
           <Button
             variant="primary"
             grow
-            disabled={state.cart.length === 0 || draft.busy}
-            data-sense-condition={state.cart.length === 0 ? EMPTY_CART : undefined}
+            disabled={(!hasPlate && state.cart.length === 0) || draft.busy}
+            data-sense-condition={!hasPlate && state.cart.length === 0 ? EMPTY_CART : undefined}
             onClick={() => void draft.save()}
           >
             {draft.busy ? t('phone.saving') : t('phone.generateQr')}
@@ -151,7 +160,14 @@ export function PhoneRecap() {
           </button>
         ))}
       </div>
-      {state.cart.length === 0 ? <p className="p-sub">{t('phone.emptyCart')}</p> : null}
+      {state.cart.length === 0 && !hasPlate ? (
+        <p className="p-sub">{t('phone.emptyCart')}</p>
+      ) : null}
+      {hasPlate ? (
+        <Button block onClick={() => navigate('/m/compose')}>
+          {t('phone.continuePlate')}
+        </Button>
+      ) : null}
       {state.cart.map((line) => {
         const label = describeLine(line, catalog);
         const lineTotals = cartTotals([line], catalog);

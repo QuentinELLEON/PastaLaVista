@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { CreateDraftRequest, PaymentMethod } from '@pastalavista/shared';
+import {
+  hasPlateSelections,
+  type CreateDraftRequest,
+  type KioskLoginProof,
+  type PaymentMethod,
+} from '@pastalavista/shared';
 import { cartToInputs } from '../../domain/cart/cart';
 import { ApiError } from '../../services/apiClient';
 import { authApi, orderApi } from '../../services/api';
@@ -9,6 +14,7 @@ import { getKioskId } from '../../shared/kioskId';
 import { useSession } from '../../state/SessionProvider';
 import type { DictionaryKey } from '../../i18n';
 import type { ResumeChoice } from './ResumeChoiceDialog';
+import { KIOSK_PATHS } from './kioskPaths';
 
 type LoginStatus = 'creating' | 'pending' | 'authenticated' | 'error';
 
@@ -17,58 +23,92 @@ type LoginStatus = 'creating' | 'pending' | 'authenticated' | 'error';
  * de borne) ; le smartphone connecté la confirme ; la borne reconnaît alors le client.
  */
 export function useKioskLogin(enabled: boolean) {
-  const { dispatch } = useSession();
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  const { state, dispatch } = useSession();
+  const [proof, setProof] = useState<KioskLoginProof | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<LoginStatus>('creating');
   const kioskId = getKioskId();
+  const canResume = state.cart.length === 0 && !hasPlateSelections(state.plate);
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
     authApi
       .createKioskLoginSession(kioskId)
-      .then((session) => {
-        if (cancelled) return;
-        setSessionId(session.id);
+      .then(({ session, kioskToken }) => {
+        const created = { id: session.id, token: kioskToken };
+        if (cancelled) {
+          void authApi.endKioskLoginSession(created).catch(() => undefined);
+          return;
+        }
+        setProof(created);
         setStatus('pending');
       })
       .catch(() => !cancelled && setStatus('error'));
     return () => {
       cancelled = true;
     };
-  }, [enabled, kioskId]);
+  }, [enabled, kioskId, attempt]);
 
   useEffect(() => {
-    if (!enabled || !sessionId || status !== 'pending') return;
-    const id = window.setInterval(() => {
-      authApi
-        .getKioskLoginSession(sessionId)
-        .then((session) => {
-          if (session.status === 'authenticated' && session.customer) {
-            setStatus('authenticated');
-            dispatch({ type: 'login', customer: session.customer, sessionToken: null });
-            if (session.customer.locale)
-              dispatch({ type: 'setLanguage', language: session.customer.locale });
-          } else if (session.status === 'expired') {
-            setSessionId(null);
-            setStatus('creating');
-          }
-        })
-        .catch(() => setStatus('error'));
+    if (!enabled || !proof || status !== 'pending') return;
+    let cancelled = false;
+    let polling = false;
+    const id = window.setInterval(async () => {
+      if (polling) return;
+      polling = true;
+      try {
+        const session = await authApi.getKioskLoginSession(proof);
+        if (cancelled) return;
+        if (session.status === 'expired') {
+          setProof(null);
+          setStatus('creating');
+          setAttempt((value) => value + 1);
+          return;
+        }
+        if (session.status !== 'authenticated' || !session.customer) return;
+        const draft = canResume ? await orderApi.retrieveAccountDraft(proof) : null;
+        if (cancelled) return;
+        const { customer } = session;
+        dispatch({ type: 'login', customer, sessionToken: null, kioskLogin: proof });
+        if (draft) {
+          dispatch({
+            type: 'receiveDraft',
+            draft,
+            token: proof.token,
+            kioskLoginId: proof.id,
+            customer,
+          });
+        }
+        dispatch({ type: 'setLanguage', language: customer.locale });
+        setStatus('authenticated');
+      } catch {
+        if (!cancelled) setStatus('error');
+      } finally {
+        polling = false;
+      }
     }, LOGIN_POLL_INTERVAL_MS);
-    return () => window.clearInterval(id);
-  }, [enabled, sessionId, status, dispatch]);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [enabled, proof, status, dispatch, canResume]);
 
-  const qrValue = sessionId
-    ? `${window.location.origin}/m/login?${QUERY_PARAMS.kiosk}=${encodeURIComponent(kioskId)}&${QUERY_PARAMS.session}=${sessionId}`
-    : null;
+  const qrValue =
+    proof && status === 'pending'
+      ? `${window.location.origin}/m/login?${QUERY_PARAMS.kiosk}=${encodeURIComponent(kioskId)}&${QUERY_PARAMS.session}=${encodeURIComponent(proof.id)}`
+      : null;
 
   /** Simulation (outil de démonstration) : joue le rôle du smartphone connecté de Jérémy. */
   const simulatePhoneScan = useCallback(async () => {
-    if (!sessionId) return;
-    const { sessionToken } = await authApi.mockLogin('cust-jeremy');
-    await authApi.confirmKioskLogin(sessionId, sessionToken);
-  }, [sessionId]);
+    if (!proof) return;
+    try {
+      const { sessionToken } = await authApi.mockLogin('cust-jeremy');
+      await authApi.confirmKioskLogin(proof.id, sessionToken);
+    } catch {
+      setStatus('error');
+    }
+  }, [proof]);
 
   return { qrValue, status, simulatePhoneScan };
 }
@@ -104,7 +144,11 @@ export function useRetrieveDraft() {
           ...input,
         });
         dispatch({ type: 'receiveDraft', draft, token, customer: customer ?? null, merge });
-        navigate('/kiosk/pay');
+        const resuming =
+          merge && state.draft?.id === draft.id
+            ? state.resumingPhonePlate
+            : !!draft.plateInProgress;
+        navigate(resuming ? KIOSK_PATHS.compose : KIOSK_PATHS.pay, { replace: 'token' in input });
       } catch (cause) {
         const code = cause instanceof ApiError ? cause.code : '';
         setError(t(RETRIEVE_ERRORS[code] ?? 'retrieve.generic'));
@@ -115,10 +159,11 @@ export function useRetrieveDraft() {
         setBusy(false);
       }
     },
-    [dispatch, navigate, t],
+    [dispatch, navigate, state.draft?.id, state.resumingPhonePlate, t],
   );
 
-  const hasCart = state.cart.length > 0;
+  const hasLocalPlate = hasPlateSelections(state.plate);
+  const hasCart = state.cart.length > 0 || hasLocalPlate;
   const retrieve = useCallback(
     async (input: RetrieveInput) => {
       if (hasCart) setPending(input);
@@ -130,6 +175,10 @@ export function useRetrieveDraft() {
   const choose = (choice: ResumeChoice) => {
     const input = pending;
     setPending(null);
+    if (choice === 'merge' && hasLocalPlate) {
+      setError(t('retrieve.finishLocalPlate'));
+      return;
+    }
     if (input) void load(input, choice === 'merge');
   };
 
@@ -152,14 +201,20 @@ export function useCheckout() {
 
   const pay = useCallback(
     async (method: PaymentMethod, useSavedCard: boolean) => {
+      if (state.resumingPhonePlate) return;
       setBusy(true);
       setError(null);
       try {
         const kioskId = getKioskId();
-        const body = { mode: state.mode, locale: state.language, lines: cartToInputs(state.cart) };
+        const body = {
+          mode: state.mode,
+          locale: state.language,
+          lines: cartToInputs(state.cart),
+          plateInProgress: null,
+        };
         let draft = state.draft;
         if (draft) {
-          await orderApi.updateDraft(draft.id, draft.token, body);
+          await orderApi.updateDraft(draft.id, draft.token, body, draft.kioskLoginId);
         } else {
           const request: CreateDraftRequest = {
             ...body,
@@ -177,7 +232,12 @@ export function useCheckout() {
           };
           dispatch({ type: 'setDraft', draft });
         }
-        const result = await orderApi.pay(draft.id, draft.token, { kioskId, method, useSavedCard });
+        const result = await orderApi.pay(
+          draft.id,
+          draft.token,
+          { kioskId, method, useSavedCard },
+          draft.kioskLoginId,
+        );
         dispatch({ type: 'setOrder', order: result });
         navigate('/kiosk/done');
       } catch (cause) {
@@ -185,6 +245,19 @@ export function useCheckout() {
         if (code === 'DRAFT_EXPIRED') dispatch({ type: 'setDraftProblem', problem: 'expired' });
         if (code === 'DRAFT_ALREADY_PAID')
           dispatch({ type: 'setDraftProblem', problem: 'already-paid' });
+        if (cause instanceof ApiError && code === 'UNKNOWN_PRODUCT') {
+          const { details } = cause;
+          if (
+            details &&
+            typeof details === 'object' &&
+            'productId' in details &&
+            typeof details.productId === 'string'
+          ) {
+            dispatch({ type: 'markUnavailableProduct', productId: details.productId });
+          }
+          setError(t('pay.unavailable'));
+          return;
+        }
         setError(t('pay.failed', { message: cause instanceof Error ? cause.message : '' }));
       } finally {
         setBusy(false);

@@ -82,7 +82,8 @@ describe('rules.data', () => {
       when: { fact: 'guidanceScore', op: 'gte', value: { threshold: 'nope' } },
     };
     expect(validateRules([missing])).toContain('X : seuil « nope » introuvable');
-    expect(validateRules([RULES[1]!, RULES[1]!])).toContain('RU1 : identifiant en double');
+    const regular = RULES.find((rule) => rule.id === 'RU1')!;
+    expect(validateRules([regular, regular])).toContain('RU1 : identifiant en double');
   });
 });
 

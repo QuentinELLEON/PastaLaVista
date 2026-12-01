@@ -124,7 +124,14 @@ export function MenuScreen() {
           </>
         }
         showAdd
-        onClick={() => addProduct(product)}
+        onClick={() =>
+          addProduct(
+            product,
+            config.dialogue.journey === 'express' && active === POPULAR_CATEGORY_ID
+              ? () => navigate(KIOSK_PATHS.pay)
+              : undefined,
+          )
+        }
       />
     );
   };

@@ -106,11 +106,45 @@ export function runRepositoryContracts(name: string, factory: RepositoriesFactor
       expect(await orderDrafts.update(draft({ id: 'inconnu' }), 'draft')).toBeNull();
     });
 
+    it('brouillons : refuse un paiement si les lignes ont changé entre-temps', async () => {
+      const { orderDrafts } = await factory();
+      const retrieved = await orderDrafts.create(draft({ status: 'retrieved' }));
+      await orderDrafts.update(
+        { ...retrieved, mode: 'takeaway' },
+        'retrieved',
+        retrieved.revision ?? 0,
+      );
+      expect(
+        await orderDrafts.update(
+          { ...retrieved, status: 'paid' },
+          'retrieved',
+          retrieved.revision ?? 0,
+        ),
+      ).toBeNull();
+    });
+
     it('brouillons : les objets renvoyés sont des copies', async () => {
       const { orderDrafts } = await factory();
       const created = await orderDrafts.create(draft());
       created.lines.length = 0;
       expect((await orderDrafts.findById('draft-1'))?.lines).toHaveLength(1);
+    });
+
+    it('brouillons : conserve une assiette en cours sans lignes de commande', async () => {
+      const { orderDrafts } = await factory();
+      const plateInProgress = {
+        step: 'extras' as const,
+        plate: {
+          pastaId: 'pasta-penne',
+          sauceId: 'sauce-tomate',
+          extraXl: true,
+          toppings: { 'top-poulet': 2 },
+          extras: {},
+        },
+      };
+      const created = await orderDrafts.create(draft({ lines: [], plateInProgress }));
+      if (created.plateInProgress) created.plateInProgress.plate.toppings['top-poulet'] = 1;
+      expect(await orderDrafts.findByCode('PL-1111')).toMatchObject({ lines: [], plateInProgress });
     });
 
     it('commandes : numéros séquentiels, comptage par client', async () => {
@@ -148,24 +182,40 @@ export function runRepositoryContracts(name: string, factory: RepositoriesFactor
       expect((await kitchenQueue.list()).map((t) => t.id)).toEqual(['t1', 't2']);
     });
 
-    it('sessions de connexion : create, findById, save', async () => {
+    it('sessions de connexion : créer, confirmer une fois et supprimer', async () => {
       const { kioskLoginSessions } = await factory();
       const session = {
         id: 's1',
         kioskId: 'kiosk-01',
+        kioskToken: 'preuve-borne',
         status: 'pending' as const,
         customerId: null,
         createdAt: NOW,
         expiresAt: NOW,
       };
       await kioskLoginSessions.create(session);
-      await kioskLoginSessions.save({
-        ...session,
-        status: 'authenticated',
-        customerId: 'cust-jeremy',
-      });
+      await kioskLoginSessions.confirm(session.id, 'cust-jeremy');
       expect((await kioskLoginSessions.findById('s1'))?.status).toBe('authenticated');
+      expect(await kioskLoginSessions.confirm(session.id, 'cust-camille')).toBeNull();
+      await kioskLoginSessions.remove(session.id);
+      expect(await kioskLoginSessions.findById(session.id)).toBeNull();
       expect(await kioskLoginSessions.findById('absente')).toBeNull();
+    });
+
+    it('favoris : ajoute sans doublon, isole les comptes et permet le retrait', async () => {
+      const { favorites } = await factory();
+      const original = {
+        id: 'f1',
+        line: { productId: 'pasta-penne', quantity: 1, extraXl: false, options: [] },
+      };
+      await favorites.add('cust-jeremy', 'penne', original);
+      await favorites.add('cust-jeremy', 'penne', { ...original, id: 'f2' });
+      expect(await favorites.list('cust-jeremy')).toEqual([original]);
+      expect(await favorites.list('cust-camille')).toEqual([]);
+      await favorites.remove('cust-camille', 'penne');
+      expect(await favorites.list('cust-jeremy')).toEqual([original]);
+      await favorites.remove('cust-jeremy', 'penne');
+      expect(await favorites.list('cust-jeremy')).toEqual([]);
     });
   });
 }

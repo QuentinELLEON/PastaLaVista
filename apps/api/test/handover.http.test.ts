@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type {
   ApiErrorBody,
+  CreateKioskLoginSessionResponse,
   DraftWithTokenResponse,
   KioskLoginSessionDto,
   MockLoginResponse,
@@ -188,7 +189,7 @@ describe('API : parcours smartphone -> borne (intégration HTTP)', () => {
       url: `${API}/kiosk-login/sessions`,
       payload: { kioskId: 'kiosk-01' },
     });
-    const session = created.json<{ session: KioskLoginSessionDto }>().session;
+    const { session, kioskToken } = created.json<CreateKioskLoginSessionResponse>();
     const login = await app.inject({
       method: 'POST',
       url: `${API}/auth/mock-login`,
@@ -204,6 +205,7 @@ describe('API : parcours smartphone -> borne (intégration HTTP)', () => {
     const polled = await app.inject({
       method: 'GET',
       url: `${API}/kiosk-login/sessions/${session.id}`,
+      headers: { authorization: `Bearer ${kioskToken}` },
     });
     expect(polled.json<{ session: KioskLoginSessionDto }>().session.customer?.displayName).toBe(
       'Jérémy Martin',
@@ -214,6 +216,60 @@ describe('API : parcours smartphone -> borne (intégration HTTP)', () => {
       headers: { authorization: `Bearer ${sessionToken}` },
     });
     expect(me.json().customer.orderCount).toBe(5);
+  });
+
+  it('la commande liée au compte est reprise et payée par la seule session confirmée', async () => {
+    const { sessionToken } = await ctx.container.auth.mockLogin('cust-jeremy');
+    const { draft, token } = (
+      await app.inject({
+        method: 'POST',
+        url: `${API}/order-drafts`,
+        payload: draftBody,
+        headers: { authorization: `Bearer ${sessionToken}` },
+      })
+    ).json<DraftWithTokenResponse>();
+    const current = await ctx.container.auth.createKioskLoginSession('kiosk-01');
+    const other = await ctx.container.auth.createKioskLoginSession('kiosk-02');
+    const proof = {
+      authorization: `Bearer ${current.kioskToken}`,
+      'x-kiosk-login-session': current.session.id,
+    };
+    const retrieve = (headers: Record<string, string> = {}) =>
+      app.inject({
+        method: 'POST',
+        url: `${API}/order-drafts/retrieve-for-account`,
+        headers,
+      });
+    expect((await retrieve(proof)).statusCode).toBe(401);
+    await ctx.container.auth.confirmKioskLogin(current.session.id, sessionToken);
+    await ctx.container.auth.confirmKioskLogin(other.session.id, sessionToken);
+    const polledWithoutProof = await app.inject(
+      `${API}/kiosk-login/sessions/${current.session.id}`,
+    );
+    expect(polledWithoutProof.statusCode).toBe(401);
+    const accountDraft = await retrieve(proof);
+    expect(accountDraft.statusCode).toBe(200);
+    expect(accountDraft.json().draft.id).toBe(draft.id);
+    expect(accountDraft.body).not.toContain(token);
+    expect(
+      (
+        await retrieve({
+          authorization: `Bearer ${other.kioskToken}`,
+          'x-kiosk-login-session': other.session.id,
+        })
+      ).json().draft,
+    ).toBeNull();
+    const pay = (headers: Record<string, string>) =>
+      app.inject({
+        method: 'POST',
+        url: `${API}/order-drafts/${draft.id}/pay`,
+        headers,
+        payload: { kioskId: 'kiosk-01', method: 'card' },
+      });
+    expect((await pay({ [TOKEN_HEADER]: token })).statusCode).toBe(401);
+    expect((await pay(proof)).statusCode).toBe(200);
+    await ctx.container.auth.endKioskLogin(current.session.id, current.kioskToken);
+    expect((await retrieve(proof)).statusCode).toBe(404);
   });
 
   it('catalogue localisé avec nutrition, compositions populaires et chatbot', async () => {
@@ -264,6 +320,45 @@ describe('API : parcours smartphone -> borne (intégration HTTP)', () => {
       payload: { message: 'beaucoup de protéines', locale: 'fr' },
     });
     expect(chat.json().suggestions.length).toBeGreaterThan(0);
+  });
+
+  it('favoris : validation du catalogue, doublon et modification entre deux appareils', async () => {
+    const phone = await ctx.container.auth.mockLogin('cust-jeremy');
+    const secondCustomer = await ctx.container.auth.mockLogin('cust-camille');
+    const kiosk = await ctx.container.auth.createKioskLoginSession('kiosk-01');
+    const phoneHeaders = { authorization: `Bearer ${phone.sessionToken}` };
+    const kioskHeaders = {
+      authorization: `Bearer ${kiosk.kioskToken}`,
+      'x-kiosk-login-session': kiosk.session.id,
+    };
+    const put = (line: object, selected: boolean, headers: Record<string, string> = {}) =>
+      app.inject({
+        method: 'PUT',
+        url: `${API}/favorites`,
+        payload: { line, selected },
+        headers,
+      });
+    const usual = USUAL_LINES[0]!;
+    expect((await put(usual, true)).statusCode).toBe(401);
+    expect((await put(usual, true, kioskHeaders)).statusCode).toBe(401);
+    await ctx.container.auth.confirmKioskLogin(kiosk.session.id, phone.sessionToken);
+    const invalid = await put({ ...usual, productId: 'inexistant' }, true, phoneHeaders);
+    expect(invalid.json().error.code).toBe('UNKNOWN_PRODUCT');
+    const added = await put(usual, true, phoneHeaders);
+    expect(added.statusCode).toBe(200);
+    const duplicate = await put(
+      { ...usual, quantity: 2, options: [...usual.options].reverse() },
+      true,
+      kioskHeaders,
+    );
+    expect(duplicate.json().favorites).toEqual(added.json().favorites);
+    const other = await app.inject({
+      method: 'GET',
+      url: `${API}/favorites`,
+      headers: { authorization: `Bearer ${secondCustomer.sessionToken}` },
+    });
+    expect(other.json().favorites).toEqual([]);
+    expect((await put(usual, false, kioskHeaders)).json().favorites).toEqual([]);
   });
 
   it('CORS : la pré-requête autorise PUT et les en-têtes de jeton (modification de brouillon depuis Vite)', async () => {

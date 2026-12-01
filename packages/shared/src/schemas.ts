@@ -14,7 +14,13 @@ import {
   MAX_LINES_PER_ORDER,
 } from './constants';
 import { LOCALES } from './locale';
-import { DRAFT_ORIGINS, ORDER_MODES, PAYMENT_METHODS } from './order';
+import {
+  COMPOSE_STEPS,
+  DRAFT_ORIGINS,
+  ORDER_MODES,
+  PAYMENT_METHODS,
+  hasPlateSelections,
+} from './order';
 
 export const localeSchema = z.enum(LOCALES);
 
@@ -46,23 +52,54 @@ export const orderLineInputSchema = z.object({
     .default([]),
 });
 
-const linesSchema = z.array(orderLineInputSchema).min(1).max(MAX_LINES_PER_ORDER);
+export const setFavoriteSchema = z.object({ line: orderLineInputSchema, selected: z.boolean() });
+export type SetFavoriteRequest = z.infer<typeof setFavoriteSchema>;
 
-export const createDraftSchema = z.object({
-  origin: z.enum(DRAFT_ORIGINS),
+const linesSchema = z.array(orderLineInputSchema).max(MAX_LINES_PER_ORDER);
+const plateOptionsSchema = z.record(z.string().min(1), quantitySchema);
+const plateInProgressSchema = z.object({
+  step: z.enum(COMPOSE_STEPS),
+  plate: z
+    .object({
+      pastaId: z.string().min(1).nullable(),
+      extraXl: z.boolean(),
+      sauceId: z.string().min(1).nullable(),
+      toppings: plateOptionsSchema,
+      extras: plateOptionsSchema,
+    })
+    .refine(hasPlateSelections, { message: 'Assiette en cours vide' })
+    .refine(
+      ({ toppings, extras, sauceId }) =>
+        Object.keys(toppings).length + Object.keys(extras).length + Number(sauceId !== null) <=
+        MAX_LINES_PER_ORDER,
+      { message: 'Trop d’options dans l’assiette en cours' },
+    ),
+});
+
+const draftContent = z.object({
   mode: z.enum(ORDER_MODES),
   locale: localeSchema,
-  customerId: z.string().min(1).nullable().default(null),
-  /** Obligatoire pour un brouillon créé sur la borne. */
-  kioskId: z.string().min(1).optional(),
   lines: linesSchema,
+  plateInProgress: plateInProgressSchema.nullable().optional(),
 });
+
+function hasDraftContent(draft: z.infer<typeof draftContent>): boolean {
+  return draft.lines.length > 0 || draft.plateInProgress != null;
+}
+
+export const createDraftSchema = draftContent
+  .extend({
+    origin: z.enum(DRAFT_ORIGINS),
+    customerId: z.string().min(1).nullable().default(null),
+    /** Obligatoire pour un brouillon créé sur la borne. */
+    kioskId: z.string().min(1).optional(),
+  })
+  .refine(hasDraftContent, { message: 'Commande vide', path: ['lines'] });
 export type CreateDraftRequest = z.infer<typeof createDraftSchema>;
 
-export const updateDraftSchema = z.object({
-  mode: z.enum(ORDER_MODES),
-  locale: localeSchema,
-  lines: linesSchema,
+export const updateDraftSchema = draftContent.refine(hasDraftContent, {
+  message: 'Commande vide',
+  path: ['lines'],
 });
 export type UpdateDraftRequest = z.infer<typeof updateDraftSchema>;
 

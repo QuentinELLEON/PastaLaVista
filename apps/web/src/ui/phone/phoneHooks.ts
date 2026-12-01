@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { hasPlateSelections } from '@pastalavista/shared';
 import { cartToInputs } from '../../domain/cart/cart';
 import { rememberTicketForDev } from '../../dev/Simulators';
 import { ApiError } from '../../services/apiClient';
@@ -33,7 +34,12 @@ export function useDemoLogin() {
   return { login, busy, error };
 }
 
-const RESTARTABLE = new Set(['DRAFT_EXPIRED', 'DRAFT_ALREADY_PAID', 'DRAFT_NOT_FOUND']);
+const RESTARTABLE = new Set([
+  'DRAFT_EXPIRED',
+  'DRAFT_ALREADY_PAID',
+  'DRAFT_ALREADY_RETRIEVED',
+  'DRAFT_NOT_FOUND',
+]);
 
 /** Enregistre la commande préparée (jamais de paiement ici) et renvoie vers l'écran du QR code. */
 export function usePhoneDraft() {
@@ -45,7 +51,14 @@ export function usePhoneDraft() {
   const save = useCallback(async () => {
     setBusy(true);
     setError(null);
-    const body = { mode: state.mode, locale: state.language, lines: cartToInputs(state.cart) };
+    const body = {
+      mode: state.mode,
+      locale: state.language,
+      lines: cartToInputs(state.cart),
+      plateInProgress: hasPlateSelections(state.plate)
+        ? { plate: state.plate, step: state.plateStep }
+        : null,
+    };
     try {
       let current = state.draft;
       if (current) {
@@ -59,11 +72,14 @@ export function usePhoneDraft() {
         }
       }
       if (!current) {
-        const created = await orderApi.createDraft({
-          ...body,
-          origin: 'smartphone',
-          customerId: state.customer?.id ?? null,
-        });
+        const created = await orderApi.createDraft(
+          {
+            ...body,
+            origin: 'smartphone',
+            customerId: state.customer?.id ?? null,
+          },
+          state.sessionToken,
+        );
         current = {
           id: created.draft.id,
           code: created.draft.code,

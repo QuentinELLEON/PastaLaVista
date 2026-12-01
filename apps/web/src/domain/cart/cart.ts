@@ -1,6 +1,8 @@
 import {
   MAX_LINE_QUANTITY,
   computeTotals,
+  findUnavailableProducts,
+  lineProductIds,
   type OrderLine,
   type OrderLineInput,
   type Totals,
@@ -16,7 +18,7 @@ function sameOptions(a: OrderLine, b: OrderLine): boolean {
   );
 }
 
-function isSameLine(a: OrderLine, b: OrderLine): boolean {
+export function isSameLine(a: OrderLine, b: OrderLine): boolean {
   return a.productId === b.productId && a.extraXl === b.extraXl && sameOptions(a, b);
 }
 
@@ -56,7 +58,14 @@ export function replaceLine(cart: OrderLine[], lineId: string, line: OrderLine):
 }
 
 export function cartTotals(cart: OrderLine[], catalog: Catalog): Totals {
-  return computeTotals(cart, catalog.index);
+  return computeTotals(
+    cart.filter((line) => isLineAvailable(line, catalog)),
+    catalog.index,
+  );
+}
+
+export function isLineAvailable(line: OrderLine, catalog: Catalog): boolean {
+  return findUnavailableProducts(lineProductIds(line), catalog.index).length === 0;
 }
 
 export function cartItemCount(cart: OrderLine[]): number {

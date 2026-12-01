@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { hasPlateSelections } from '@pastalavista/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useStepBoundary } from '../../../adaptation/provider/AdaptationProvider';
 import { DEMO_ACCOUNTS } from '../../../mock/demoAccounts';
@@ -36,12 +37,13 @@ export function PhoneTicket() {
     );
   }
   const total = cartTotals(state.cart, catalog).totalCents;
+  const hasPlate = hasPlateSelections(state.plate);
   // Le QR code porte une URL : un vrai lecteur de la borne l'ouvre et récupère la commande
-  const payload = `${window.location.origin}/kiosk/retrieve?${QUERY_PARAMS.token}=${encodeURIComponent(draft.token)}`;
+  const payload = `${window.location.origin}/kiosk?${QUERY_PARAMS.token}=${encodeURIComponent(draft.token)}`;
   return (
     <PhoneLayout
       footer={
-        <Button block onClick={() => navigate('/m/recap')}>
+        <Button block onClick={() => navigate(hasPlate ? '/m/compose' : '/m/recap')}>
           {t('phone.editOrder')}
         </Button>
       }
@@ -53,7 +55,8 @@ export function PhoneTicket() {
         <p className="p-code" aria-label={`${t('phone.code')} ${draft.code}`}>
           {draft.code}
         </p>
-        <b>{formatPrice(total, state.language)}</b>
+        {state.cart.length > 0 ? <b>{formatPrice(total, state.language)}</b> : null}
+        {hasPlate ? <p className="p-sub">{t('phone.plateInProgress')}</p> : null}
         <p className="p-sub">
           {t('phone.expires', { time: formatTime(draft.expiresAt, state.language) })}
         </p>

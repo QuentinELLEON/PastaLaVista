@@ -52,6 +52,32 @@ function StaffNotice() {
   ) : null;
 }
 
+function PaceNotice() {
+  const { dispatch, t } = useSession();
+  const { config } = useAdaptation();
+  if (config.dialogue.journey === 'express') {
+    return (
+      <Button onClick={() => dispatch({ type: 'answerPace', answer: 'declined' })}>
+        {t('pace.disable')}
+      </Button>
+    );
+  }
+  if (!config.dialogue.paceOffer) return null;
+  return (
+    <section className="card k-stack" style={{ padding: 18 }} aria-label={t('pace.question')}>
+      <p>{t('pace.question')}</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+        <Button onClick={() => dispatch({ type: 'answerPace', answer: 'accepted' })}>
+          {t('pace.accept')}
+        </Button>
+        <Button onClick={() => dispatch({ type: 'answerPace', answer: 'declined' })}>
+          {t('pace.decline')}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 function InactivityOverlay({ secondsLeft, stay }: { secondsLeft: number; stay: () => void }) {
   const { t } = useSession();
   return (
@@ -154,6 +180,13 @@ export function KioskLayout({
             >
               {nutrition ? <NutritionToggle /> : null}
               {nutrition ? <DietaryControls /> : null}
+              {!languageEntry &&
+              pathname !== '/kiosk/done' &&
+              !tutorial &&
+              !overlay &&
+              secondsLeft === null ? (
+                <PaceNotice />
+              ) : null}
               {children}
             </main>
             {secondsLeft === null ? <KioskHelpHost automaticOffer={automaticHelpEnabled} /> : null}

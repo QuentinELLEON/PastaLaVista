@@ -1,4 +1,5 @@
 import type {
+  CreateKioskLoginSessionResponse,
   CustomerProfileDto,
   KioskLoginSessionDto,
   MockLoginResponse,
@@ -63,13 +64,18 @@ export class AuthService {
     return this.toProfile(await this.customerFromToken(sessionToken));
   }
 
-  async createKioskLoginSession(kioskId: string): Promise<KioskLoginSessionDto> {
+  async authenticatedCustomerId(token: string | undefined): Promise<string> {
+    return (await this.customerFromToken(token)).id;
+  }
+
+  async createKioskLoginSession(kioskId: string): Promise<CreateKioskLoginSessionResponse> {
     const kiosk = await this.deps.kiosks.findById(kioskId);
     if (!kiosk || !kiosk.active) throw new DomainError('KIOSK_NOT_FOUND', 'Borne inconnue.');
     const now = this.deps.clock.now();
     const session = await this.deps.loginSessions.create({
       id: this.deps.ids.newId(),
       kioskId,
+      kioskToken: this.deps.ids.newToken(),
       status: 'pending',
       customerId: null,
       createdAt: now.toISOString(),
@@ -77,11 +83,30 @@ export class AuthService {
         now.getTime() + this.deps.policy.loginSessionTtlSeconds * MS_PER_SECOND,
       ).toISOString(),
     });
-    return this.toSessionDto(session);
+    return { session: await this.toSessionDto(session), kioskToken: session.kioskToken };
   }
 
-  async getKioskLoginSession(id: string): Promise<KioskLoginSessionDto> {
-    return this.toSessionDto(await this.requireSession(id));
+  async getKioskLoginSession(
+    id: string,
+    kioskToken: string | undefined,
+  ): Promise<KioskLoginSessionDto> {
+    return this.toSessionDto(await this.requireKioskProof(id, kioskToken));
+  }
+
+  async authorizedKiosk(
+    id: string,
+    token: string | undefined,
+  ): Promise<{ id: string; kioskId: string; customerId: string }> {
+    const session = await this.requireKioskProof(id, token);
+    if (session.status !== 'authenticated' || !session.customerId || this.isExpired(session)) {
+      throw new DomainError('UNAUTHORIZED', 'Identifiez-vous sur cette borne.');
+    }
+    return { id, kioskId: session.kioskId, customerId: session.customerId };
+  }
+
+  async endKioskLogin(id: string, kioskToken: string | undefined): Promise<void> {
+    await this.requireKioskProof(id, kioskToken);
+    await this.deps.loginSessions.remove(id);
   }
 
   /** Le smartphone connecté confirme : la borne affichant ce QR code reconnaît alors le client. */
@@ -93,11 +118,11 @@ export class AuthService {
     const session = await this.requireSession(id);
     if (this.isExpired(session))
       throw new DomainError('LOGIN_SESSION_EXPIRED', 'Le QR code de connexion a expiré.');
-    const confirmed = await this.deps.loginSessions.save({
-      ...session,
-      status: 'authenticated',
-      customerId: customer.id,
-    });
+    if (session.status === 'authenticated' && session.customerId === customer.id) {
+      return this.toSessionDto(session);
+    }
+    const confirmed = await this.deps.loginSessions.confirm(id, customer.id);
+    if (!confirmed) throw new DomainError('CONCURRENT_UPDATE', 'Ce QR a déjà été confirmé.');
     return this.toSessionDto(confirmed);
   }
 
@@ -123,6 +148,17 @@ export class AuthService {
     const session = await this.deps.loginSessions.findById(id);
     if (!session)
       throw new DomainError('LOGIN_SESSION_NOT_FOUND', 'Session de connexion introuvable.');
+    return session;
+  }
+
+  private async requireKioskProof(
+    id: string,
+    token: string | undefined,
+  ): Promise<KioskLoginSession> {
+    const session = await this.requireSession(id);
+    if (!token || token !== session.kioskToken) {
+      throw new DomainError('UNAUTHORIZED', 'Autorisation de la borne absente ou invalide.');
+    }
     return session;
   }
 

@@ -1,4 +1,5 @@
 import type { Repositories } from '../../domain/ports/repositories';
+import { MemoryFavoriteRepository } from './favorite-repository';
 import { CATEGORY_SEED, PRODUCT_SEED } from '../seed/catalog.seed';
 import {
   CUSTOMER_SEED,
@@ -38,5 +39,6 @@ export function createMemoryRepositories(): Repositories {
     kitchenQueue: new MemoryKitchenQueueRepository(),
     kioskLoginSessions: new MemoryKioskLoginSessionRepository(),
     authSessions: new MemoryAuthSessionRepository(),
+    favorites: new MemoryFavoriteRepository(),
   };
 }

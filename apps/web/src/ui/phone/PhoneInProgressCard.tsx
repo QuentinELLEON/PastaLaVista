@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { DraftStatus } from '@pastalavista/shared';
+import { hasPlateSelections, type DraftStatus } from '@pastalavista/shared';
 import { cartTotals } from '../../domain/cart/cart';
 import { orderApi } from '../../services/api';
 import { formatPrice } from '../../shared/format';
@@ -40,19 +40,25 @@ export function PhoneInProgressCard() {
   const catalog = useCatalog();
   const navigate = useNavigate();
   const open = useIsStillOpen(state.draft?.id, state.draft?.token);
-  if (!open || state.cart.length === 0) return null;
+  const hasPlate = hasPlateSelections(state.plate);
+  if (!open || (!hasPlate && state.cart.length === 0)) return null;
   const totals = cartTotals(state.cart, catalog);
 
   return (
     <section className="p-card" aria-label={t('pay.retrievedBanner')}>
       <h2 style={{ fontSize: 18 }}>{t('pay.retrievedBanner')}</h2>
       <p className="p-row__desc">{t('phone.inProgressHint', { code: state.draft?.code ?? '' })}</p>
-      <NutritionBadge
-        kcal={totals.kcal}
-        proteinG={totals.proteinG}
-        label={t('nutrition.totalOrder')}
-      />
-      <b>{formatPrice(totals.totalCents, state.language)}</b>
+      {state.cart.length > 0 ? (
+        <>
+          <NutritionBadge
+            kcal={totals.kcal}
+            proteinG={totals.proteinG}
+            label={t('nutrition.totalOrder')}
+          />
+          <b>{formatPrice(totals.totalCents, state.language)}</b>
+        </>
+      ) : null}
+      {hasPlate ? <p className="p-row__desc">{t('phone.plateInProgress')}</p> : null}
       <Button variant="primary" block onClick={() => navigate('/m/ticket')}>
         {t('phone.showQr')}
       </Button>

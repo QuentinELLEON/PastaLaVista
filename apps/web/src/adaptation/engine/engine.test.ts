@@ -8,6 +8,24 @@ import { STANDARD_UI_CONFIG } from './defaultConfig';
 const engine = new StaticRulesEngine();
 const fired = (context = makeContext()) => engine.explain(context).firedRuleIds;
 
+describe('parcours pressé', () => {
+  it.each([makeContext, jeremyContext])('attend un accord et respecte le guidage', (make) => {
+    const context = make();
+    const decide = (pace: 'free' | 'offered' | 'hurried', guided = false) =>
+      engine.decide({
+        ...context,
+        ...(guided && { guidanceMode: 'guided' as const, helpAnswer: 'accepted' as const }),
+        user: { ...context.user, pace: { ...context.user.pace, value: pace } },
+      }).dialogue;
+
+    expect(decide('offered')).toMatchObject({ paceOffer: true, journey: 'free' });
+    expect(decide('hurried')).toMatchObject({ paceOffer: false, journey: 'express' });
+    expect(decide('free')).toMatchObject({ paceOffer: false, journey: 'free' });
+    expect(decide('offered', true)).toMatchObject({ paceOffer: false, journey: 'guided' });
+    expect(decide('hurried', true)).toMatchObject({ paceOffer: false, journey: 'guided' });
+  });
+});
+
 describe('StaticRulesEngine : règles utilisateur (RU)', () => {
   it('un client anonyme sur la borne obtient l’IHM standard (+ règles de dispositif de la borne)', () => {
     const { config } = engine.explain(makeContext());

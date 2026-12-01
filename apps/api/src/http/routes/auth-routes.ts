@@ -19,15 +19,20 @@ export function authRoutes(app: FastifyInstance, container: Container): void {
   // La borne crée une session et affiche un QR code qui la désigne ; le smartphone la confirme
   app.post('/kiosk-login/sessions', async (request, reply) => {
     const { kioskId } = createLoginSessionSchema.parse(request.body);
-    const session = await container.auth.createKioskLoginSession(kioskId);
-    return reply.status(HTTP_CREATED).send({ session });
+    const result = await container.auth.createKioskLoginSession(kioskId);
+    return reply.status(HTTP_CREATED).send(result);
   });
 
   app.get<{ Params: { id: string } }>('/kiosk-login/sessions/:id', async (request) => ({
-    session: await container.auth.getKioskLoginSession(request.params.id),
+    session: await container.auth.getKioskLoginSession(request.params.id, bearerToken(request)),
   }));
 
   app.post<{ Params: { id: string } }>('/kiosk-login/sessions/:id/confirm', async (request) => ({
     session: await container.auth.confirmKioskLogin(request.params.id, bearerToken(request)),
   }));
+
+  app.post<{ Params: { id: string } }>('/kiosk-login/sessions/:id/end', async (request, reply) => {
+    await container.auth.endKioskLogin(request.params.id, bearerToken(request));
+    return reply.status(204).send();
+  });
 }

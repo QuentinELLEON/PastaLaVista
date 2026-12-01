@@ -49,6 +49,7 @@ export function toFacts(context: Context): Facts {
     customerOrderCount: context.customerOrderCount,
     guidanceScore: context.guidanceScore,
     guidanceMode: context.guidanceMode,
+    pace: context.user.pace.value,
     helpAnswer: context.helpAnswer,
     helpRequested: context.helpRequested,
     highContrast: context.highContrast,

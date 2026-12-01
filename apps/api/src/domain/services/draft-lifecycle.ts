@@ -18,8 +18,8 @@ export class DraftLifecycle {
     const isOpen = draft.status === 'draft' || draft.status === 'retrieved';
     if (!isOpen || this.clock.now().getTime() < Date.parse(draft.expiresAt)) return draft;
     const expired: OrderDraft = { ...draft, status: 'expired' };
-    // Si un autre appel a changé le statut entre-temps, on relit l'état réel
-    return (await this.drafts.update(expired, draft.status)) ?? (await this.reload(draft.id));
+    const saved = await this.drafts.update(expired, draft.status, draft.revision ?? 0);
+    return saved ?? this.expireIfNeeded(await this.reload(draft.id));
   }
 
   assertUsable(draft: OrderDraft): void {
@@ -37,6 +37,12 @@ export class DraftLifecycle {
   assertToken(draft: OrderDraft, token: string | undefined): void {
     if (!token || token !== draft.token) {
       throw new DomainError('INVALID_DRAFT_TOKEN', 'Jeton de commande invalide.');
+    }
+  }
+
+  assertKioskLogin(draft: OrderDraft, sessionId: string | undefined): void {
+    if (draft.kioskLoginSessionId && draft.kioskLoginSessionId !== sessionId) {
+      throw new DomainError('UNAUTHORIZED', 'Cette commande est liée à une session de borne.');
     }
   }
 

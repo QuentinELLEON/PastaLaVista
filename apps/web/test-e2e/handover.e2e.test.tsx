@@ -271,6 +271,76 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     expect(await screen.findByText('Code introuvable. Vérifiez et réessayez.')).not.toBeNull();
   });
 
+  it('transfère une assiette avant de l’ajouter au panier puis permet de la modifier', async () => {
+    const phone = openApp('/m/compose');
+    fireEvent.click(await screen.findByRole('button', { name: /Penne/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+    expect(await screen.findByRole('heading', { name: 'Choisissez votre sauce' })).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Terminer mon assiette à la borne' }));
+    const codeNode = await screen.findByLabelText(/Code de commande PL-[0-9]{4}/);
+    const code = /PL-[0-9]{4}/.exec(codeNode.getAttribute('aria-label') ?? '')?.[0];
+    expect(code).toBeDefined();
+    phone.unmount();
+
+    openApp('/kiosk/retrieve');
+    fireEvent.change(await screen.findByLabelText('Code de commande'), { target: { value: code } });
+    fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
+    expect(await screen.findByRole('heading', { name: 'Choisissez votre sauce' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Payer' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Tomate basilic/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Étape suivante' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Étape suivante' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter à ma commande' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Modifier Penne' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Tagliatelle/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler les modifications' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Modifier Penne' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Tagliatelle/ }));
+    for (let step = 0; step < 3; step += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'Étape suivante' }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+    expect(await screen.findByRole('button', { name: 'Modifier Tagliatelle' })).not.toBeNull();
+    expect((await api.inject('/api/v1/kitchen/tickets')).json().tickets).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Payer' }));
+    expect(await screen.findByText(/^A0[0-9]{2}$/)).not.toBeNull();
+    const { tickets } = (await api.inject('/api/v1/kitchen/tickets')).json();
+    expect(tickets).toHaveLength(1);
+    expect(tickets[0].lines[0].productId).toBe('pasta-tagliatelle');
+  }, 15_000);
+
+  it('le QR de commande ouvre le paiement depuis l’écran initial de la borne', async () => {
+    const guestDraft = await api.inject({
+      method: 'POST',
+      url: '/api/v1/order-drafts',
+      payload: {
+        origin: 'smartphone',
+        mode: 'dine-in',
+        locale: 'fr',
+        lines: [{ productId: 'comp-classique', quantity: 1 }],
+      },
+    });
+    const { token } = guestDraft.json();
+    openApp(`/kiosk?token=${encodeURIComponent(token)}`);
+    expect(await screen.findByRole('heading', { name: 'Votre commande en cours' })).not.toBeNull();
+    expect(window.location.search).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Payer' }));
+    expect(await screen.findByText(/^A0[0-9]{2}$/)).not.toBeNull();
+  }, 15_000);
+
+  it('reconnaît le client dès le premier écran puis efface son profil en fin de session', async () => {
+    openApp('/kiosk');
+    await screen.findByRole('img', { name: 'Déjà client ?' });
+    fireEvent.click(screen.getByRole('button', { name: 'Prototype : toucher pour simuler' }));
+    expect(await screen.findByText('Jérémy M.', {}, { timeout: 6000 })).not.toBeNull();
+    expect(window.location.pathname).toBe('/kiosk/home');
+    fireEvent.click(await screen.findByRole('button', { name: 'Sur place' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Annuler' }));
+    expect(await screen.findByRole('heading', { name: 'Choisissez votre langue' })).not.toBeNull();
+    expect(screen.queryByText('Jérémy M.')).toBeNull();
+  }, 15_000);
+
   it('parcours standard à la borne sans rien avoir préparé : composer, payer, numéro de commande', async () => {
     openApp('/kiosk');
     await chooseFrench();
@@ -339,6 +409,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     const favorites = await screen.findByRole('button', { name: 'Mes favoris' }, { timeout: 5000 });
     fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
     fireEvent.click(favorites);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Les plus commandés' }));
     const reorder = await screen.findAllByRole('button', { name: /^Commander à nouveau : / });
     expect(reorder.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Commander à nouveau : Penne · 3 commande(s)',
@@ -360,4 +431,30 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retour' }));
     expect(await screen.findByRole('tablist')).not.toBeNull();
   }, 15_000);
+
+  it('retrouve un favori choisi sur le smartphone et peut le retirer depuis la borne', async () => {
+    const phone = openApp('/m');
+    fireEvent.click(await screen.findByRole('button', { name: 'Se connecter comme Jérémy' }));
+    fireEvent.click(await screen.findByRole('button', { name: '+ La Classique' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mes favoris' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Déjà commandés' }));
+    const stars = await screen.findAllByRole('button', { name: 'Favori : Penne' });
+    await waitFor(() => expect(stars[0]).toHaveProperty('disabled', false));
+    fireEvent.click(stars[0]!);
+    await waitFor(() => expect(stars[0]?.getAttribute('aria-pressed')).toBe('true'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Favoris choisis' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Commander à nouveau' }));
+    expect(await screen.findByRole('region', { name: 'La Classique' })).not.toBeNull();
+    expect(await screen.findByRole('region', { name: 'Penne' })).not.toBeNull();
+    phone.unmount();
+
+    openApp('/kiosk');
+    await screen.findByRole('img', { name: 'Déjà client ?' });
+    fireEvent.click(screen.getByRole('button', { name: 'Prototype : toucher pour simuler' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mes favoris' }, { timeout: 6000 }));
+    const favorite = await screen.findByRole('button', { name: 'Favori : Penne' });
+    expect(favorite.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(favorite);
+    expect(await screen.findByText(/Ajoutez un plat avec l’étoile/)).not.toBeNull();
+  }, 20_000);
 });

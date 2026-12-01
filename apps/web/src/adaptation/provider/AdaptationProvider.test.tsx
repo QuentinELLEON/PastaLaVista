@@ -174,6 +174,33 @@ describe('AdaptationProvider : continuité de l’expérience', () => {
     expect(api.config.dialogue.helpPrompt).toBe(false);
   });
 
+  it('désactiver le mode pressé préserve la saisie et écarte une nouvelle proposition', () => {
+    const { rerender } = renderProvider(baseInputs);
+    act(() => api.markStepBoundary('menu'));
+    for (let i = 0; i < THRESHOLDS.pace.windowSize; i += 1) {
+      now += 100;
+      fireEvent.click(screen.getByTestId('choice'));
+    }
+    expect(api.config.dialogue.paceOffer).toBe(true);
+    fireEvent.change(screen.getByTestId('typed'), { target: { value: 'Mon choix' } });
+
+    rerender(
+      <AdaptationProvider inputs={{ ...baseInputs, paceAnswer: 'accepted' }} now={() => now}>
+        <Probe />
+      </AdaptationProvider>,
+    );
+    expect(api.config.dialogue.journey).toBe('express');
+    rerender(
+      <AdaptationProvider inputs={{ ...baseInputs, paceAnswer: 'declined' }} now={() => now}>
+        <Probe />
+      </AdaptationProvider>,
+    );
+    now += 100;
+    fireEvent.click(screen.getByTestId('choice'));
+    expect(api.config.dialogue).toMatchObject({ paceOffer: false, journey: 'free' });
+    expect(screen.getByTestId('typed')).toHaveProperty('value', 'Mon choix');
+  });
+
   it('hystérésis : la sortie du mode guidé exige un score bas tenu 20 s, puis une frontière d’étape', () => {
     const { rerender } = renderProvider({ ...baseInputs, language: 'ru' });
     act(() => api.collector.inject(difficultySignals));
