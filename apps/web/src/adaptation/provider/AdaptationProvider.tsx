@@ -8,25 +8,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type {
-  Device,
-  DraftProblem,
-  GuidanceMode,
-  HelpAnswer,
-  Locale,
-  UiConfig,
-} from '@pastalavista/shared';
+import type { GuidanceMode, UiConfig } from '@pastalavista/shared';
 import { attachInteractionListeners } from '../../sensing/interaction/domListeners';
 import { InteractionProvider } from '../../sensing/interaction/InteractionContext';
 import { InteractionRecorder } from '../../sensing/interaction/interactionRecorder';
 import { createWebcamSensor } from '../../sensing/presence/browserWebcam';
-import type { Party, PresenceSensor } from '../../sensing/presence/PresenceSensor';
 import { ADAPTATION_TICK_MS } from '../../shared/constants';
-import type { DietaryFilters } from '../../shared/dietary';
-import type { ProductAffinity } from '../../shared/affinities';
 import {
   usePartyPresence,
-  type CameraControls,
   type CameraSensorFactory,
 } from '../../usermodel/provider/usePartyPresence';
 import { useUserModel } from '../../usermodel/provider/useUserModel';
@@ -35,53 +24,17 @@ import { SignalCollector } from '../context/signalCollector';
 import type { Context } from '../context/types';
 import { StaticRulesEngine, type AdaptationEngine } from '../engine/engine';
 import { STANDARD_UI_CONFIG } from '../engine/defaultConfig';
+import { RULES } from '../rules/rules.data';
 import { THRESHOLDS } from '../rules/thresholds.config';
 import { TargetedHelpProvider } from './TargetedHelpProvider';
+import type { AdaptationInputs, AdaptationValue, Guidance } from './types';
 
-/** Ce que l'application sait du client et de son appareil : l'unique entrée du fournisseur. */
-export interface AdaptationInputs {
-  device: Device;
-  language: Locale;
-  customerId: string | null;
-  customerOrderCount: number;
-  helpAnswer: HelpAnswer;
-  paceAnswer?: HelpAnswer;
-  helpRequested: boolean;
-  nutritionChoice?: boolean | null;
-  dietaryFilters?: DietaryFilters;
-  affinity?: ProductAffinity | null;
-  proteinMode?: boolean;
-  highContrast: boolean;
-  handoverReceived: boolean;
-  draftProblem: DraftProblem;
-}
-
-interface Guidance {
-  score: number;
-  mode: GuidanceMode;
-}
-
-export interface AdaptationValue {
-  /** Configuration appliquée à l'IHM. */
-  config: UiConfig;
-  context: Context;
-  firedRuleIds: string[];
-  /** Mode de guidage inféré en ce moment (peut précéder le mode appliqué jusqu'à la prochaine frontière d'étape). */
-  inferred: Guidance;
-  collector: SignalCollector;
-  /** À appeler quand l'écran ou l'étape change : c'est là que le profil inféré est appliqué. */
-  markStepBoundary: (screenId: string) => void;
-  /** Applique immédiatement un mode de guidage (par défaut le mode inféré) : démonstration, réponse explicite du client. */
-  commitNow: (mode?: GuidanceMode) => void;
-  /** Repart d'un profil neutre (fin de session, changement de persona en démonstration). */
-  resetGuidance: () => void;
-  setPartyChoice: (party: Exclude<Party, 'unknown'>) => void;
-  setPresenceSensor: (sensor: PresenceSensor) => void;
-  camera: CameraControls;
-}
+export type { AdaptationInputs, AdaptationValue } from './types';
 
 const AdaptationContext = createContext<AdaptationValue | null>(null);
 const defaultEngine = new StaticRulesEngine();
+/** « Avant » : l'IHM standard de l'appareil. Dispositif, langue et accessibilité restent actifs. */
+const standardEngine = new StaticRulesEngine(RULES.filter((rule) => rule.axis !== 'user'));
 const USER_MODEL_CONFIG = {
   regularMinOrders: THRESHOLDS.regularMinOrders,
   guidanceEnterScore: THRESHOLDS.guidance.enterScore,
@@ -128,6 +81,7 @@ export function AdaptationProvider({
     reset: resetPresence,
     camera,
   } = usePartyPresence(THRESHOLDS.presence, now, createCameraSensor);
+  const [standardPreview, setStandardPreview] = useState(false);
   const hysteresis = useRef(INITIAL_HYSTERESIS);
   const inferredRef = useRef(inferred);
   inferredRef.current = inferred;
@@ -201,6 +155,7 @@ export function AdaptationProvider({
     hysteresis.current = INITIAL_HYSTERESIS;
     setInferred({ score: 0, mode: 'standard' });
     setAppliedMode('standard');
+    setStandardPreview(false);
   }, [ownCollector, ownRecorder, resetUserModel, resetPresence]);
 
   const context = useMemo<Context>(
@@ -223,12 +178,14 @@ export function AdaptationProvider({
   );
 
   const decision = useMemo(() => {
-    const explanation = engine.explain?.(context);
+    // Seul l'affichage change : contexte, signaux et session restent identiques
+    const active = standardPreview ? standardEngine : engine;
+    const explanation = active.explain?.(context);
     return {
-      config: explanation?.config ?? engine.decide(context),
+      config: explanation?.config ?? active.decide(context),
       fired: explanation?.firedRuleIds ?? [],
     };
-  }, [engine, context]);
+  }, [engine, context, standardPreview]);
 
   const value = useMemo<AdaptationValue>(
     () => ({
@@ -243,8 +200,11 @@ export function AdaptationProvider({
       setPartyChoice,
       setPresenceSensor,
       camera,
+      standardPreview,
+      setStandardPreview,
     }),
     [
+      standardPreview,
       camera,
       decision,
       context,

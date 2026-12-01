@@ -21,7 +21,7 @@
   position: absolute;
   bottom: 52px;
   left: 0;
-  width: 300px;
+  width: 340px;
   max-height: 70vh;
   overflow: auto;
   background: #111827;
@@ -42,7 +42,7 @@
   flex-wrap: wrap;
 }
 .dev-panel__row button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: 8px;
   border: 1px solid #6b7280;
@@ -65,6 +65,43 @@
 .dev-panel dd {
   margin: 0;
   word-break: break-word;
+}
+.dev-panel summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.dev-panel summary::before {
+  content: '▸';
+}
+.dev-panel details[open] > summary::before {
+  content: '▾';
+}
+.dev-panel ul,
+.dev-panel ol {
+  margin: 0 0 8px;
+  padding-left: 16px;
+}
+.dev-panel li {
+  margin-bottom: 6px;
+}
+.dev-panel small {
+  display: block;
+  color: #d1d5db;
+  word-break: break-word;
+}
+.dev-panel__comparisons li > span {
+  display: block;
+  margin-bottom: 4px;
+  color: #d1d5db;
+}
+.dev-panel button:focus-visible,
+.dev-panel summary:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
 }
 .dev-panel pre {
   margin: 4px 0 0;
