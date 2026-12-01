@@ -42,6 +42,7 @@ flowchart LR
 | 07 | [Architecture](07-architecture.md) | Architecture actuelle, architecture cible, contrats et migration |
 | 08 | [Avant / après et soutenance](08-soutenance.md) | Comparaisons et fil de l'oral |
 | 09 | [Reste à faire](09-reste-a-faire.md) | Couverture des notes, décisions prises, lots avant création des issues |
+| 10 | [Étape 2 : plan IA](10-plan-ia.md) | Techniques par niveau, données, vie privée, évaluation et découpage — **à valider** |
 
 ## Comment lire les statuts
 
