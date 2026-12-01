@@ -4,7 +4,6 @@ import { detectDevice, readDeviceSignals } from './adaptation/context/deviceDete
 import { DeviceOverrideProvider } from './dev/DeviceOverride';
 import { authApi } from './services/api';
 import { STORAGE_KEYS } from './shared/constants';
-import { DEV_TOOLS_ENABLED } from './shared/env';
 import { SessionProvider, useSession } from './state/SessionProvider';
 import { AdaptiveRoot } from './ui/AdaptiveRoot';
 import { CatalogGate } from './ui/shared/CatalogGate';
@@ -21,8 +20,12 @@ import { PhoneHome, PhoneMenu } from './ui/phone/screens/HomeAndMenu';
 import { PhoneFavorites } from './ui/phone/screens/PhoneFavorites';
 import { PhoneChat, PhoneLogin, PhoneTicket } from './ui/phone/screens/TicketChatLogin';
 
-// Panneau de debug : chargé uniquement si les outils de développement sont activés
-const DebugPanel = DEV_TOOLS_ENABLED ? lazy(() => import('./dev/DebugPanel')) : null;
+// Panneau de debug. La condition de DEV_TOOLS_ENABLED est réécrite ici : importée d'un autre
+// module, elle n'est pas évaluée à temps et le panneau serait quand même placé dans le build.
+const DebugPanel =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true'
+    ? lazy(() => import('./dev/DebugPanel'))
+    : null;
 
 const gated = (screen: ReactElement) => <CatalogGate>{screen}</CatalogGate>;
 
