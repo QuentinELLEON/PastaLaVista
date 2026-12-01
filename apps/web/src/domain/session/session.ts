@@ -59,6 +59,8 @@ export interface SessionState {
   draftProblem: DraftProblem;
   order: PayDraftResponse | null;
   helpAnswer: HelpAnswer;
+  paceAnswer: HelpAnswer;
+  expressSuggestionUsed: boolean;
   helpRequested: boolean;
   nutritionChoice: boolean | null;
   dietaryFilters: DietaryFilters;
@@ -90,6 +92,8 @@ export const INITIAL_SESSION: SessionState = {
   draftProblem: 'none',
   order: null,
   helpAnswer: 'none',
+  paceAnswer: 'none',
+  expressSuggestionUsed: false,
   helpRequested: false,
   nutritionChoice: null,
   dietaryFilters: EMPTY_DIETARY_FILTERS,
@@ -134,6 +138,8 @@ export type SessionAction =
   | { type: 'markUnavailableProduct'; productId: string }
   | { type: 'setOrder'; order: PayDraftResponse }
   | { type: 'answerHelp'; answer: HelpAnswer }
+  | { type: 'answerPace'; answer: 'accepted' | 'declined' }
+  | { type: 'consumeExpressSuggestion' }
   | { type: 'requestHelp'; requested: boolean }
   | { type: 'setNutritionChoice'; enabled: boolean }
   | { type: 'setDietaryFilters'; filters: DietaryFilters }
@@ -279,6 +285,10 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       };
     case 'setOrder':
       return { ...state, order: action.order };
+    case 'answerPace':
+      return { ...state, paceAnswer: action.answer };
+    case 'consumeExpressSuggestion':
+      return { ...state, expressSuggestionUsed: true };
     case 'answerHelp':
       return { ...state, helpAnswer: action.answer, helpRequested: false };
     case 'requestHelp':

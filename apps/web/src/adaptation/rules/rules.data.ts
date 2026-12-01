@@ -13,6 +13,36 @@ import type { Rule } from '@pastalavista/shared';
  */
 export const RULES: readonly Rule[] = [
   {
+    id: 'RU-pace-offer',
+    summary: 'Propose le parcours pressé après une série de gestes rapides.',
+    levels: ['dialogue'],
+    axis: 'user',
+    priority: 200,
+    when: {
+      all: [
+        { fact: 'device', op: 'eq', value: 'kiosk' },
+        { fact: 'pace', op: 'eq', value: 'offered' },
+        { fact: 'helpAnswer', op: 'neq', value: 'accepted' },
+      ],
+    },
+    patch: { dialogue: { paceOffer: true } },
+  },
+  {
+    id: 'RU-pace-express',
+    summary: 'Raccourcit la commande lorsque le client accepte le mode pressé.',
+    levels: ['dialogue'],
+    axis: 'user',
+    priority: 340,
+    when: {
+      all: [
+        { fact: 'device', op: 'eq', value: 'kiosk' },
+        { fact: 'pace', op: 'eq', value: 'hurried' },
+        { fact: 'helpAnswer', op: 'neq', value: 'accepted' },
+      ],
+    },
+    patch: { dialogue: { journey: 'express' } },
+  },
+  {
     id: 'RA1',
     summary: 'Contraste élevé demandé : accessibilité prioritaire sur toute adaptation',
     levels: ['presentation'],

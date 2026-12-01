@@ -50,11 +50,12 @@ export function useComposer() {
   const canFinish = isPlateComplete(state.plate) && unavailable.length === 0;
   const advanceDisabled = isLast ? !canFinish : !canProceed;
   // Ce qui manque pour avancer, à expliquer si le client insiste sur le bouton inactif
-  const missing: DisabledCondition | null = !advanceDisabled || unavailable.length > 0
-    ? null
-    : state.plate.pastaId === null
-      ? 'choose-pasta'
-      : 'choose-sauce';
+  const missing: DisabledCondition | null =
+    !advanceDisabled || unavailable.length > 0
+      ? null
+      : state.plate.pastaId === null
+        ? 'choose-pasta'
+        : 'choose-sauce';
 
   const goTo = useCallback(
     (next: ComposeStep) => dispatch({ type: 'setPlateStep', step: next }),

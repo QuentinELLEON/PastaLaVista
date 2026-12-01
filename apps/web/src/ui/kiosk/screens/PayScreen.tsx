@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PaymentMethod } from '@pastalavista/shared';
-import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
+import { useAdaptation, useStepBoundary } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartTotals, describeLine, isLineAvailable } from '../../../domain/cart/cart';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
@@ -42,7 +42,7 @@ const METHODS: Array<{
 export function PayScreen() {
   useStepBoundary('pay');
   const { state, dispatch, t } = useSession();
-  const config = useUiConfig();
+  const { config, context } = useAdaptation();
   const catalog = useCatalog();
   const guard = useDietaryGuard(catalog);
   const navigate = useNavigate();
@@ -57,11 +57,14 @@ export function PayScreen() {
   const savedCard = state.customer?.savedCard ?? null;
   const savedMode =
     config.dialogue.defaultPayment === 'saved-card' && savedCard !== null && !useOtherMethod;
+  const express = config.dialogue.journey === 'express';
   const [offer] = engineForProteinMode(state.proteinMode, catalog).suggest({
-    mode: state.proteinMode ? 'need-based' : config.content.upsell,
+    mode: state.proteinMode ? 'need-based' : express ? 'single' : config.content.upsell,
     catalog,
     cart: state.cart,
     mandatoryFilters: [dietarySuggestionFilter(catalog, state.cart, state.dietaryFilters)],
+    stepClosed:
+      express && (state.expressSuggestionUsed || context.user.party.value === 'accompanied'),
   });
   const retrieved = config.content.showRetrievedBanner && state.retrievedFromPhone && state.draft;
   const hasUnavailable = state.cart.some((line) => !isLineAvailable(line, catalog));
@@ -225,15 +228,20 @@ export function PayScreen() {
                 key={product.id}
                 type="button"
                 className="k-mini"
-                onClick={() =>
-                  offer.kind === 'drink'
-                    ? addProduct(product)
-                    : dispatch({
-                        type: 'addOption',
-                        lineId: offer.targetLineId,
-                        productId: product.id,
-                      })
-                }
+                onClick={() => {
+                  const consume = () => {
+                    if (express) dispatch({ type: 'consumeExpressSuggestion' });
+                  };
+                  if (offer.kind === 'drink') addProduct(product, consume);
+                  else {
+                    dispatch({
+                      type: 'addOption',
+                      lineId: offer.targetLineId,
+                      productId: product.id,
+                    });
+                    consume();
+                  }
+                }}
               >
                 {product.name}
                 <small>{formatSurcharge(product.priceCents, state.language)}</small>
@@ -327,7 +335,7 @@ export function PayScreen() {
         </Button>
       ) : null}
 
-      {config.dialogue.codeEntryFallback ? (
+      {config.dialogue.codeEntryFallback && !express ? (
         <Button onClick={() => navigate('/kiosk/retrieve')} style={{ height: 72, fontSize: 24 }}>
           {t('pay.otherOrder')}
         </Button>

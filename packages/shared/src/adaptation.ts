@@ -43,6 +43,7 @@ export interface UiConfig {
     journey: 'free' | 'express' | 'guided';
     defaultPayment: 'choice' | 'saved-card';
     helpPrompt: boolean;
+    paceOffer: boolean;
     chatbotOffer: boolean;
     callStaffOffer: boolean;
     paymentOnDevice: boolean;
@@ -61,6 +62,7 @@ export const FACT_NAMES = [
   'guidanceScore',
   'guidanceMode',
   'helpAnswer',
+  'pace',
   'helpRequested',
   'highContrast',
   'handoverReceived',
@@ -111,6 +113,7 @@ const dialogueShape = {
   journey: z.enum(['free', 'express', 'guided']),
   defaultPayment: z.enum(['choice', 'saved-card']),
   helpPrompt: z.boolean(),
+  paceOffer: z.boolean(),
   chatbotOffer: z.boolean(),
   callStaffOffer: z.boolean(),
   paymentOnDevice: z.boolean(),

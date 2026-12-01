@@ -118,8 +118,7 @@ export function PhoneFavorites() {
                 variant="primary"
                 disabled={!totals}
                 onClick={() => {
-                  addInputLines(cartToInputs(entry.lines));
-                  navigate('/m/recap');
+                  addInputLines(cartToInputs(entry.lines), () => navigate('/m/recap'));
                 }}
               >
                 {t('favorites.reorder')}

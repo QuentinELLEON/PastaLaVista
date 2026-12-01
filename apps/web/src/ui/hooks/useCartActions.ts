@@ -27,10 +27,11 @@ export function useCartActions() {
   }
 
   /** Produit prêt à commander (composition populaire ou boisson) : une portion. */
-  function addProduct(product: ProductDto) {
-    addInputLines([{ productId: product.id, quantity: 1, extraXl: false, options: [] }], () =>
-      choose?.(product),
-    );
+  function addProduct(product: ProductDto, onAdded?: () => void) {
+    addInputLines([{ productId: product.id, quantity: 1, extraXl: false, options: [] }], () => {
+      choose?.(product);
+      onAdded?.();
+    });
   }
 
   /** Commande habituelle du client reconnu : ses lignes sont copiées dans le panier. */

@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, type Locale } from '@pastalavista/shared';
+import { DEFAULT_LOCALE, type HelpAnswer, type Locale } from '@pastalavista/shared';
 import type { Party } from '../sensing/presence/PresenceSensor';
 import { EMPTY_DIETARY_FILTERS, hasDietaryFilters, type DietaryFilters } from '../shared/dietary';
 import type { ProductAffinity } from '../shared/affinities';
@@ -16,6 +16,7 @@ export interface UserObservations extends GuidanceObservation {
   customerId: string | null;
   customerOrderCount: number;
   nutritionChoice?: boolean | null;
+  paceAnswer?: HelpAnswer;
   cleanActionDelays?: readonly ActionDelay[];
   dietaryFilters?: DietaryFilters;
   proteinMode?: boolean;
@@ -85,12 +86,17 @@ export function deriveUserModel(
       observations.customerOrderCount,
       config.regularMinOrders,
     ),
-    pace: detectPace(
-      observations.device,
-      observations.cleanActionDelays,
-      config.pace,
-      previous?.pace,
-    ),
+    pace:
+      observations.device === 'kiosk' &&
+      observations.paceAnswer &&
+      observations.paceAnswer !== 'none'
+        ? facet(observations.paceAnswer === 'accepted' ? 'hurried' : 'free', 'explicit')
+        : detectPace(
+            observations.device,
+            observations.cleanActionDelays,
+            config.pace,
+            previous?.pace,
+          ),
     dietary:
       observations.dietaryFilters && hasDietaryFilters(observations.dietaryFilters)
         ? facet(observations.dietaryFilters, 'explicit')

@@ -25,6 +25,7 @@ export function standardUiConfig(language: Locale = 'fr'): UiConfig {
       journey: 'free',
       defaultPayment: 'choice',
       helpPrompt: false,
+      paceOffer: false,
       chatbotOffer: false,
       callStaffOffer: false,
       paymentOnDevice: true,

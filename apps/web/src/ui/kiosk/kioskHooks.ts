@@ -28,7 +28,7 @@ export function useKioskLogin(enabled: boolean) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<LoginStatus>('creating');
   const kioskId = getKioskId();
-  const canResume = state.cart.length === 0;
+  const canResume = state.cart.length === 0 && !hasPlateSelections(state.plate);
 
   useEffect(() => {
     if (!enabled) return;

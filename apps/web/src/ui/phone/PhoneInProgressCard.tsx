@@ -48,14 +48,16 @@ export function PhoneInProgressCard() {
     <section className="p-card" aria-label={t('pay.retrievedBanner')}>
       <h2 style={{ fontSize: 18 }}>{t('pay.retrievedBanner')}</h2>
       <p className="p-row__desc">{t('phone.inProgressHint', { code: state.draft?.code ?? '' })}</p>
-      {state.cart.length > 0 ? (<>
-      <NutritionBadge
-        kcal={totals.kcal}
-        proteinG={totals.proteinG}
-        label={t('nutrition.totalOrder')}
-      />
-      <b>{formatPrice(totals.totalCents, state.language)}</b>
-      </>) : null}
+      {state.cart.length > 0 ? (
+        <>
+          <NutritionBadge
+            kcal={totals.kcal}
+            proteinG={totals.proteinG}
+            label={t('nutrition.totalOrder')}
+          />
+          <b>{formatPrice(totals.totalCents, state.language)}</b>
+        </>
+      ) : null}
       {hasPlate ? <p className="p-row__desc">{t('phone.plateInProgress')}</p> : null}
       <Button variant="primary" block onClick={() => navigate('/m/ticket')}>
         {t('phone.showQr')}

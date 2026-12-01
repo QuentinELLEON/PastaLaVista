@@ -50,7 +50,7 @@ export function InProgressCard() {
   return (
     <section className="card k-in-progress" aria-labelledby="in-progress-title">
       <h2 id="in-progress-title">{t('pay.retrievedBanner')}</h2>
-      <p>{titles.join(" · ")}</p>
+      <p>{titles.join(' · ')}</p>
       <NutritionBadge
         kcal={totals.kcal}
         proteinG={totals.proteinG}

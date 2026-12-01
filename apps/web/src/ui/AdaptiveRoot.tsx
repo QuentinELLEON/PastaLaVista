@@ -58,6 +58,7 @@ export function AdaptiveRoot({ children }: { children: ReactNode }) {
       customerId: state.customer?.id ?? null,
       customerOrderCount: state.customer?.orderCount ?? 0,
       helpAnswer: state.helpAnswer,
+      paceAnswer: state.paceAnswer,
       helpRequested: state.helpRequested,
       nutritionChoice: state.nutritionChoice,
       dietaryFilters: state.dietaryFilters,

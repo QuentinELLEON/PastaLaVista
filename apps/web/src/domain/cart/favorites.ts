@@ -5,7 +5,7 @@ import {
   type PastOrderDto,
 } from '@pastalavista/shared';
 import type { Catalog } from '../catalog/catalog';
-import { cartTotals } from './cart';
+import { cartTotals, isLineAvailable } from './cart';
 
 export interface RankedDish {
   line: OrderLine;
@@ -14,6 +14,7 @@ export interface RankedDish {
 }
 
 export function favoriteTotals(lines: OrderLine[], catalog: Catalog) {
+  if (lines.some((line) => !isLineAvailable(line, catalog))) return null;
   try {
     return cartTotals(lines, catalog);
   } catch (error) {
