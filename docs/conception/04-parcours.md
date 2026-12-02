@@ -62,31 +62,7 @@ Dans le code, ces états se nomment `draft`, `retrieved`, `paid`, `sent-to-kitch
 
 ## 4. Du smartphone à la borne
 
-### Aujourd'hui
-
-```mermaid
-sequenceDiagram
-    actor C as Client
-    participant T as Smartphone
-    participant A as API
-    participant B as Borne
-    C->>T: Compose et valide son panier
-    T->>A: Crée le brouillon (panier, mode, langue)
-    A-->>T: Jeton et code PL-xxxx
-    C->>B: Choisit la langue
-    C->>B: Appuie sur Retrouver ma commande
-    C->>B: Présente le QR (simulé) ou tape le code
-    B->>A: Demande le brouillon
-    A-->>B: Brouillon et profil client
-    B-->>C: Récapitulatif et paiement
-    C->>B: Payer
-    B->>A: Paiement
-    A->>A: Envoi en cuisine
-```
-
-Un lecteur réel pourrait ouvrir directement l'adresse contenue dans le QR et éviter les premiers appuis. Dans la démonstration, le scan est simulé depuis l'écran de récupération.
-
-### Cible
+### Parcours réalisé
 
 ```mermaid
 sequenceDiagram
@@ -96,8 +72,8 @@ sequenceDiagram
     participant B as Borne
     C->>T: Commence à composer
     T->>A: Enregistre panier et assiette en cours
-    A-->>T: Jeton et code
-    C->>B: Présente le QR dès le premier écran
+    A-->>T: Jeton et code PL-xxxx
+    C->>B: Présente le QR (simulé) dès le premier écran, ou tape le code
     B->>A: Demande la commande en cours
     A-->>B: Panier, assiette en cours, mode, langue, client
     alt assiette incomplète
@@ -109,17 +85,19 @@ sequenceDiagram
     B->>A: Paiement puis cuisine
 ```
 
-### Ce qu'il faut ajouter
+Se connecter à son compte à la borne propose aussi la commande en cours. Le lecteur de QR reste **simulé** : un lecteur réel ouvrirait directement l'adresse contenue dans le QR.
 
-| Besoin des notes | Travail | Écart | Lot |
+### Besoins des notes couverts
+
+| Besoin des notes | Réponse | Écart | Lot |
 |---|---|---|---|
-| Adapter une commande commencée sur le téléphone | Enregistrer l'**assiette en cours** et son étape ; reprendre au bon endroit | E7 | L14 |
-| La modifier à la borne | Bouton « Modifier » sur chaque ligne ; réutiliser la composition | E8 | L14 |
-| Valider facilement | Lecture du QR active dès le premier écran ; un seul bouton « Payer » | E6 | L15 |
-| Ne pas confondre | Vocabulaire, écran dédié, priorité à la commande en cours | E10 | L13 |
-| Reprendre en se connectant | Proposer la commande en cours après connexion (consentement : le client a lié sa commande à son compte) | E9 | L15 |
+| Adapter une commande commencée sur le téléphone | L'**assiette en cours** et son étape sont enregistrées et reprises | E7 | L14 |
+| La modifier à la borne | Bouton « Modifier » sur chaque ligne | E8 | L14 |
+| Valider facilement | QR actif dès le premier écran ; un seul bouton « Payer » | E6 | L15 |
+| Ne pas confondre | Vocabulaire distinct, priorité à la commande en cours | E10 | L13 |
+| Reprendre en se connectant | La commande en cours est proposée après connexion | E9 | L15 |
 
-## 5. Écran de reprise (cible)
+## 5. Écran de reprise
 
 ```text
 ┌──────────────────────────────────────────┐
@@ -142,7 +120,7 @@ sequenceDiagram
 | Jeton déjà utilisé par une autre borne | Message explicite (existant) |
 | Commande expirée ou payée | Message et proposition de recommencer (existant) |
 | Téléphone déchargé | Saisie du code (existant) |
-| Produit devenu indisponible | À définir : signaler la ligne, proposer un remplacement |
-| Allergène évité contenu dans la commande reprise | Avertir avant le paiement (avec L07) |
+| Produit devenu indisponible | Ligne signalée et exclue du total ; paiement bloqué jusqu'à son retrait |
+| Allergène évité contenu dans la commande reprise | Rappel de choisir ses filtres, confirmation avant le paiement |
 | Panier de borne non vide au moment de la reprise | Demander : remplacer ou ajouter |
 | Abandon à la borne | Écran remis à zéro ; la commande expire côté serveur |

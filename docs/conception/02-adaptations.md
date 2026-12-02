@@ -54,21 +54,21 @@ flowchart TD
 
 | ID | Adaptation | Besoin couvert | Dimension | Niveaux | Statut |
 |---|---|---|---|---|---|
-| A01 | Reconnaître le client habitué | Ne pas tout refaire | Identité | Contenu | Partiel |
-| A02 | Favoris et « commander à nouveau » | Retrouver ses plats | Identité | Contenu, dialogue | Partiel |
+| A01 | Reconnaître le client habitué | Ne pas tout refaire | Identité | Contenu | Fait |
+| A02 | Favoris et « commander à nouveau » | Retrouver ses plats | Identité | Contenu, dialogue | Fait |
 | A03 | Paiement enregistré | Payer sans ressaisie | Identité | Contenu, dialogue | Fait |
-| A04 | Parcours pressé | Finir vite | Rythme | Dialogue, présentation | À faire |
-| A05 | Aide proposée et mode guidé | Ne pas se perdre | Accompagnement | Les trois | Partiel |
+| A04 | Parcours pressé | Finir vite | Rythme | Dialogue, présentation | Partiel |
+| A05 | Aide proposée et mode guidé | Ne pas se perdre | Accompagnement | Les trois | Fait |
 | A06 | Aide « ? » contextuelle | Répondre à une question précise | Accompagnement | Contenu, dialogue | Fait |
 | A07 | Langue, drapeaux et concept | Comprendre | Langue | Contenu | Fait |
-| A08 | kcal et protéines à la demande | S'informer | Nutrition | Contenu | À faire |
-| A09 | Mode protéines | Manger beaucoup de protéines et de sucres lents | Nutrition | Contenu, présentation | Partiel |
-| A10 | Allergènes et régimes | Manger sans risque et selon ses choix | Contraintes | Contenu, dialogue | À faire |
-| A11 | Suggestions selon les affinités | Découvrir ce qui l'intéresse | Affinités | Contenu | À faire |
-| A12 | Offre à plusieurs | Commander pour deux à meilleur prix | Groupe | Contenu | À faire |
+| A08 | kcal et protéines à la demande | S'informer | Nutrition | Contenu | Fait |
+| A09 | Mode protéines | Manger beaucoup de protéines et de sucres lents | Nutrition | Contenu, présentation | Fait |
+| A10 | Allergènes et régimes | Manger sans risque et selon ses choix | Contraintes | Contenu, dialogue | Fait |
+| A11 | Suggestions selon les affinités | Découvrir ce qui l'intéresse | Affinités | Contenu | Fait |
+| A12 | Offre à plusieurs | Commander pour deux à meilleur prix | Groupe | Contenu | Fait |
 | A13 | Disposition smartphone | Préparer à une main, en mobilité | Dispositif | Présentation, dialogue | Fait |
-| A14 | Reprendre la commande en cours | Ne rien ressaisir | Commande, dispositif | Contenu, dialogue | Partiel |
-| A15 | Détection des erreurs et hésitations | Débloquer au bon moment | Accompagnement | Dialogue | Partiel |
+| A14 | Reprendre la commande en cours | Ne rien ressaisir | Commande, dispositif | Contenu, dialogue | Fait |
+| A15 | Détection des erreurs et hésitations | Débloquer au bon moment | Accompagnement | Dialogue | Fait |
 | A16 | Contraste élevé | Lire | Accessibilité | Présentation | Fait |
 | A17 | Assistant conversationnel | Choisir selon un besoin | Accompagnement, dispositif | Dialogue | Fait sur smartphone (à règles) |
 
@@ -81,14 +81,14 @@ Chaque fiche donne la phrase **« Pourquoi »** à reprendre à l'oral.
 - **Déclencheur :** connexion au compte, puis au moins 3 commandes (hypothèse, règle RU1).
 - **Adaptation :** « Bonjour Jérémy », habituelle mise en avant, accès aux favoris.
 - **Retour :** le catalogue complet reste accessible ; la fin de session efface tout.
-- **Statut :** partiel. La reconnaissance existe, mais arrive tard (E6). À ajouter : QR de connexion dès l'écran de langue, qui reprend alors la langue du compte.
+- **Statut :** fait. Le QR de connexion est proposé dès l'écran de langue et reprend la langue du compte.
 - **Pourquoi :** un habitué a déjà fait ses choix ; les lui redemander lui fait perdre du temps.
 
 ### A02 — Favoris et « commander à nouveau »
 
 - **Déclencheur :** client reconnu.
 - **Adaptation :** « Les plus commandés » et « Historique récent » ; un appui ajoute au panier.
-- **Reste à faire :** une **liste de favoris choisie par le client** (étoile pour ajouter ou retirer). L'écran actuel est calculé à partir des 5 dernières commandes.
+- **Statut :** fait. Le client choisit ses favoris avec l'étoile ; « Déjà commandés » et « Les plus commandés » viennent des 5 dernières commandes.
 - **Pourquoi :** l'historique dit ce qu'il a pris, les favoris disent ce qu'il aime.
 
 ### A03 — Paiement enregistré
@@ -104,6 +104,7 @@ Chaque fiche donne la phrase **« Pourquoi »** à reprendre à l'oral.
 - **Retour :** un bouton le désactive ; le panier est conservé. Un refus n'est pas suivi d'une relance dans la session.
 - **La vitesse seule ne décide jamais** : un expert rapide n'est pas forcément pressé. Un habitué reconnu n'est plus mis en express automatiquement.
 - **Limite connue :** un client pressé mais lent ne recevra pas la proposition.
+- **Statut :** partiel ([#23](https://github.com/QuentinELLEON/PastaLaVista/issues/23)). La proposition, l'accord, la suggestion unique au paiement et la désactivation existent. Restent : le bloc d'affinités encore affiché au menu, un récapitulatif à peine raccourci et un test de la disparition de la suggestion.
 - **Pourquoi :** la contrainte de temps change d'un jour à l'autre, même pour le même client.
 - **Limite de périmètre :** il s'agit de la hâte **d'une personne**. L'affluence du restaurant (rush) reste hors périmètre.
 
@@ -112,14 +113,14 @@ Chaque fiche donne la phrase **« Pourquoi »** à reprendre à l'oral.
 - **Déclencheur :** score de guidage au seuil (voir [03](03-detection.md)) ; guidage après **acceptation**.
 - **Adaptation :** lignes larges, descriptions, kcal et protéines, étape de vérification, « où payer », délai d'inactivité porté à 90 s.
 - **Retour :** « Désactiver l'aide », refus pour la session, ou score bas pendant 20 s.
-- **Statut :** partiel. À ajouter : le bonus de langue (D5). La lenteur seule ne déclenche pas d'offre, par choix (D11).
+- **Statut :** fait. Le bonus de langue (D5) est appliqué. La lenteur seule ne déclenche pas d'offre, par choix (D11).
 - **Pourquoi :** un client perdu abandonne ; une aide imposée vexe.
 
 ### A06 — Aide « ? » contextuelle
 
 - **Déclencheur :** bouton « ? ».
 - **Adaptation :** cinq questions, la plus probable en premier ; réponse montrée sur l'écran concerné ; retour à la commande. Elle ne change pas de mode.
-- **À ajouter :** l'interrupteur kcal et protéines (A08).
+- **Statut :** fait, avec l'interrupteur kcal et protéines (A08).
 - **Pourquoi :** répondre à la question posée sans transformer toute l'interface.
 
 ### A07 — Langue, drapeaux et concept
@@ -127,7 +128,7 @@ Chaque fiche donne la phrase **« Pourquoi »** à reprendre à l'oral.
 - **Déclencheur :** choix au début de chaque commande ; modifiable en cours de route sans perdre le panier.
 - **Adaptation :** interface traduite ; hors français, présentation du concept en 3 étapes.
 - **Score de guidage :** hors français, un bonus de 0,1 s'ajoute (D5). La langue seule ne déclenche rien.
-- **Reste à faire :** ce bonus ; relecture du russe par un locuteur natif.
+- **Reste à faire :** relire les textes russes ajoutés depuis la relecture ([#29](https://github.com/QuentinELLEON/PastaLaVista/issues/29)).
 - **Pourquoi :** on ne peut rien adapter d'utile pour un client qui ne comprend pas l'écran.
 
 ### A08 — kcal et protéines à la demande
@@ -141,7 +142,7 @@ Chaque fiche donne la phrase **« Pourquoi »** à reprendre à l'oral.
 
 - **Déclencheur :** le client choisit « Je vise les protéines » ; une affinité observée peut le **proposer**.
 - **Adaptation :** tri par protéines, grammes mis en avant, total visible, pâtes complètes et portion XL signalées, supplément de protéine suggéré.
-- **Existant :** vente additionnelle de protéine en mode guidé, kcal et protéines aux garnitures, mention « sucres lents ».
+- **Statut :** fait. Mode protéines choisi par le client, tri par protéines et suggestion de protéine.
 - **Limite :** aucune allégation de santé ni conseil sur un complément (la créatine citée dans les notes n'est pas au menu).
 - **Pourquoi :** Alexovitch choisit sur les grammes, pas sur le nom du plat.
 
@@ -165,6 +166,7 @@ Voir [05](05-alimentation.md).
 - **Retour :** ignorée une fois, elle ne revient pas dans la session.
 - **Pourquoi :** répondre aux groupes et augmenter le panier moyen, un enjeu du sujet.
 - **Conditions :** voir [06](06-camera-vie-privee.md).
+- **Statut :** offre faite ; détection par webcam pas encore essayée avec une vraie webcam ([#17](https://github.com/QuentinELLEON/PastaLaVista/issues/17)).
 
 ### A13 — Disposition smartphone
 

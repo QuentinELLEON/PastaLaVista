@@ -60,15 +60,15 @@ Les termes « retours » et « taps ratés » sont proportionnels au nombre d'é
 
 Le délai d'inactivité se mesure depuis le dernier geste. Pendant l'avertissement, « Je suis là » relance le délai sans effacer le panier. La remise à zéro ramène au choix de langue. L'écran initial déjà vide reste disponible et un paiement en cours suspend le décompte.
 
-La dimension rythme reste `offered` jusqu'à la fin de la session. Un retour, un tap raté ou répété, un appui sur un élément inactif ou un code refusé interrompt la série d'appuis utilisée pour la détection. L'interface qui demande au client de confirmer le mode pressé relève de L17.
+La dimension rythme reste `offered` jusqu'à la fin de la session. Un retour, un tap raté ou répété, un appui sur un élément inactif ou un code refusé interrompt la série d'appuis utilisée pour la détection. Le client confirme le mode pressé par la question « Vous êtes pressé ? » (L17, partiel).
 
-### Proposition à tester (hypothèses)
+### Seuils retenus, à calibrer (hypothèses)
 
 | Détection | Seuil proposé | Réaction |
 |---|---|---|
 | Taps répétés | 3 appuis au même endroit en 1 s | Retour visuel, puis aide ciblée |
 | Élément inactif | 2 appuis | Expliquer la condition manquante |
-| Défilement hésitant | 3 inversions d'au moins 150 px en 10 s, sans choix | Renvoyer vers l'aide « ? » : ni filtre ni comparateur à ce jour |
+| Défilement hésitant | 3 inversions d'au moins 150 px en 10 s, sans choix | Renvoyer vers l'aide « ? » |
 | Ajout puis retrait | Moins de 15 s, 2 fois | Proposer un récapitulatif |
 | Saisie du code | 2 refus | Montrer le format, proposer de l'aide |
 | Affinité | 2 signaux concordants, dont 8 s cumulées devant une section | Mise en avant discrète |
@@ -111,9 +111,8 @@ Tâche : commander des penne bolognaise avec parmesan. Le scan, la lecture, la r
 | Parcours | Choix | Confirmations | Appuis | Temps prédit |
 |---|---|---|---|---|
 | Invité, par la composition | 7 | 6 | 13 | **26,35 s** |
-| Habitué connecté, actuel | 3 | 1 | 4 + 1 scan | **9,25 s** |
-| Commande préparée sur smartphone, côté borne, actuel | 3 | 1 | 4 + 1 scan | **9,25 s** |
-| **Cible** : scan accepté dès le premier écran, puis « Payer » | 1 | 0 | 1 + 1 scan | **2,65 s** |
+| Habitué connecté : QR dès le premier écran, « Commander en 1 touche », « Payer » | 2 | 0 | 2 + 1 scan | **5,30 s** |
+| Commande préparée sur smartphone, côté borne : scan dès le premier écran, « Payer » | 1 | 0 | 1 + 1 scan | **2,65 s** |
 
 Détail des 13 appuis : Français, Continuer ; Sur place ; Composer ; Penne, Étape suivante ; Bolognaise, Étape suivante ; Étape suivante (aucune garniture) ; Parmesan, Ajouter ; Payer (menu), Payer (paiement). Les choix sont Français, Sur place, Composer, Penne, Bolognaise, Parmesan et le dernier Payer.
 
