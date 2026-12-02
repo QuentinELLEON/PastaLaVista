@@ -7,6 +7,7 @@ import { KIOSK_HEIGHT_PX, KIOSK_WIDTH_PX, STAFF_CALLED_NOTICE_MS } from '../../s
 import { useSession } from '../../state/SessionProvider';
 import { useEndSession } from '../hooks/useEndSession';
 import { useInactivity } from '../hooks/useInactivity';
+import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
 import { Button } from '../shared/Button';
 import { DietaryControls } from '../shared/DietaryControls';
 import { useDietaryConfirmationOpen } from '../shared/DietaryConfirmation';
@@ -139,6 +140,7 @@ export function KioskLayout({
   const { config } = useAdaptation();
   const endSession = useEndSession();
   const { pathname } = useLocation();
+  const content = useScrollTopOnChange<HTMLElement>(state.customer?.id);
   const dietaryConfirmationOpen = useDietaryConfirmationOpen();
   const { tutorial } = useHelpTutorial();
   // Montré depuis un autre écran, le paiement ou la récupération se limite à un aperçu
@@ -177,6 +179,7 @@ export function KioskLayout({
           <div className="k-mid">
             {rail}
             <main
+              ref={content}
               className={`k-content${variant === 'default' ? '' : ` k-content--${variant}`}`}
               lang={state.language}
             >
