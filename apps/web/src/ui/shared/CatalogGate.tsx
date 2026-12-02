@@ -10,9 +10,7 @@ export function CatalogGate({ children }: { children: ReactNode }) {
   if (catalog) return <>{children}</>;
   return (
     <div className="screen-center" role={status === 'error' ? 'alert' : 'status'}>
-      <p style={{ fontSize: 24, fontWeight: 800, marginBottom: 16 }}>
-        {status === 'error' ? t('error.api') : t('common.loading')}
-      </p>
+      <p style={{ fontWeight: 800 }}>{status === 'error' ? t('error.api') : t('common.loading')}</p>
       {status === 'error' ? (
         <Button variant="primary" onClick={reload}>
           {t('common.retry')}

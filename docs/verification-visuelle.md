@@ -97,6 +97,43 @@ Les crédits ne sont **pas** affichés dans l'application (point à décider). P
 
 | Constat | Pourquoi |
 |---|---|
-| L'onglet demande une icône absente (`favicon.ico`, erreur 404 en console) | Sans effet sur les écrans |
-| Sur smartphone, la sauce tomate affiche « incluse · Incluse » | Répétition entre la description du catalogue et l'étiquette de prix : à traiter avec les textes |
+| L'onglet demande une icône absente (`favicon.ico`, erreur 404 en console) | Corrigé à la revue finale |
+| Sur smartphone, la sauce tomate affiche « incluse · Incluse » | Corrigé à la revue finale |
 | Sur smartphone, « Voir ma commande · 0 » tient sur deux lignes | Lisible, bouton inactif |
+
+## Revue finale du 02/12/2026
+
+Seconde passe sur les **états** de chaque écran (chargement, vide, erreur, succès, désactivé), avec la même méthode : borne en 810 × 1440, smartphone en 390 × 844, français, anglais et russe, vrais clics.
+
+### Défauts corrigés
+
+| N° | Écran | Défaut | Correction |
+|---|---|---|---|
+| 13 | Borne, service indisponible et chargement | Texte et bouton minuscules, message technique (« Vérifiez que l'API tourne ») | Dimensions de borne, message destiné au client |
+| 14 | Paiement, enregistrement, connexion | Les messages d'erreur reprenaient le détail technique, non traduit | Message traduit qui dit ce qui est conservé et quoi faire |
+| 15 | Borne, paiement et smartphone, enregistrement | Une erreur pouvait rester hors de la zone visible : le bouton semblait sans effet | L'erreur est amenée dans la vue |
+| 16 | Borne, commande expirée ou déjà payée | Aucune issue proposée au paiement | Bouton « Recommencer une commande » |
+| 17 | Borne, panier vidé au paiement | Suggestions et moyens de paiement restaient affichés | Message et retour au menu |
+| 18 | Catégorie vide, favoris vides ou en erreur, récapitulatif vide | Impasse ou simple texte | Un bouton permet de continuer |
+| 19 | Assistant, récupération, QR de connexion | Aucun signe d'attente | Message d'attente |
+| 20 | Borne, messages d'attente et d'erreur courants | Texte de 16 px | 24 px |
+| 21 | Compteurs | « article(s) », « commande(s) » | Accord au singulier et au pluriel |
+| 22 | Smartphone, assistant | Fausse barre d'adresse affichée sous celle du navigateur | Retirée |
+| 23 | Borne, accueil d'un habitué ou avec commande en cours | Réglages collés aux bords | Marges |
+| 24 | Borne, habitué reconnu alors que l'accueil a défilé | La salutation restait hors de vue | L'accueil revient en haut |
+
+### Vérifié
+
+- Parcours principal : 218 captures, aucun problème de parcours. Seuls signalements du contrôle automatique : les libellés réservés aux lecteurs d'écran, masqués volontairement.
+- Cas limites en trois langues : service indisponible, paiement et enregistrement en échec, panier vide, codes de commande mal formés ou inconnus, choix entre deux paniers, commande reprise, avertissement d'inactivité, appel d'un employé, caméra refusée, favoris vides ou en erreur, assistant en erreur, connexion en échec.
+- Erreur de connexion sur smartphone : elle suit la langue choisie, y compris si on en change après l'échec.
+- Erreur du code de commande à la borne : 26 px.
+- L'erreur de paiement amenée dans la vue ne décale pas l'ossature de la borne, y compris dans une fenêtre plus basse que large.
+- Relecture à l'œil : cas limites de la borne en français et du smartphone en français et en russe ; une partie des planches du parcours principal en français, anglais et russe.
+
+### Non vérifié
+
+- Les captures de cette revue ne sont pas versionnées ; les planches de ce document montrent l'état du 01/12/2026.
+- Écran tactile et borne réels, autres navigateurs, lecteurs d'écran, relecture linguistique de l'anglais et du russe.
+- Toutes les captures n'ont pas été relues à l'œil en anglais et en russe.
+- Choix conservés à la demande de l'équipe : tuiles de langue désactivées, catégories Desserts et Menus vides, mention « Prototype : toucher pour simuler ».

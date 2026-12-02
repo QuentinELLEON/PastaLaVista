@@ -11,6 +11,7 @@ import { useSession } from '../../../state/SessionProvider';
 import { useCartActions } from '../../hooks/useCartActions';
 import { useFavorites } from '../../hooks/useFavorites';
 import { Button } from '../../shared/Button';
+import { orderCountLabel } from '../../shared/countLabels';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { FavoriteStar } from '../../shared/FavoriteStar';
@@ -133,7 +134,7 @@ export function FavoritesScreen() {
       : active === 'mostOrdered'
         ? rankDishes(orders).map(({ line, orderCount }) => ({
             key: line.id,
-            meta: t('favorites.orderCount', { count: orderCount }),
+            meta: orderCountLabel(orderCount, state.language, t),
             lines: [line],
           }))
         : orders.map((order) => ({
@@ -204,12 +205,24 @@ export function FavoritesScreen() {
         tabIndex={0}
       >
         <p className="k-subtitle">{t(activeTab.hint)}</p>
-        {favorites.error ? <p role="alert">{t('favorites.error')}</p> : null}
+        {favorites.error ? (
+          <div className="card k-stack k-empty">
+            <p role="alert">{t('favorites.error')}</p>
+            <Button onClick={favorites.retry}>{t('common.retry')}</Button>
+          </div>
+        ) : null}
         {active === 'chosen' && favorites.loading ? (
-          <p role="status">{t('favorites.loading')}</p>
+          <p className="k-status" role="status">
+            {t('favorites.loading')}
+          </p>
         ) : null}
         {active === 'chosen' && !favorites.loading && !favorites.error && entries.length === 0 ? (
-          <p className="k-subtitle">{t('favorites.empty')}</p>
+          <div className="card k-stack k-empty">
+            <p>{t('favorites.empty')}</p>
+            <Button variant="primary" onClick={() => setActive('history')}>
+              {t('favorites.goHistory')}
+            </Button>
+          </div>
         ) : null}
         <ul className="k-favorites">
           {entries.map((entry) => (

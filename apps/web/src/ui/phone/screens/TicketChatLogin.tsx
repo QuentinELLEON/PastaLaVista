@@ -82,7 +82,7 @@ export function PhoneChat() {
   }, [staffCalled]);
 
   return (
-    <PhoneLayout fill showUrlBar nutrition="choice">
+    <PhoneLayout fill nutrition="choice">
       <div className="p-chatbar">
         <Button signal="back" onClick={() => navigate('/m')}>
           {t('common.back')}
@@ -119,9 +119,9 @@ export function PhoneLogin() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const sessionId = params.get(QUERY_PARAMS.session);
-  const { login, busy } = useDemoLogin();
+  const { login, busy, error: loginError } = useDemoLogin();
   const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [confirmFailed, setConfirmFailed] = useState(false);
   const confirmed = useRef(false);
 
   async function confirm(token: string) {
@@ -130,11 +130,9 @@ export function PhoneLogin() {
     try {
       await authApi.confirmKioskLogin(sessionId, token);
       setDone(true);
-    } catch (cause) {
+    } catch {
       confirmed.current = false;
-      setError(
-        t('phone.kioskLoginError', { message: cause instanceof Error ? cause.message : '' }),
-      );
+      setConfirmFailed(true);
     }
   }
 
@@ -175,9 +173,9 @@ export function PhoneLogin() {
           ))}
         </section>
       )}
-      {error ? (
+      {confirmFailed || loginError ? (
         <p role="alert" style={{ color: 'var(--red)', fontWeight: 800 }}>
-          {error}
+          {confirmFailed ? t('phone.kioskLoginError') : loginError}
         </p>
       ) : null}
     </PhoneLayout>

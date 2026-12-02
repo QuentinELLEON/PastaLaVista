@@ -14,6 +14,8 @@ import { offerStep } from '../../../suggestion/offer';
 import { useCartActions } from '../../hooks/useCartActions';
 import { useOrderTotals } from '../../hooks/useOrderTotals';
 import { DuoOfferCard } from '../DuoOfferCard';
+import { EmptyPayCart, RestartOrder } from '../PayStates';
+import { RevealedAlert } from '../../shared/RevealedAlert';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { DietaryNotice } from '../../shared/DietaryNotice';
@@ -80,6 +82,8 @@ export function PayScreen() {
   });
   const retrieved = config.content.showRetrievedBanner && state.retrievedFromPhone && state.draft;
   const hasUnavailable = state.cart.some((line) => !isLineAvailable(line, catalog));
+  // Rien à payer : ni suggestion ni moyen de paiement, seulement le chemin du retour
+  const emptyCart = state.cart.length === 0 && !state.resumingPhonePlate;
 
   const dock = (
     <CartDock
@@ -157,6 +161,8 @@ export function PayScreen() {
         </div>
       ) : null}
 
+      {emptyCart ? <EmptyPayCart /> : null}
+
       <div className="k-stack" role="list">
         {state.cart.map((line) => {
           const label = describeLine(line, catalog);
@@ -183,7 +189,9 @@ export function PayScreen() {
                     {formatPrice(lineTotals.totalCents, state.language)}
                   </b>
                 ) : (
-                  <p role="status">{t('pay.unavailableLine')}</p>
+                  <p className="k-status" role="status">
+                    {t('pay.unavailableLine')}
+                  </p>
                 )}
                 {available ? (
                   <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
@@ -225,7 +233,7 @@ export function PayScreen() {
         label={t('nutrition.totalOrder')}
       />
 
-      {duo.view.status !== 'hidden' ? (
+      {!emptyCart && duo.view.status !== 'hidden' ? (
         <DuoOfferCard
           view={duo.view}
           discountCents={totals.discountCents ?? 0}
@@ -233,7 +241,7 @@ export function PayScreen() {
         />
       ) : null}
 
-      {offer ? (
+      {!emptyCart && offer ? (
         <section
           aria-label={offer.kind === 'drink' ? t('pay.drinkTitle') : t('pay.needTitle')}
           className="k-stack"
@@ -276,7 +284,7 @@ export function PayScreen() {
         </section>
       ) : null}
 
-      {savedMode && savedCard ? (
+      {emptyCart ? null : savedMode && savedCard ? (
         <section className="k-stack" aria-label={t('pay.method')} data-help-keep>
           <button
             type="button"
@@ -328,7 +336,7 @@ export function PayScreen() {
         </section>
       )}
 
-      {config.content.showWherePayGuide ? (
+      {!emptyCart && config.content.showWherePayGuide ? (
         <section className="card k-where" aria-label={t('pay.whereTitle')}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
             <span style={{ color: 'var(--green)' }}>
@@ -347,11 +355,8 @@ export function PayScreen() {
         </section>
       ) : null}
 
-      {checkout.error ? (
-        <p role="alert" style={{ color: 'var(--red)', fontSize: 26, fontWeight: 800 }}>
-          {checkout.error}
-        </p>
-      ) : null}
+      <RevealedAlert message={checkout.error} className="k-pay-error" />
+      <RestartOrder />
 
       {retrieved ? (
         <Button onClick={() => navigate(KIOSK_PATHS.menu)} style={{ height: 72, fontSize: 24 }}>

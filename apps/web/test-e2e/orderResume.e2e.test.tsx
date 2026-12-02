@@ -153,7 +153,7 @@ describe('commande en cours : reprise à la borne et rappel sur smartphone', () 
     expect(screen.queryByRole('alertdialog')).toBeNull();
 
     await press('Ajouter autre chose');
-    await screen.findByText('Ma commande · 1 article(s)');
+    await screen.findByText('Ma commande · 1 article');
   });
 
   it('smartphone : la commande en cours précède l’habituelle, puis disparaît une fois payée', async () => {

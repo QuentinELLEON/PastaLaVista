@@ -200,9 +200,9 @@ const seeds: ProductSeedInput[] = [
     allergens: [],
     dietTags: [{ code: 'vegetarian' }, { code: 'vegan' }, { code: 'pork-free' }],
     text: [
-      ['Tomate basilic', 'Sauce tomate et basilic, incluse'],
-      ['Tomato basil', 'Tomato and basil sauce, included'],
-      ['Томатный с базиликом', 'Томатный соус с базиликом, включён'],
+      ['Tomate basilic', 'Sauce tomate et basilic'],
+      ['Tomato basil', 'Tomato and basil sauce'],
+      ['Томатный с базиликом', 'Томатный соус с базиликом'],
     ],
   },
   {

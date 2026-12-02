@@ -261,7 +261,14 @@ export function useCheckout() {
           setError(t('pay.unavailable'));
           return;
         }
-        setError(t('pay.failed', { message: cause instanceof Error ? cause.message : '' }));
+        // Jamais le message technique : il n'est ni traduit ni utile au client
+        const reason: DictionaryKey =
+          code === 'DRAFT_EXPIRED'
+            ? 'retrieve.expired'
+            : code === 'DRAFT_ALREADY_PAID'
+              ? 'retrieve.alreadyPaid'
+              : 'pay.failed';
+        setError(t(reason));
       } finally {
         setBusy(false);
       }

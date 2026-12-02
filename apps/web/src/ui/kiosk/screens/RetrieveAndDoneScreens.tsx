@@ -60,7 +60,16 @@ export function RetrieveScreen() {
         onScan={(token) => void retrieve({ token })}
         onNothingToScan={() => setScanMessage(t('retrieve.simulateNone'))}
       />
-      {scanMessage ? <p role="alert">{scanMessage}</p> : null}
+      {scanMessage ? (
+        <p className="k-status" role="alert">
+          {scanMessage}
+        </p>
+      ) : null}
+      {busy ? (
+        <p className="k-status" role="status">
+          {t('retrieve.searching')}
+        </p>
+      ) : null}
       {config.dialogue.codeEntryFallback ? (
         <section
           className="card"
@@ -82,7 +91,11 @@ export function RetrieveScreen() {
           />
         </section>
       ) : null}
-      {error && !config.dialogue.codeEntryFallback ? <p role="alert">{error}</p> : null}
+      {error && !config.dialogue.codeEntryFallback ? (
+        <p className="k-status" role="alert">
+          {error}
+        </p>
+      ) : null}
       <Button
         signal="back"
         style={{ alignSelf: 'flex-start', minWidth: 300, flex: 'none' }}

@@ -5,7 +5,7 @@ export const fr = {
   'common.retry': 'Réessayer',
   'common.back': 'Retour',
   'common.close': 'Fermer',
-  'error.api': 'Service indisponible. Vérifiez que l’API tourne, puis réessayez.',
+  'error.api': 'Service indisponible pour le moment. Réessayez, ou demandez à un employé.',
 
   'mode.dineIn': 'Sur place',
   'mode.takeaway': 'À emporter',
@@ -73,7 +73,8 @@ export const fr = {
   'menu.composeHint': 'Pâtes, sauce, garnitures, extras',
 
   'cart.title': 'Ma commande',
-  'cart.count': '{count} article(s)',
+  'cart.countOne': '{count} article',
+  'cart.count': '{count} articles',
   'cart.empty': 'Votre commande est vide',
   'cart.total': 'Total',
   'cart.cancel': 'Annuler',
@@ -140,7 +141,8 @@ export const fr = {
   'pay.where3': 'Prenez le ticket avec votre numéro de commande.',
   'pay.retrievedBanner': 'Votre commande en cours',
   'pay.retrievedSub': 'Préparée sur votre téléphone à {time}. Pas encore payée.',
-  'pay.failed': 'Le paiement a échoué : {message}',
+  'pay.failed':
+    'Le paiement n’a pas pu être confirmé. Votre commande est conservée : réessayez, ou demandez à un employé.',
   'pay.otherOrder': 'Terminer une autre commande du téléphone ?',
 
   'done.title': 'Merci !',
@@ -222,7 +224,8 @@ export const fr = {
   'retrieve.finishLocalPlate':
     'Terminez d’abord l’assiette de la borne pour pouvoir ajouter la commande du téléphone.',
   'phone.saving': 'Enregistrement…',
-  'phone.draftError': 'Impossible d’enregistrer la commande : {message}',
+  'phone.draftError':
+    'La commande n’a pas pu être enregistrée. Elle reste sur ce téléphone : réessayez.',
   'phone.ticketTitle': 'Votre commande en cours',
   'phone.ticketHint': 'Présentez ce code à la borne pour terminer : paiement puis préparation.',
   'phone.payAtKiosk': 'Le paiement se fait uniquement à la borne.',
@@ -234,7 +237,9 @@ export const fr = {
   'phone.kioskLoginTitle': 'Connexion à la borne',
   'phone.kioskLoginPending': 'Choisissez un compte pour vous connecter à la borne.',
   'phone.kioskLoginDone': 'Vous êtes connecté à la borne. Continuez sur son écran.',
-  'phone.kioskLoginError': 'Connexion impossible : {message}',
+  'phone.kioskLoginError':
+    'La connexion à la borne a échoué. Scannez de nouveau le QR code de la borne.',
+  'phone.loginError': 'La connexion est indisponible. Vous pouvez continuer sans compte.',
   'phone.emptyCart': 'Votre commande est vide.',
 
   'chat.title': 'Assistant',
@@ -266,7 +271,13 @@ export const fr = {
   'favorites.history': 'Déjà commandés',
   'favorites.mostOrderedHint': 'Vos plats classés par nombre de commandes.',
   'favorites.historyHint': 'Vos commandes passées, de la plus récente à la plus ancienne.',
-  'favorites.orderCount': '{count} commande(s)',
+  'favorites.orderCountOne': '{count} commande',
+  'favorites.orderCount': '{count} commandes',
+  'favorites.goHistory': 'Voir mes commandes passées',
+  'menu.showPopular': 'Voir les plats populaires',
+  'chat.thinking': 'L’assistant cherche une réponse…',
+  'retrieve.searching': 'Recherche de votre commande…',
+  'home.loginLoading': 'Préparation du QR code…',
   'favorites.reorder': 'Commander à nouveau',
   'favorites.reorderLabel': 'Commander à nouveau : {name} · {meta}',
   'favorites.backHome': 'Retour à l’accueil',
@@ -302,7 +313,7 @@ export const fr = {
   'inProgress.finish': 'Terminer ma commande',
   'resume.title': 'Cette borne a déjà un panier',
   'resume.body':
-    'Panier de la borne : {count} article(s), {total}. Que faire avec la commande de votre téléphone ?',
+    'Panier de la borne : {items}, {total}. Que faire avec la commande de votre téléphone ?',
   'resume.merge': 'Ajouter à ce panier',
   'resume.replace': 'Remplacer ce panier',
   'resume.cancel': 'Annuler',

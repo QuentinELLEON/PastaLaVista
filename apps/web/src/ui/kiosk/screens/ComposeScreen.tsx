@@ -134,7 +134,7 @@ export function ComposeScreen() {
       </div>
       {composer.unavailable.length > 0 ? (
         <section className="card k-stack" style={{ padding: 24 }}>
-          <p role="alert">
+          <p className="k-status" role="alert">
             {t('compose.unavailable', { products: composer.unavailable.join(', ') })}
           </p>
           <Button onClick={composer.removeUnavailable}>{t('compose.removeUnavailable')}</Button>

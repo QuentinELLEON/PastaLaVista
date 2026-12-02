@@ -110,6 +110,25 @@
   box-shadow: 0 0 0 3px var(--red);
   background: var(--red-soft);
 }
+/* Messages d'état : le texte courant du navigateur est trop petit pour la borne */
+.k-status {
+  font-size: 24px;
+  font-weight: 700;
+}
+.k-pay-error {
+  color: var(--red);
+  font-size: 28px;
+  font-weight: 800;
+}
+.kiosk .order-code__error {
+  font-size: 26px;
+}
+/* État vide : ce qui se passe, et le geste qui permet de continuer */
+.k-empty {
+  padding: 28px 24px;
+  font-size: 28px;
+  font-weight: 700;
+}
 .k-mini {
   /* La carte grandit quand les kcal et protéines sont affichées */
   min-height: 130px;

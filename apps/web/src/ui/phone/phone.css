@@ -101,6 +101,10 @@
 .phone main:not(.p-body) > .diet-controls {
   margin: 8px 20px 0;
 }
+.p-error {
+  color: var(--red);
+  font-weight: 800;
+}
 .p-bar {
   flex: none;
   padding: 12px 20px 20px;
@@ -200,17 +204,6 @@
 }
 .p-stepper span[data-on='true'] {
   background: var(--red);
-}
-.p-url {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  margin: 8px 16px 0;
-  border-radius: 12px;
-  background: #e8e3dc;
-  color: var(--muted);
-  font-size: 14px;
 }
 .p-chat {
   flex: 1;
