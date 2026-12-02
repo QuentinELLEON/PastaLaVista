@@ -1,6 +1,6 @@
 # Architecture technique — PastaLaVista
 
-Ce document décrit l'architecture de l'application full-stack (borne + smartphone) : dossiers, couches, règles de dépendance, API, modèle de données, moteur d'adaptation, partage des composants et points d'ancrage pour une future base de données. Il est la référence humaine ; la version à destination des agents est dans `context.md` (section 12).
+Ce document décrit l'architecture de l'application full-stack (borne + smartphone) : dossiers, couches, règles de dépendance, API, modèle de données, moteur d'adaptation, partage des composants et points d'ancrage pour une future base de données. Il est la référence humaine ; la version à destination des agents est dans `context.md` (section 12). Il décrit le code de `main` au 02/12/2026.
 
 ## 1. Choix techniques
 
@@ -15,6 +15,7 @@ Ce document décrit l'architecture de l'application full-stack (borne + smartpho
 | Style | CSS natif avec variables (tokens) | Aucune dépendance ; les tokens sont dans un seul fichier |
 | i18n | Dictionnaires TypeScript maison (fr, en, ru) | Trois langues seulement, pas de bibliothèque nécessaire |
 | QR code | `qrcode.react` | Rendu SVG réel du QR code, petite bibliothèque |
+| Comptage de personnes | `@mediapipe/tasks-vision` | Détection de visages **dans le navigateur**, sans envoi d'image ; facultatif |
 
 ## 2. Arborescence
 
@@ -43,7 +44,10 @@ Ce document décrit l'architecture de l'application full-stack (borne + smartpho
 │           │   ├── shared/      # Composants communs borne + smartphone
 │           │   ├── kiosk/       # Layout et écrans de la borne
 │           │   └── phone/       # Layout et écrans du smartphone
-│           ├── adaptation/      # context/ (signaux), rules/ (données), engine/, provider/
+│           ├── sensing/         # Capter sans interpréter : interactions, présence (mémoire seulement)
+│           ├── usermodel/       # Modèle de session : facettes, détecteurs, arbitrage, références KLM
+│           ├── adaptation/      # context/ (signaux), rules/ (données), engine/, provider/ : COMMENT montrer
+│           ├── suggestion/      # QUOI proposer : candidats, filtres obligatoires, classement, limites
 │           ├── domain/          # Panier, composition, catalogue côté client (sans React)
 │           ├── services/        # Client HTTP de l'API
 │           ├── i18n/            # Dictionnaires fr / en / ru
@@ -67,7 +71,7 @@ http (routes)  ──►  domain/services  ──►  domain/ports  ◄──  i
 - `domain` ne connaît ni Fastify, ni la mémoire, ni une base de données. Les services dépendent uniquement des **interfaces** (ports).
 - `infrastructure` implémente les ports. Remplacer la mémoire par SQL = écrire de nouvelles classes et changer `composition-root.ts`.
 - `http` traduit HTTP ⇄ services et les erreurs métier ⇄ codes HTTP. Aucune règle métier dedans.
-- Côté web : `ui` → `adaptation` / `domain` / `services` → `shared`. `domain` ne connaît ni `ui` ni `adaptation`. L'UI standard fonctionne sans fournisseur d'adaptation (valeurs par défaut).
+- Côté web : `ui` → `adaptation` / `suggestion` / `domain` / `state` / `services` → `shared`, et `adaptation` → `usermodel` → `sensing` → `shared`. `usermodel` n'importe ni `adaptation` ni `ui`, et n'est jamais envoyé à l'API. `domain` ne connaît ni `ui`, ni `adaptation`, ni `suggestion`. L'UI standard fonctionne sans fournisseur d'adaptation (valeurs par défaut).
 
 ## 4. API REST `/api/v1`
 
@@ -77,8 +81,9 @@ Toutes les réponses sont du JSON. Les erreurs ont toutes la forme `{ "error": {
 |---|---|
 | Santé | `GET /health` |
 | Catalogue | `GET /catalog/categories`, `GET /catalog/products`, `GET /catalog/compositions` (populaires). Nutrition (kcal, protéines) incluse dans chaque produit. Libellés localisés via `?locale=fr\|en\|ru` |
-| Auth (**mock**) | `POST /auth/mock-login`, `GET /auth/me`, `POST /kiosk-login/sessions`, `GET /kiosk-login/sessions/:id`, `POST /kiosk-login/sessions/:id/confirm` |
-| Brouillons | `POST /order-drafts`, `PUT /order-drafts/:id`, `GET /order-drafts/:id`, `POST /order-drafts/retrieve` (par jeton ou par code) |
+| Auth (**mock**) | `POST /auth/mock-login`, `GET /auth/me`, `POST /kiosk-login/sessions`, `GET /kiosk-login/sessions/:id`, `POST /kiosk-login/sessions/:id/confirm`, `POST /kiosk-login/sessions/:id/end` |
+| Favoris | `GET /favorites`, `PUT /favorites` |
+| Brouillons | `POST /order-drafts`, `PUT /order-drafts/:id`, `GET /order-drafts/:id`, `POST /order-drafts/retrieve` (par jeton ou par code), `POST /order-drafts/retrieve-for-account` |
 | Paiement (**mock**) | `POST /order-drafts/:id/pay` (borne uniquement) |
 | Cuisine | `GET /kitchen/tickets` |
 | Chatbot | `POST /chat` |
@@ -92,6 +97,7 @@ draft ──retrieve (borne)──► retrieved ──pay (borne)──► paid 
 
 - Un brouillon créé sur smartphone est `draft` ; il porte un **jeton à usage unique** (échangeable une seule fois contre un brouillon `retrieved`) et un code `PL-xxxx`.
 - Un brouillon créé sur la borne est directement `retrieved` (lié à la borne).
+- Le brouillon peut porter l'**assiette en cours** et son étape, ainsi que l'offre acceptée (`offerId`) ; la remise est calculée par l'API.
 - **Rien n'atteint la cuisine avant le paiement** : le ticket de cuisine n'est créé que par le service de paiement, après un statut `paid`.
 - Le paiement n'est accepté que pour un brouillon `retrieved` par la **borne** qui le détient : le smartphone ne peut pas payer.
 - Durée de validité configurable (`DRAFT_TTL_MINUTES`, 30 par défaut). Erreurs explicites : `DRAFT_EXPIRED`, `DRAFT_ALREADY_PAID`, `DRAFT_ALREADY_RETRIEVED`, `DRAFT_NOT_FOUND`.
@@ -100,33 +106,36 @@ draft ──retrieve (borne)──► retrieved ──pay (borne)──► paid 
 
 Les entités sont écrites comme des tables : identifiants opaques (chaînes), clés étrangères par identifiant, montants en centimes, dates ISO, statuts en unions de chaînes. Détail et plan de migration : [migration-base-de-donnees.md](migration-base-de-donnees.md).
 
-`Category`, `Product` (+ `ProductTranslation`, composition = lignes `CompositionItem`), `Customer`, `SavedPaymentMethod`, `Kiosk`, `OrderDraft` (+ `OrderLine`, `OrderLineOption`), `Order`, `Payment`, `KitchenTicket`, `KioskLoginSession`, `AuthSession`.
+`Category`, `Product` (+ `ProductTranslation`, composition = lignes `CompositionItem`, allergènes et étiquettes de régime), `Customer`, `SavedPaymentMethod`, favoris, `Kiosk`, `OrderDraft` (+ `OrderLine`, `OrderLineOption`), `Order`, `Payment`, `KitchenTicket`, `KioskLoginSession`, `AuthSession`.
 
 Le calcul de prix et de nutrition est une fonction pure de `packages/shared`, utilisée à l'identique par le front (total en direct) et par le back (montant autoritaire à l'enregistrement et au paiement).
 
-## 6. Moteur d'adaptation (front)
+## 6. Adaptation (front)
 
-```
-Signaux (clics, délais, retours, taps ratés, langue, compte, appareil)
-   └─► adaptation/context  ──►  Context (profil, appareil, score de guidage avec hystérésis)
-                                   └─► adaptation/engine : AdaptationEngine.decide(context) → UiConfig
-                                         └─► adaptation/rules : règles RU1-RU8 / RD1-RD6 en DONNÉES, seuils en configuration
-UiConfig ─► AdaptationProvider ─► composants (aucune règle dans les composants)
+```text
+Gestes et appareil ─► sensing ─► usermodel (facettes) ─► adaptation/context
+                                        │                       │
+                                        ▼                       ▼
+                         suggestion (quoi proposer)   AdaptationEngine.decide → UiConfig
+                                        │                       │
+                                        └────► composants ◄─────┘
 ```
 
-- **`Context`** : appareil, langue, client (nombre de commandes), score de guidage (0-1), mode de guidage avec hystérésis (entrée ≥ 0,6 ; sortie < 0,3 tenue 20 s), réponse à l'offre d'aide, accessibilité.
-- **Règles** : `{ id, levels, axis, priority, when, patch }` ; la condition est un petit arbre déclaratif (`all` / `any` / `not` / `compare`), les seuils sont des références vers `thresholds.config.ts`. Aucune règle n'est codée dans un composant.
-- **Moteur** : applique, par ordre de priorité croissante, les correctifs des règles déclenchées sur une `UiConfig` de base (= IHM standard). Interface `AdaptationEngine` : l'implémentation à règles statiques pourra être remplacée par une version IA sans toucher à l'UI.
-- **Priorités** : accessibilité (1000) > langue (900) > dispositif (500) > choix explicite, aide acceptée (350) > compte (300) > aide refusée (250) > comportement déduit (200). Toute clé écrite par plusieurs règles est tranchée dans `rules/keyResolutions.ts` ; un test échoue sinon. Le dispositif décide de la disposition, l'utilisateur du contenu et du dialogue : une règle d'axe « utilisateur » n'a pas le droit d'écrire dans `layout` (vérifié par un test).
-- **Fournisseur** : applique le mode de guidage inféré aux **frontières d'étape**. À la borne, l’offre d’aide s’affiche dès que le score atteint le seuil. La réponse explicite applique le guidage ou ferme l’offre. Le panier et l’étape sont stockés au-dessus de l’interface adaptative.
-- **Panneau de debug** (`dev/`) : forcer le persona (standard, Jérémy, Alexovitch), l'appareil, simuler lenteur / hésitation / taps ratés.
+- **Modèle utilisateur** : facettes indépendantes (identité, rythme, accompagnement, langue, nutrition, contraintes alimentaires, affinités, groupe), chacune avec sa source, sa confiance et ses indices. Arbitrage : choix explicite > compte > déduction > défaut, dans les deux sens. Il vit en mémoire pour la session.
+- **Détection** : score de guidage = 0,4 lenteur + 0,3 retours + 0,3 taps ratés + 0,1 hors français, plafonné à 1 ; entrée ≥ 0,6, sortie < 0,3 tenue 20 s. La lenteur compare les délais à des références KLM par écran. Des gestes rapides font **proposer** le mode pressé ; les erreurs répétées déclenchent une aide ciblée ; la présence est stabilisée (3 s, 10 s). Ces valeurs sont des hypothèses, placées dans `adaptation/rules/thresholds.config.ts` ou la configuration de la capture.
+- **Règles** : `{ id, levels, axis, priority, when, patch }` ; la condition est un petit arbre déclaratif (`all` / `any` / `not` / `compare`). 19 règles dans `rules/rules.data.ts` : `RA1`, `RU1` à `RU8`, `RU-pace-offer`, `RU-pace-express`, `RU-group-offer`, `RD1` à `RD5`, `RD6-chatbot` et `RD6-staff`. Aucune règle n'est codée dans un composant.
+- **Moteur** : applique, par priorité croissante, les correctifs des règles déclenchées sur une `UiConfig` de base (= IHM standard). Interface `AdaptationEngine` : une version IA pourra remplacer les règles sans toucher à l'UI (voir le [plan de l'étape 2](conception/10-plan-ia.md), non réalisé).
+- **Priorités** : accessibilité (1000) > langue (900) > dispositif (500) > aide acceptée (350) > mode pressé accepté (340) > compte (300) > aide refusée (250) > offre à plusieurs (210) > propositions déduites (200). Toute clé écrite par plusieurs règles est tranchée dans `rules/keyResolutions.ts` ; un test échoue sinon. Le dispositif décide de la disposition, l'utilisateur du contenu et du dialogue.
+- **Suggestions** : candidats, filtres obligatoires (allergènes, régime) **avant** le classement, puis limites (une seule en mode pressé ; l'offre duo remplace la boisson).
+- **Fournisseur** : applique le profil déduit aux **frontières d'étape** ; les choix explicites s'appliquent tout de suite. À la borne, l'offre d'aide s'affiche dès que le score atteint le seuil. Le panier et l'étape sont stockés au-dessus de l'interface adaptative.
+- **Panneau de développement** (`dev/`) : forcer un persona, un appareil ou une présence, simuler lenteur, hésitations et taps ratés, comparer avant / après, lire les preuves.
 
 ## 7. Partage borne / smartphone
 
-- Mêmes **tokens** (`ui/tokens.css`) et mêmes composants de base (`Button`, `QtyStepper`, `NutritionBadge`, `QrCode`, `OrderCodeInput`, `LanguageGrid`, `BowlIllustration`, `ChatPanel`, `SuggestionCard`…).
+- Mêmes **tokens** (`ui/tokens.css`) et mêmes composants de base (`Button`, `QtyStepper`, `NutritionBadge`, `NutritionToggle`, `DietaryControls`, `QrCode`, `OrderCodeInput`, `LanguageGrid`, `ProductPhoto`, `ChatPanel`, `SuggestionCard`…).
 - Seuls les **layouts** diffèrent : `KioskLayout` (810×1440, mis à l'échelle de la fenêtre) et `PhoneLayout` (une colonne, bouton principal en bas).
 - Les écrans lisent le même état (panier, session) et la même `UiConfig`.
-- Détection de l'appareil : indicateur de mode borne ou identifiant de borne > route explicite > pointeur tactile + écran étroit. Jamais la taille d'écran seule. Surcharge possible dans le panneau de debug.
+- Détection de l'appareil : surcharge du panneau de développement > borne configurée en mode borne > identifiant de borne dans l'adresse (donc smartphone) > route explicite > pointeur tactile et écran étroit. Jamais la taille d'écran seule.
 
 ## 8. Points d'ancrage pour une base de données
 
@@ -151,9 +160,10 @@ UiConfig ─► AdaptationProvider ─► composants (aucune règle dans les com
 | Sujet | Documents d'étude | Implémentation | Pourquoi |
 |---|---|---|---|
 | RD6 | Une règle | Deux règles : `RD6-chatbot` (smartphone) et `RD6-staff` (borne) | Une règle ne peut pas être conditionnée par l'appareil dans son action |
-| RU3 | Interface traduite | Présentation du concept (écran « Bienvenue »), puis interface traduite | La langue sert au choix des textes et reste indépendante du score de guidage |
+| RU3 | Interface traduite | Interface traduite, avec présentation du concept (écran « Bienvenue ») | Le client découvre le concept ; la langue ajoute par ailleurs 0,1 au score de guidage (D5) |
 | Accessibilité | Priorité absolue, sans règle | Règle `RA1` (contraste élevé, priorité 1000) | Faire apparaître la priorité dans les données |
 | RU8 | Score < 0,3 ou refus | Le refus est une règle ; la sortie par score est gérée par l'hystérésis du contexte (20 s de stabilité) | L'hystérésis a besoin de l'historique du score |
 | RU2 | Parcours en 2 étapes pour l'habitué | Une seule suggestion et carte enregistrée ; **aucun** parcours express automatique | Être reconnu ne veut pas dire être pressé (décision D6) |
 | RU5 à RU7 | Comportement déduit | Priorité 350, au-dessus du compte (300) | L'accord du client est un choix explicite : un habitué guidé reçoit la suggestion liée à son besoin et garde ses favoris |
+| Inactivité avec panier | Délai long | 5 s puis 5 s d'avertissement quand le panier n'est pas vide | Écran public ; voir [03](conception/03-detection.md#3-combien-de-temps-pour-identifier-). À surveiller pour un lecteur lent |
 | Application du profil | Bascule en fin d'étape | Faits explicites (langue, compte, réponse à l'aide, contraste) appliqués tout de suite ; profil déduit du comportement appliqué à la frontière d'étape | Réactivité sur les choix explicites, stabilité sur les inférences |

@@ -17,11 +17,12 @@ API REST JSON, préfixe **`/api/v1`**. Par défaut : `http://localhost:3001`. CO
 | `BAD_REQUEST` | 400 | JSON mal formé |
 | `UNAUTHORIZED` | 401 | Session absente ou invalide |
 | `INVALID_DRAFT_TOKEN`, `WRONG_KIOSK`, `MOCK_AUTH_DISABLED` | 403 | Jeton invalide, borne différente, connexion de démonstration désactivée |
-| `NOT_FOUND`, `DRAFT_NOT_FOUND`, `CUSTOMER_NOT_FOUND`, `KIOSK_NOT_FOUND`, `LOGIN_SESSION_NOT_FOUND` | 404 | Ressource inconnue |
+| `NOT_FOUND`, `DRAFT_NOT_FOUND`, `CUSTOMER_NOT_FOUND`, `KIOSK_NOT_FOUND`, `LOGIN_SESSION_NOT_FOUND` | 404 | Ressource ou route inconnue |
 | `DRAFT_ALREADY_PAID`, `DRAFT_ALREADY_RETRIEVED`, `DRAFT_NOT_RETRIEVED`, `CONCURRENT_UPDATE` | 409 | Conflit d'état |
 | `DRAFT_EXPIRED`, `LOGIN_SESSION_EXPIRED` | 410 | Expiré |
 | `UNKNOWN_PRODUCT`, `NO_SAVED_CARD` | 422 | Produit inconnu, pas de carte enregistrée |
 | `CODE_GENERATION_FAILED` | 503 | Plus de code `PL-xxxx` disponible |
+| `INTERNAL_ERROR` | 500 | Erreur non prévue, sans détail interne |
 
 ## Santé
 
@@ -35,8 +36,8 @@ API REST JSON, préfixe **`/api/v1`**. Par défaut : `http://localhost:3001`. CO
 | `GET /catalog/products?locale=&kind=&categoryId=` | `{ products: [...] }` : `id, kind, categoryId, name, description, priceCents, kcal, proteinG, xlKcal, xlProteinG, isSlowCarb, compositionItems, allergenStatus, allergens, dietTags` |
 | `GET /catalog/compositions?locale=` | `{ compositions: [...] }` : compositions populaires (La Classique, La Veggie, La Protéinée) |
 
-Les deux réponses exposent les mêmes champs alimentaires. Les données du menu de démonstration
-sont fictives. L'équipe doit valider les données par produit avant la fusion.
+Les deux réponses exposent les mêmes champs alimentaires. Les données du menu de démonstration,
+allergènes compris, sont fictives et restent à valider par l'équipe produit par produit.
 
 - `allergenStatus` vaut `declared` pour une déclaration complète et `unknown` si des données manquent. Une déclaration inconnue peut contenir des présences déjà connues. Une liste vide avec `unknown` signifie que l'information est indisponible.
 - `allergens` liste les couples `{ code, presence }`. Les 14 codes correspondent aux catégories de l'[annexe II du règlement INCO](https://eur-lex.europa.eu/eli/reg/2011/1169/oj/fra/pdf). `presence` vaut `contains` ou `may-contain`. Si les deux mentions existent pour un même code, `contains` l'emporte dans le cumul.
@@ -54,11 +55,18 @@ sont fictives. L'équipe doit valider les données par produit avant la fusion.
 | `POST /kiosk-login/sessions` `{ kioskId }` | **La borne** crée une session et affiche un QR code `.../m/login?kiosk=<id>&session=<id>` → `201 { session, kioskToken }`. Elle conserve `kioskToken` en mémoire. |
 | `GET /kiosk-login/sessions/:id` (Bearer de la borne) | La borne vérifie le statut `pending` \| `authenticated` \| `expired`. Le profil est disponible après confirmation. |
 | `POST /kiosk-login/sessions/:id/confirm` (Bearer) | **Le smartphone** connecté confirme : la borne reconnaît le client |
-| `POST /kiosk-login/sessions/:id/end` (Bearer de la borne) | Termine la session et révoque sa preuve. |
+| `POST /kiosk-login/sessions/:id/end` (Bearer de la borne) | Termine la session et révoque sa preuve : `204`. |
 
 Après confirmation, la borne peut appeler `POST /order-drafts/retrieve-for-account` avec `Authorization: Bearer <kioskToken>` et `x-kiosk-login-session: <id>`. L'API retourne `{ draft }` ou `{ draft: null }`. Le QR de connexion ne contient que l'identifiant public de la session. Le jeton de commande est réservé au passage par QR de commande ou code. Les modifications et le paiement d'un brouillon repris via le compte utilisent les mêmes en-têtes de session.
 
 Pour lier une nouvelle commande au compte, le smartphone transmet son Bearer à la création et le `customerId` de la session doit correspondre au brouillon.
+
+`customer` : `{ id, displayName, locale, orderCount, usualOrder, savedCard, recentOrders }`.
+
+- `usualOrder` : `{ mode, lines }` ou `null` ; `savedCard` : `{ brand, last4 }` ou `null`.
+- `recentOrders` : les **5** dernières commandes au plus, de la plus récente à la plus ancienne, sous la forme `{ id, createdAt, lines }`, sans montant ni moyen de paiement.
+
+Bornes fictives : `kiosk-01`, `kiosk-02`.
 
 ### Favoris choisis
 
@@ -69,16 +77,14 @@ Pour lier une nouvelle commande au compte, le smartphone transmet son Bearer à 
 
 L'API utilise le Bearer du smartphone ou les deux en-têtes d'une session de borne confirmée. Le compte découle de cette session. Un favori conserve le produit, la portion XL et les options. Sa quantité est ramenée à un. Répéter l'ajout avec les mêmes options laisse un seul favori. Une référence de catalogue inconnue est refusée à l'ajout.
 
-`customer` : `{ id, displayName, locale, orderCount, usualOrder, savedCard }`. Bornes fictives : `kiosk-01`, `kiosk-02`.
-
 ## Brouillons de commande (smartphone → borne)
 
 Cycle : `draft` → `retrieved` → `paid` → `sent-to-kitchen`, ou `expired`. Validité : `DRAFT_TTL_MINUTES` (30 min par défaut), glissante tant que le brouillon est modifié depuis le smartphone.
 
 | Endpoint | Description |
 |---|---|
-| `POST /order-drafts` | Crée un brouillon `{ origin: "smartphone"\|"kiosk", mode, locale, customerId?, kioskId?, lines, plateInProgress? }` → `201 { draft, token }`. Sur smartphone : statut `draft`, code `PL-xxxx`, **jeton à usage unique**. Sur borne : directement `retrieved` (`kioskId` obligatoire) |
-| `PUT /order-drafts/:id` (`x-draft-token`) | Modifie `{ mode, locale, lines, plateInProgress? }` tant que le brouillon est `draft` ou `retrieved`. Omettre `plateInProgress` le conserve. Envoyer `null` l'efface. |
+| `POST /order-drafts` | Crée un brouillon `{ origin: "smartphone"\|"kiosk", mode, locale, customerId?, kioskId?, lines, plateInProgress?, offerId? }` → `201 { draft, token }`. Sur smartphone : statut `draft`, code `PL-xxxx`, **jeton à usage unique**. Sur borne : directement `retrieved` (`kioskId` obligatoire) |
+| `PUT /order-drafts/:id` (`x-draft-token`) | Modifie `{ mode, locale, lines, plateInProgress?, offerId? }` tant que le brouillon est `draft` ou `retrieved`. Omettre `plateInProgress` ou `offerId` conserve la valeur. Envoyer `null` l'efface. |
 | `GET /order-drafts/:id` (`x-draft-token`) | Relit le brouillon |
 | `POST /order-drafts/retrieve` | **La borne** présente un jeton ou un code : `{ kioskId, token }` ou `{ kioskId, code }` → `{ draft, token, customer }`. Le brouillon passe à `retrieved` et se lie à la borne. La même borne peut le relire ; une autre reçoit `DRAFT_ALREADY_RETRIEVED` |
 | `POST /order-drafts/:id/pay` (`x-draft-token`) | Paiement **simulé**, borne uniquement : `{ kioskId, method: "card"\|"mobile"\|"cash", useSavedCard? }` → `{ order, payment, ticket }` |
@@ -90,6 +96,10 @@ Règles : un brouillon jamais présenté à une borne ne peut pas être payé (`
 `plateInProgress` contient `step` (`pasta`, `sauce`, `toppings`, `extras` ou `review`) et `plate` (`pastaId`, `sauceId`, `extraXl`, `toppings`, `extras`). Les identifiants de pâtes et de sauce peuvent être `null`. `toppings` et `extras` associent des identifiants de produits à leurs quantités. `lines` peut être vide si l'assiette contient une sélection. Le serveur refuse le paiement tant qu'une assiette est en cours ou que le panier est vide.
 
 Le serveur recalcule les montants au paiement. Si un produit du brouillon a disparu, `unavailableProductIds` indique les références manquantes. Le brouillon conserve les lignes concernées et son total exclut leurs montants. Le paiement reste bloqué jusqu'à leur correction ou leur retrait.
+
+### Offre duo
+
+`offerId` vaut `"duo"` quand le client accepte l'offre : **10 %** de remise, une seule fois par commande, sur les 2 plats (pâtes ou compositions) et les 2 boissons les plus chers. Le client n'envoie jamais de montant. L'API calcule la remise à la lecture du brouillon et au paiement : `totals.totalCents` est le montant déjà remisé et `totals.discountCents` la remise, absente tant que le panier ne remplit pas l'offre. La commande payée porte la même remise.
 
 ## Cuisine
 

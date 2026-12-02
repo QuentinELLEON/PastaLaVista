@@ -6,10 +6,12 @@ Application de commande de pâtes pour un fast-food fictif : une **borne** (écr
 
 ## Ce que fait l'application
 
-- **Borne** `/kiosk` : accueil, menu, composition pas à pas, panier permanent, paiement simulé, numéro de commande, retrouver une commande préparée sur smartphone (QR code ou code `PL-xxxx`), connexion par QR code.
-- **Smartphone** `/m` : accueil réduit, menu, composition, récapitulatif, **QR code de commande** et code `PL-xxxx` (pas de paiement sur le téléphone), chatbot.
-- **Adaptation à l'exécution** : IHM standard, profil « habitué » (Jérémy) et profil « guidé » (Alexovitch, en russe), décidés par un moteur de règles (données + seuils en configuration).
-- **Passage de relais** smartphone → borne : le brouillon (articles, mode, langue, client) est repris sans ressaisie ; rien n'arrive en cuisine avant le paiement à la borne.
+- **Borne** `/kiosk` : choix de la langue, accueil (`/kiosk/home`), menu, composition pas à pas, panier permanent, paiement simulé, numéro de commande, « Mes favoris », reprise d'une commande préparée sur smartphone (QR code ou code `PL-xxxx`), connexion par QR code, aide « ? ».
+- **Smartphone** `/m` : accueil réduit, menu, composition, récapitulatif, **QR code de commande** et code `PL-xxxx` (pas de paiement sur le téléphone), favoris, chatbot.
+- **Adaptation à l'exécution** : IHM standard, client habitué (Jérémy), mode guidé (Alexovitch, en russe), mode pressé proposé après des gestes rapides, aide ciblée sur les erreurs. Un moteur de règles décide (données + seuils en configuration).
+- **Informations et suggestions** : kcal et protéines à la demande, filtres alimentaires, mode protéines, suggestions selon les choix de la session, offre duo à −10 % pour les clients accompagnés.
+- **Présence** : bouton « Vous êtes plusieurs ? » et, en option annoncée, comptage par webcam sur la borne (pas encore essayé avec une vraie webcam).
+- **Passage de relais** smartphone → borne : le brouillon (articles, assiette en cours, mode, langue, client) est repris sans ressaisie ; rien n'arrive en cuisine avant le paiement à la borne.
 - **Chatbot** à règles (français, anglais, russe), limité au catalogue réel.
 
 ## Prérequis
@@ -18,12 +20,11 @@ Application de commande de pâtes pour un fast-food fictif : une **borne** (écr
 
 ## Installation et lancement
 
-1. **Récupérer la branche** (tant qu'elle n'est pas fusionnée dans `main`) :
+1. **Récupérer le dépôt** :
 
 ```powershell
 git clone https://github.com/QuentinELLEON/PastaLaVista.git
 cd PastaLaVista
-git checkout feat/application-complete
 ```
 
 2. **Installer les dépendances** (une seule fois, à la racine : tous les paquets sont installés ensemble) :
@@ -84,10 +85,12 @@ Le panneau **Dev** et les boutons de simulation n'y sont pas actifs (sauf `VITE_
 
 ### Parcours de démonstration
 
-1. **Jérémy, passage de relais** : ouvrir `/m`, « Se connecter comme Jérémy », « Commander en 1 touche », « Obtenir mon QR code ». Ouvrir ensuite `/kiosk/retrieve` dans le même navigateur et cliquer « Simuler le scan du QR code » (ou saisir le code `PL-xxxx`) : la commande apparaît, payer avec la carte enregistrée.
-2. **Jérémy, connexion par QR code** : sur `/kiosk`, le bouton « Prototype : toucher pour simuler » joue le rôle du smartphone connecté ; l'accueil se reconfigure (« Votre habituelle »).
-3. **Alexovitch** : bouton **Dev** (en bas à gauche) → « Alexovitch » : langue russe, lenteur simulée, offre d'aide « Нужна помощь? ». Accepter l'aide : descriptions, kcal, protéines, lignes larges, étape de vérification, explication « où payer ». Sur `/m/chat`, « Много медленных углеводов и белка » propose l'assiette adaptée.
-4. **Panneau Dev** : forcer un persona ou un appareil, simuler lenteur, hésitations et taps ratés, voir les règles déclenchées et la `UiConfig`. Il n'existe qu'en développement (ou avec `VITE_ENABLE_DEV_TOOLS=true`).
+`/kiosk` s'ouvre sur le **choix de la langue** ; l'accueil est ensuite `/kiosk/home`.
+
+1. **Jérémy, passage de relais** : ouvrir `/m`, « Se connecter comme Jérémy », « Commander en 1 touche », « Obtenir mon QR code ». Ouvrir ensuite `/kiosk` dans le même navigateur et, dès l'écran de langue, « Simuler le scan du QR code » (ou « Terminer ma commande du téléphone » puis saisir le code `PL-xxxx`) : la commande apparaît, payer avec la carte enregistrée.
+2. **Jérémy, connexion par QR code** : sur `/kiosk`, le bouton « Prototype : toucher pour simuler » joue le rôle du smartphone connecté. La borne passe à l'accueil dans la langue du compte, avec « Votre habituelle » : deux appuis suffisent pour payer.
+3. **Alexovitch** : sur `/kiosk`, bouton **Dev** (en bas à gauche) → « Alexovitch » (russe, lenteur et hésitations simulées), puis « Русский » et « Продолжить » : l'offre d'aide « Нужна помощь? » apparaît. L'accepter donne descriptions, kcal, protéines, lignes larges, étape de vérification et explication « où payer ». Sur `/m/chat`, en russe, « Много медленных углеводов и белка » propose une assiette adaptée.
+4. **Panneau Dev** : forcer un persona, un appareil ou une présence, simuler lenteur, hésitations et taps ratés, jouer les comparaisons avant / après, lire les preuves (dimensions, signaux, règles déclenchées, `UiConfig`). Il n'existe qu'en développement (ou avec `VITE_ENABLE_DEV_TOOLS=true`).
 
 ## Scripts
 
@@ -98,13 +101,14 @@ Le panneau **Dev** et les boutons de simulation n'y sont pas actifs (sauf `VITE_
 | `npm test` | Tests de tous les paquets (Vitest) |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript strict |
-| `npm run format` | Prettier |
+| `npm run format` | Prettier (réécrit les fichiers) |
+| `npm run format:check` | Vérifie le format sans modifier |
 
 ## Organisation
 
 ```
 apps/api        API Node (Fastify) : domaine, services, dépôts en mémoire, routes
-apps/web        Application React + Vite : ui, adaptation, domain, services, i18n
+apps/web        Application React + Vite : ui, sensing, usermodel, adaptation, suggestion, domain, services, i18n
 packages/shared Types, schémas zod, prix et nutrition, schéma des règles d'adaptation
 docs/           Documentation (français)
 prototypes/     Prototype HTML haute fidélité (référence visuelle)
@@ -115,6 +119,7 @@ prototypes/     Prototype HTML haute fidélité (référence visuelle)
 Point d'entrée de la conception (besoins, détection, architecture, reste à faire) : [docs/conception](docs/conception/README.md).
 
 - [Architecture](docs/architecture.md) : couches, API, moteur d'adaptation, partage des composants.
+- [Vérification visuelle](docs/verification-visuelle.md) : écrans contrôlés, défauts corrigés, ce qui reste non vérifié.
 - [Référence de l'API](docs/api.md)
 - [Migration vers une base de données](docs/migration-base-de-donnees.md)
 - Étude : [réponse au sujet](docs/reponse-sujet-adaptation.md), [axe Utilisateurs](docs/axe-utilisateurs.md), [axe Dispositifs](docs/axe-dispositifs.md), [tableau comparatif](docs/tableau-comparatif-parcours.md), [lenteur d'Alexovitch](docs/adaptation-alexei-lenteur.md), [exigences du prototype](docs/requirements-prototype.md).
@@ -122,6 +127,8 @@ Point d'entrée de la conception (besoins, détection, architecture, reste à fa
 ## Limites connues
 
 - Pas de base de données : l'API repart de zéro à chaque démarrage (seeds uniquement).
-- Les textes russes sont à faire relire par un locuteur natif.
+- Les textes russes ajoutés depuis la relecture sont à faire relire par un locuteur natif.
+- Le comptage par webcam n'a pas été essayé avec une vraie webcam ; ses seuils ne sont pas calibrés.
+- Les seuils d'adaptation sont des hypothèses, non mesurées avec des utilisateurs.
 - Le lecteur de QR code de la borne est **simulé** (aucune caméra) : bouton de simulation en développement, saisie du code `PL-xxxx` en secours.
 - L'axe Environnement (météo, rush) est hors périmètre.
