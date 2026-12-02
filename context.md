@@ -36,7 +36,7 @@ If this file conflicts with the instructors' PDFs (`subject_definition/`), the P
 - **Course:** SI5, semester S10, "Adaptation" (adaptive UIs / plasticity), academic year 2026-2027.
 - **Instructors:** Christian Brel and Anne-Marie Pinna. They must be invited to the Git repository. Slack: `#si5-adaptation` plus a private group channel `#si5-adaptation-<GROUP NAME>` (group name not decided).
 - **Team:** a group of at most 4 students. Every member is graded **individually**: contributions must be visible and attributable (readable history, no AI as co-author).
-- **Repository:** local folder `PastaLaVista/`, git, single branch `main` with one initial commit. `subject_definition/` is untracked as of writing. Remote `origin/main` exists.
+- **Repository:** local folder `PastaLaVista/`, GitHub `QuentinELLEON/PastaLaVista`. `main` is updated through pull requests only; work packages L01-L24 are GitHub issues #7 to #30.
 - **Language policy (hard rule):** files read by humans (docs, READMEs, comments, commit messages, PR text) are in **French**; files read by AI agents (`AGENTS.md`, `CLAUDE.md`, `context.md`, memory) are in **English**; code identifiers are in English.
 - **Git policy (hard rule):** never add an AI as co-author (no `Co-Authored-By`, no "Generated with" lines); never push or commit on `main`; use branches; commit or push only when asked.
 - **Scope policy:** do only what is asked. No extra features, docs or dependencies.
@@ -139,7 +139,7 @@ All data below is **fictitious mock data** used by the prototype. Replace it bef
 
 **Order modes:** on site (*sur place*) or takeaway (*à emporter*).
 
-**Pasta (base price):** Penne 8,50 €; Spaghetti 8,50 €; Tagliatelle 9,00 €; Complètes (whole-wheat, slow carbs) 9,00 €. Portion XL: +2,00 €.
+**Pasta (base price):** Penne 8,50 €; Spaghetti 8,50 €; Tagliatelle 9,00 €; Complètes (whole-wheat, slow carbs) 9,00 €. Portion XL: +2,00 €. Corn and rice fusilli (`pasta-gluten-free`) 9,50 €: made without gluten ingredients, `may-contain` gluten.
 **Sauces:** Tomate basilic (included); Bolognaise +1,00 €; Pesto +1,00 €; Crème champignons +1,00 €.
 **Toppings (garnitures):** Poulet grillé +2,50 €; Thon +2,00 €; Œuf +1,00 €; Mozzarella +1,50 €; Légumes grillés +1,50 €.
 **Extras:** Parmesan +0,50 €; Pain à l'ail +1,50 €; Boisson +1,50 €.
@@ -216,7 +216,7 @@ Criteria are tied to the three tasks and the three adaptation levels. Full table
 - **Proposed algorithm (thresholds are hypotheses):**
   1. Start in `standard`.
   2. Known account with at least 3 previous orders → `regular`.
-  3. Compute a **guidance score** in [0, 1]: relative slowness 0,4; back-and-forth 0,3; missed taps 0,3.
+  3. Compute a **guidance score** in [0, 1]: relative slowness 0,4; back-and-forth 0,3; missed taps 0,3; plus 0,1 when the language is not French (D5), capped at 1.
   4. Relative slowness = median delay over the last 4 actions greater than 2× the reference delay of the current screen.
   5. Enter `guided` mode at score ≥ 0,6; leave when the score stays < 0,3 (**hysteresis**) for a stability delay (hypothesis: 20 s).
   6. At the kiosk, offer help immediately on reaching the threshold and apply the guided UI only after acceptance. Preserve the current step and cart. The inferred mode applies at step boundaries.
@@ -384,6 +384,10 @@ Thresholds are configuration, not constants in components. Each rule traces back
 | RD4 | phone unavailable | type the order code at the kiosk | dialogue |
 | RD5 | draft expired or already paid | explicit message, offer to restart | content |
 | RD6 | guided profile or help requested on smartphone | offer the chatbot; "call staff" on kiosk | dialogue |
+| RU-pace-offer | fast clean gestures on the kiosk | offer the hurried mode | dialogue |
+| RU-pace-express | hurried mode accepted | shorter journey, at most one suggestion | dialogue |
+| RU-group-offer | accompanied customer on the kiosk | offer the duo deal instead of the drink suggestion | content |
+| RA1 | high contrast requested | high contrast, highest priority | presentation |
 
 All adaptations must: preserve state, animate for about 300 ms, keep skeleton and critical buttons in place, be reversible, use configurable thresholds.
 
@@ -426,11 +430,11 @@ Touch targets on the kiosk: tools 72 px; main buttons 100 to 110 px; quantity bu
 
 ### 11.4 Smartphone skeleton (390×844)
 
-Top bar 64 px (logo, connected badge or language); body with single column; bottom bar with the main button (56 px high). Chat screen has a browser URL bar (to show "no install"), chat bubbles, suggestion card, quick-reply chips, input with 52 px controls.
+Top bar 64 px (logo, connected badge or language); body with single column; bottom bar with the main button (56 px high). The chat screen has chat bubbles, suggestion card, quick-reply chips, input with 52 px controls.
 
 ### 11.5 Screen inventory and flow map
 
-File names are the Claude Design artboard names; the standalone HTML uses the same names as anchors.
+This inventory describes the **design canvas and the standalone prototype**, not the application routes (see `apps/web/src/App.tsx`). File names are the Claude Design artboard names; the standalone HTML uses the same names as anchors.
 
 | Group | Screen (file stem) | Links to |
 |---|---|---|
@@ -473,7 +477,8 @@ UI strings are written in Russian by the assistant and **should be reviewed by a
 | `HelpPrompt` | adaptive help offer (accept / call staff / decline) | kiosk |
 | `QrCode`, `OrderCodeInput` | QR display and code entry | kiosk + phone |
 | `ChatPanel`, `SuggestionCard` | chatbot UI | phone |
-| `BowlIllustration` | inline SVG food art (pasta, sauce colours) | kiosk + phone |
+| `ProductPhoto` | licensed WebP product photo (22 products) | kiosk + phone |
+| `NutritionToggle`, `DietaryControls`, `DietaryNotice` | kcal/protein switch, protein mode, dietary filters and warnings | kiosk + phone |
 
 The component sheet is also in the Claude Design canvas ("Composants React").
 
@@ -491,10 +496,10 @@ PastaLaVista/
 ├── prototypes/                          # standalone HTML prototype (visual reference)
 ├── packages/shared/                     # DTO types, zod schemas, pricing/nutrition, adaptation rule schema
 ├── apps/api/src/{config,domain,infrastructure,chat,http}/ + composition-root.ts
-└── apps/web/src/{ui,adaptation,domain,services,i18n,shared,dev}/
+└── apps/web/src/{ui,sensing,usermodel,adaptation,suggestion,domain,state,services,i18n,shared,mock,dev}/
 ```
 
-Rules: dependencies point inward (`ui` -> `adaptation`/`domain`/`services` -> `shared`); `domain` knows nothing about UI or adaptation; the standard UI works with the engine disabled; adaptation rules are **data**; detection, decision and rendering are separate; mocks and the debug panel live in `dev/`, never in production paths. On the API side: `http` -> `domain/services` -> `domain/ports` <- `infrastructure/memory`.
+Rules: dependencies point inward (`ui` -> `adaptation`/`suggestion`/`domain`/`state`/`services` -> `shared`, and `adaptation` -> `usermodel` -> `sensing` -> `shared`); `usermodel` is never sent to the API; `domain` knows nothing about UI, adaptation or suggestion; the standard UI works with the engine disabled; adaptation rules are **data**; detection, decision and rendering are separate; mocks and the debug panel live in `dev/`, never in production paths. On the API side: `http` -> `domain/services` -> `domain/ports` <- `infrastructure/memory`.
 
 ### 12.2 Domain model
 
@@ -511,13 +516,13 @@ Pricing and nutrition are one pure function shared by web and API (`computeTotal
 
 **Order lifecycle (implemented):** a smartphone draft is `draft` with a single-use token + code; the kiosk retrieves it (`retrieved`, bound to that kiosk; the same kiosk may re-read it, another kiosk is refused); only the kiosk that holds it can pay (`paid`); the kitchen ticket is created only after the payment record exists (`sent-to-kitchen`). A draft created at the kiosk is directly `retrieved`. Draft TTL is configurable (`DRAFT_TTL_MINUTES`, default 30), sliding while the phone edits. Explicit errors: `DRAFT_EXPIRED`, `DRAFT_ALREADY_PAID`, `DRAFT_ALREADY_RETRIEVED`, `DRAFT_NOT_RETRIEVED`.
 
-### 12.3 Context model (`apps/web/src/adaptation/context`)
+### 12.3 Sensing, user model and context
 
-`Context = { device, language, customerId, customerOrderCount, signals, guidanceScore, guidanceMode, helpAnswer, helpRequested, highContrast, handoverReceived, draftProblem }`. Signals (action delays with the reference delay of their screen, back-and-forth, missed taps) are collected by `SignalCollector`, session-only. `guidanceScore` = 0,4 relative slowness + 0,3 back-and-forth + 0,3 missed taps; `guidanceMode` comes from `nextGuidanceState` (enter at 0,6, leave when strictly < 0,3 for 20 s). Device detection (`detectDevice`): dev override > kiosk mode configured > kiosk id in the URL (a QR scan means smartphone) > explicit route > touch AND narrow; screen size alone never decides.
+`sensing/` captures interaction events and presence (memory only, never sent or logged). `usermodel/` derives independent facets (`identity`, `pace`, `guidance`, `language`, `nutrition`, `dietary`, `affinities`, `party`), each with `source`, `confidence`, `evidence`, `since`; arbitration is explicit > account > inferred > default. `Context` (`adaptation/context`) = `{ user, device, language, customerId, customerOrderCount, signals, guidanceScore, guidanceMode, helpAnswer, helpRequested, highContrast, handoverReceived, draftProblem }`. `guidanceScore` = 0,4 relative slowness (against per-screen KLM references) + 0,3 back-and-forth + 0,3 missed taps + 0,1 outside French, capped at 1; `guidanceMode` enters at 0,6 and leaves when strictly < 0,3 for 20 s. Device detection (`detectDevice`): dev override > kiosk mode configured > kiosk id in the URL (a QR scan means smartphone) > explicit route > touch AND narrow; screen size alone never decides.
 
-### 12.4 Engine and rules (`adaptation/engine`, `adaptation/rules`)
+### 12.4 Engine, rules and suggestions
 
-`AdaptationEngine.decide(context): UiConfig` (+ optional `explain`) behind an interface; `StaticRulesEngine` applies rules sorted by ascending priority over the standard `UiConfig` (last wins). Rules are DATA (`rules.data.ts`): `{ id, summary, levels, axis, priority, when, patch }`, `when` is a declarative tree (`all`/`any`/`not`/`fact op value`), values may be `{ threshold: "path" }` references into `thresholds.config.ts` (3 orders, weights, 0,6/0,3, 20 s, factor 2, 30 s -> 90 s timeouts...). Schema in `packages/shared/src/adaptation.ts`. Priorities: accessibility 1000 (RA1) > language 900 (RU3) > device 500 (RD1-RD6) > explicit acceptance 350 (RU5-RU7) > account 300 (RU1, RU2) > RU8 250 > inferred user 200 (RU4). Every key written by several rules is declared in `rules/keyResolutions.ts` and checked by `validateRules`. `validateRules` enforces that an axis only writes the keys it owns (the device decides `layout`; user rules may not). Differences from the catalogue of section 10: RD6 is split (`RD6-chatbot`, `RD6-staff`), `RA1` added, RU3 also triggers the concept intro; see `docs/architecture.md` section 9.
+`AdaptationEngine.decide(context): UiConfig` (+ optional `explain`) behind an interface; `StaticRulesEngine` applies rules sorted by ascending priority over the standard `UiConfig` (last wins). Rules are DATA (`rules.data.ts`, 19 rules): `{ id, summary, levels, axis, priority, when, patch }`, `when` is a declarative tree (`all`/`any`/`not`/`fact op value`), values may be `{ threshold: "path" }` references into `thresholds.config.ts`. Schema in `packages/shared/src/adaptation.ts`. Priorities: accessibility 1000 (RA1) > language 900 (RU3) > device 500 (RD1-RD6) > accepted help 350 (RU5-RU7) > accepted hurried mode 340 (RU-pace-express) > account 300 (RU1, RU2) > RU8 250 > group offer 210 > inferred offers 200 (RU4, RU-pace-offer). Every key written by several rules is declared in `rules/keyResolutions.ts` and checked by `validateRules`, which also enforces key ownership per axis (the device decides `layout`). Differences from the catalogue of section 10: see `docs/architecture.md` section 9. `suggestion/` decides what to offer: candidates, mandatory dietary filters before ranking, then policy (one suggestion in hurried mode; the duo offer replaces the drink).
 
 ### 12.5 State and transitions
 
@@ -525,13 +530,15 @@ Session state (cart, in-progress plate and step, help answer, customer) lives ab
 
 ### 12.6 API (`/api/v1`, Fastify)
 
-Catalogue (categories, products with nutrition, compositions), mock auth + kiosk QR login sessions, order drafts (create/update/retrieve by token or code), simulated payment (kiosk only), kitchen queue, rule-based chat behind `ChatEngine`, health. Consistent error format `{ error: { code, message, details? } }`, zod validation, CORS for the Vite dev server, logs without personal data. Full reference: `docs/api.md`. Database migration plan: `docs/migration-base-de-donnees.md` (repository ports, in-memory implementations, contract tests, only `composition-root.ts` knows the implementations).
+Catalogue (categories, products with nutrition, allergens and diet tags, compositions), mock auth + kiosk QR login sessions, customer favorites, order drafts (create/update/retrieve by token, code or account; plate in progress; duo offer priced by the API), simulated payment (kiosk only), kitchen queue, rule-based chat behind `ChatEngine`, health. Consistent error format `{ error: { code, message, details? } }`, zod validation, CORS for the Vite dev server, logs without personal data. Full reference: `docs/api.md`. Database migration plan: `docs/migration-base-de-donnees.md` (repository ports, in-memory implementations, contract tests, only `composition-root.ts` knows the implementations).
 
 ## 13. Stage 2: adaptation engine and AI
 
-**Solution 1 — static rules engine:** rules RU/RD as data, thresholds in config, debug panel to demonstrate each adaptation.
+**Solution 1 — static rules engine (implemented):** rules as data, thresholds in config, debug panel with before/after comparisons and evidence.
 
-**Solution 2 — multi-level AI:**
+**Solution 2 is not implemented.** The plan is `docs/conception/10-plan-ia.md`; the team has not validated it, and whether its techniques count as AI must be asked to the instructors (issue #28).
+
+**Initial sketch of solution 2 — multi-level AI** (the plan above supersedes it):
 
 | Level | Role | Technique |
 |---|---|---|
@@ -558,7 +565,7 @@ Evaluation: ordering time, abandonment rate, tap errors, average basket, satisfa
 | `subject_definition/` | `SujetAdaptation2627VF.pdf`, `IHMAdaptativesCours1-20262027.pdf` |
 | `docs/axe-utilisateurs.md` | Users axis text (French) |
 | `docs/axe-dispositifs.md` | Devices axis text (French) |
-| `docs/tableau-comparatif-parcours.md` | journey comparison table (French; its "Jérémy smartphone" column and older kiosk wording predate the realistic-kiosk redesign) |
+| `docs/tableau-comparatif-parcours.md` | journey comparison table (French; older study, with a note listing what differs from the application) |
 | `docs/adaptation-alexei-lenteur.md` | detecting and adapting to slowness (French) |
 | `docs/requirements-prototype.md` | instructors' prototype requirements (French) |
 | `docs/reponse-sujet-adaptation.md` | point-by-point answer to the subject (French) |
@@ -566,6 +573,8 @@ Evaluation: ordering time, abandonment rate, tap errors, average basket, satisfa
 | `prototypes/pastalavista-prototype-hifi.html` | standalone navigable prototype based on the canvas, with interactive help and a mock favourites screen |
 | `apps/web`, `apps/api`, `packages/shared` | the implementation (React + Vite, Fastify, shared types and schemas) |
 | `docs/architecture.md`, `docs/api.md`, `docs/migration-base-de-donnees.md` | technical docs (French) |
+| `docs/conception/` | consolidated design, status per work package, stage 2 plan (French) |
+| `docs/verification-visuelle.md` | screens checked in a browser, fixed defects, what is not verified (French) |
 | Claude Design canvas | https://claude.ai/artifact/56Pd41hKfBxiUmm6gVZE4W (private; 14 screens + "Composants React" sheet; Share › Export for PDF/PNG) |
 
 The standalone HTML started as a canvas export and includes local interaction demos. Preserve these demos when updating the export. In the application, the kiosk variants share one set of React screens driven by `UiConfig` (Home, Menu, Compose, Pay, Language, Concept, Retrieve, Done).
@@ -597,10 +606,13 @@ The standalone HTML started as a canvas export and includes local interaction de
 - Final split of tasks between smartphone and kiosk (assumed: no payment on phone).
 - Handover mechanism details (QR, code, account, NFC) and token lifetime.
 - Chatbot on the kiosk too? For which persona(s)?
-- UI languages (French, Russian, others); native review of Russian copy.
+- Native review of the Russian strings added after issue #29 was closed.
 - Group name and Slack channel.
-- Which AI techniques to explore in stage 2.
-- Whether `docs/tableau-comparatif-parcours.md` should be refreshed for the realistic kiosk wording and the Devices axis.
+- Stage 2: validate the plan, and ask the instructors whether logistic regression and optimisation-based UI generation count as AI.
+- D3 (accompanied customer under the Users axis): not confirmed by the instructors.
+- Webcam presence: never tried with a real webcam; MediaPipe tries to send metrics, blocked only by the CSP `connect-src` (issue #17).
+- Show the photo credits in the application or not.
+- Whether `docs/tableau-comparatif-parcours.md` should be rewritten rather than only annotated.
 
 - The kiosk QR reader is simulated (no camera): dev button + typed `PL-xxxx`. A real scanner would open the URL `/kiosk/retrieve?token=...` carried by the phone QR code.
 - Persistence: none yet (in-memory); see `docs/migration-base-de-donnees.md`.
@@ -621,7 +633,7 @@ The standalone HTML started as a canvas export and includes local interaction de
 
 `docs/conception/` (French) is the consolidated entry point: `README.md` (index and status of older docs), `01-contexte` (current state and code gaps E1-E13), `02-adaptations` (user-model dimensions, adaptation sheets A01-A17, compositions), `03-detection` (signals, identification delays, KLM/GOMS, inference limits), `04-parcours` (phone to kiosk), `05-alimentation` (nutrition, allergens, diets), `06-camera-vie-privee`, `07-architecture` (target architecture and migration), `08-soutenance` (before/after, oral), `09-reste-a-faire` (note coverage N01-N26, open decisions D1-D11, work packages L01-L24).
 
-**Status:** design. Nothing in it is implemented unless marked done. Decisions D1-D11 were made by the team on 2026-11-30 (19.6); thresholds remain hypotheses and D3 awaits the instructors. GitHub issues are to be created in a later step, one per validated work package, each with a self-contained implementation prompt as its description (template in `09-reste-a-faire.md`, section 6). Do not create them before the user asks.
+**Status at 2026-12-02:** work packages L01-L10, L12-L16, L18, L19, L21 and L23 are merged and their issues closed; L20 is the documentation refresh (#26). Still open: L11 (#17, merged but never tried with a real webcam), L17 (#23, partly implemented, assigned to a team member: do not take it over without asking), L22 (#28, plan only, no code), L24 (#30, defence preparation). Decisions D1-D11 were made by the team on 2026-11-30 (19.6); thresholds remain hypotheses and D3 awaits the instructors.
 
 ### 19.2 Team notes (translated; the user's own requests)
 
@@ -646,16 +658,13 @@ The standalone HTML started as a canvas export and includes local interaction de
 - Never infer health or religious information (allergens, gluten, lactose, halal); explicit filters only. A session-only veggie/meat tendency is allowed for suggestions (D4, safeguards in `03-detection.md` section 6). No face analysis for recommendations (D1). Presence detection only as an on-device, announced, optional head-count with a button fallback (D2, D3).
 - KLM gives an expert error-free baseline, not a novice classifier. Touch timings are unverified hypotheses (choice tap 2.65 s, anticipated confirmation 1.30 s).
 
-### 19.4 Verified code gaps (2026-11-30)
+### 19.4 Code gaps found on 2026-11-30
 
-- E1 (kept on purpose, D11): slowness alone scores 0.4, below the 0.6 threshold, so a slow but accurate customer is never offered help. E2: waiting before the first tap changes nothing. (Both reproduced with a temporary test.)
-- E5: rule RU2 forces the express journey on every regular and overrides accepted guidance, mixing identity with hurry.
-- E7/E8: the phone draft carries the cart but not the plate being composed; the kiosk cannot re-edit a retrieved line.
-- Full list: `docs/conception/01-contexte.md`, section 5.
+E1 and E2 are kept on purpose (D11: slowness alone never triggers help; waiting before the first tap changes nothing). E3 (time on a screen) is still measured but not used in any decision. E4 to E12 are fixed. E13 was changed: with a non-empty cart the warning now comes after 5 s and the reset 5 s later (documented as the validated delay in `03-detection.md`); watch it for slow readers. Details: `docs/conception/01-contexte.md`, section 5.
 
 ### 19.5 Corrections to earlier sections
 
-Sections 1, 11.5, 11.7, 15 and 17 predate later changes. Current code: `main` has merged pull requests 1, 2, 3 and 5; `/kiosk` opens on the language choice and the home is `/kiosk/home`; a favourites screen exists (`/kiosk/favorites`) fed by `recentOrders`; the kiosk "?" opens contextual help topics; product art is `ProductPhoto` with 21 licensed WebP photos (`BowlIllustration` was removed). The on-screen rendering of the 2026-11-30 changes has not been visually verified.
+Sections 11.5 and 11.7 partly describe the design artefacts. In the application: `/kiosk` opens on the language choice and the home is `/kiosk/home`; favorites exist on both devices (`/kiosk/favorites`, `/m/favorites`), with dishes chosen by the customer and past orders; the kiosk "?" opens contextual help topics; product art is `ProductPhoto` with 22 licensed WebP photos. Screens were checked in headless Chrome on 2026-12-01 and 2026-12-02 (`docs/verification-visuelle.md`), not on a real kiosk or phone.
 
 ### 19.6 Team decisions (2026-11-30)
 
@@ -665,7 +674,7 @@ Sections 1, 11.5, 11.7, 15 and 17 predate later changes. Current code: `main` ha
 | D2 | Presence: simulator first, then on-device webcam head-count, announced and optional, with an "Are you several?" button fallback |
 | D3 | Present the accompanied customer under the Users axis; **to be confirmed by the instructors**, drop it if refused |
 | D4 | Infer product affinities and a veggie or meat tendency: suggestions only, never a filter, nothing hidden, no label on screen, session only. Never halal, allergies, gluten, lactose or veganism |
-| D5 | Non-French language adds a small bonus to the guidance score (0.1, hypothesis). It must stay below 0.2 to respect D11. Supersedes the 2026-11-26 decision. Not implemented yet |
+| D5 | Non-French language adds a small bonus to the guidance score (0.1, hypothesis). It must stay below 0.2 to respect D11. Supersedes the 2026-11-26 decision. Implemented |
 | D6 | Fast gestures make the kiosk **offer** the hurried mode; it applies only after acceptance. Regulars are no longer put in express automatically |
 | D7 | Duo offer: 10 % off 2 mains + 2 drinks, price computed by the API |
 | D8 | No click and collect: nothing remote; payment and kitchen launch at the kiosk only, no pickup time |
@@ -673,5 +682,5 @@ Sections 1, 11.5, 11.7, 15 and 17 predate later changes. Current code: `main` ha
 | D10 | Add one gluten-free pasta to the mock menu, with photo and "may contain" information (photo download needs the user's approval) |
 | D11 | Slowness alone never triggers the help offer; at least one back or missed tap is also required |
 
-Where they conflict, these decisions **supersede** sections 7.4 and 7.5 (guidance score, regular journey) and rules RU2 and RU4 of section 10. The code on `main` still implements the previous behaviour until the corresponding work packages (L02, L04, L17) are done.
+Where they conflict, these decisions **supersede** sections 7.4 and 7.5 (guidance score, regular journey) and rules RU2 and RU4 of section 10. The code on `main` applies them, except for the remaining gaps of the hurried journey (issue #23).
 

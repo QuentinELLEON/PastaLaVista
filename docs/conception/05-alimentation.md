@@ -61,7 +61,7 @@ La réglementation européenne (règlement INCO n° 1169/2011) liste **14 allerg
 
 | Filtre | Comment le calculer | Condition |
 |---|---|---|
-| Sans gluten | Aucun `gluten`, ni contenu ni traces | **Une pâte sans gluten** à ajouter (D10) |
+| Sans gluten | Aucun `gluten`, ni contenu ni traces | Une pâte sans ingrédient contenant du gluten ajoutée (D10), traces possibles déclarées |
 | Sans lactose | Aucun `milk` si le filtre vise le lait ; le « sans lactose » strict demande une donnée dédiée | À décider |
 | Sans œufs, sans soja | Absence de l'allergène | Données complètes |
 | Végétarien, végétalien | Étiquette explicite par produit | Saisie par le restaurant |

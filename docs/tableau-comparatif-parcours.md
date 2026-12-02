@@ -1,5 +1,15 @@
 # Tableau comparatif des parcours d'IHM — axe Utilisateurs
 
+> **État de réalisation au 02/12/2026.** Ce tableau est une étude antérieure à la borne réaliste. Il n'est pas réécrit, mais ces points diffèrent de l'application :
+>
+> | Dans le tableau | Dans l'application |
+> |---|---|
+> | Heure de retrait (accueil et récapitulatif sur smartphone) | **Non réalisée**, et écartée : aucune commande à distance (décision D8) |
+> | « Allergènes standards » | Rien n'est affiché par défaut : filtres alimentaires, produits signalés et confirmation avant ajout |
+> | Identification « QR code, carte, saisie rapide » | QR code seulement (authentification simulée) |
+> | « Assistant de choix selon l'objectif » à la borne | Mode protéines et suggestions à la borne ; l'assistant conversationnel est sur smartphone |
+> | Accueil de la borne en premier | Le choix de la langue précède l'accueil |
+
 Ce document compare le parcours de commande de PastaLaVista pour l'IHM **standard** (borne) et pour les **deux personas** retenus. Une colonne supplémentaire montre le cas du **même client sur smartphone** (pré-commande), c'est-à-dire la composition d'une adaptation « utilisateur » et d'une adaptation « dispositif ».
 
 ## 1. Groupes d'utilisateurs et personas

@@ -2,7 +2,7 @@
 
 [← Sommaire](README.md)
 
-Ce document décrit l'architecture **cible** et le chemin pour y arriver. L'existant détaillé reste dans [architecture.md](../architecture.md).
+Ce document décrit l'architecture **cible** définie le 30/11/2026 et le chemin pour y arriver. Au 02/12/2026, les étapes 1 à 7 de la migration sont réalisées ; l'étape 8 (IA) reste un [plan](10-plan-ia.md). L'existant détaillé est dans [architecture.md](../architecture.md).
 
 ## 1. Vue d'ensemble du système
 
@@ -38,7 +38,7 @@ flowchart LR
 
 ## 2. Ce qui change
 
-| Sujet | Aujourd'hui | Cible |
+| Sujet | Avant (30/11) | Cible, réalisée |
 |---|---|---|
 | Description du client | Un champ `profile` : `standard`, `regular` ou `guided` | **Dimensions** indépendantes avec source et confiance |
 | Signaux | Délais, retours marqués, taps ratés | Flux d'**événements** typés (défilement, visibilité, répétition, annulation…) |

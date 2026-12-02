@@ -48,7 +48,7 @@ flowchart LR
 
 | Statut | Sens |
 |---|---|
-| **Fait** | Présent dans le code de `main` au 30/11/2026 |
+| **Fait** | Présent dans le code de `main` au 02/12/2026 |
 | **Partiel** | Une partie existe ; l'écart est décrit |
 | **À faire** | Rien dans le code |
 | **Écarté** | Décision de l'équipe : ne pas réaliser |
@@ -67,8 +67,9 @@ Ils sont conservés. En cas de contradiction avec ce dossier, le code dit ce qui
 | [requirements-prototype.md](../requirements-prototype.md) | À jour |
 | [adaptation-alexei-lenteur.md](../adaptation-alexei-lenteur.md) | Le principe reste valable ; [03](03-detection.md) montre que la lenteur seule ne déclenche rien |
 | [reponse-sujet-adaptation.md](../reponse-sujet-adaptation.md) | Réponse au sujet ; n'intègre pas les nouvelles notes |
-| [tableau-comparatif-parcours.md](../tableau-comparatif-parcours.md) | Antérieur à la borne réaliste ; certaines lignes décrivent des fonctions non réalisées (heure de retrait, allergènes) |
-| [architecture.md](../architecture.md) | Décrit l'existant ; cite encore l'ancien composant `BowlIllustration` |
-| [api.md](../api.md) | Ne mentionne pas encore `recentOrders` |
+| [tableau-comparatif-parcours.md](../tableau-comparatif-parcours.md) | Antérieur à la borne réaliste ; ses écarts avec l'application sont signalés en tête |
+| [architecture.md](../architecture.md) | À jour au 02/12/2026 |
+| [api.md](../api.md) | À jour au 02/12/2026 |
 | [migration-base-de-donnees.md](../migration-base-de-donnees.md) | Non revu pour ce dossier |
-| [README du projet](../../README.md) | Le scénario de démonstration ne tient pas compte de l'écran de langue |
+| [README du projet](../../README.md) | À jour au 02/12/2026 |
+| [verification-visuelle.md](../verification-visuelle.md) | Écrans contrôlés dans un navigateur les 01 et 02/12/2026 |

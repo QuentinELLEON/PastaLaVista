@@ -37,7 +37,7 @@ flowchart TD
 
 ## 3. Avant / après
 
-« Avant » est toujours l'IHM standard. La colonne « Montrable » dit ce que le code permet **aujourd'hui**.
+« Avant » est toujours l'IHM standard. La colonne « Montrable » dit ce que le code permet au 02/12/2026. Le panneau de développement joue ces comparaisons.
 
 ### 3.1 Standard et connecté
 
@@ -46,7 +46,7 @@ flowchart TD
 | Besoin | Commander | Retrouver ses plats |
 | Accueil | Accroche, mode de consommation | « Bonjour Jérémy », habituelle, favoris |
 | Paiement | Choix du moyen | Carte enregistrée par défaut |
-| KLM, même plat | 13 appuis, 26,35 s | 4 appuis et 1 scan, 9,25 s |
+| KLM, même plat | 13 appuis, 26,35 s | 2 appuis et 1 scan, 5,30 s |
 | Montrable | Oui | Oui |
 
 KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypothèses](03-detection.md#4-klm--une-référence-de-temps)).
@@ -60,7 +60,7 @@ KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypoth
 | Parcours | Tous les écrans | Écrans intermédiaires sautés |
 | Suggestions | Boissons | Au plus une, en un appui |
 | Sans compte | — | Fonctionne avec les populaires |
-| Montrable | Oui | **Non** (L17) |
+| Montrable | Oui | **En partie** (L17) |
 
 ### 3.3 Standard et information protéines
 
@@ -72,7 +72,7 @@ KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypoth
 | Tri | Ordre du menu | Par protéines |
 | Panier | Prix | Prix, protéines, kcal |
 | Suggestion | Boisson | Supplément protéiné |
-| Montrable | Oui | **En partie** : mode guidé (L05, L09) |
+| Montrable | Oui | Oui |
 
 ### 3.4 Standard et guidé
 
@@ -93,7 +93,7 @@ KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypoth
 | Besoin | Commander | Manger sans risque |
 | Contenu | Aucun allergène | Allergènes, produits signalés |
 | Suggestions | Toutes | Jamais un produit exclu |
-| Montrable | Oui | **Non** (L06, L07) |
+| Montrable | Oui | Oui |
 
 ### 3.6 Seul et accompagné
 
@@ -102,15 +102,14 @@ KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypoth
 | Besoin | Un repas | Commander à deux |
 | Offre | Habituelle | Duo à −10 % |
 | Formulation | — | Neutre, ignorable |
-| Montrable | Oui | **Non** (L10 à L12) |
+| Montrable | Oui | Oui (bouton ou simulateur ; webcam non essayée en réel) |
 
 ### 3.7 Borne seule et smartphone vers borne
 
 | | Borne seule | Préparée sur smartphone |
 |---|---|---|
 | Besoin | Commander sur place | Préparer avant d'arriver |
-| À la borne, actuel | 13 appuis | 4 appuis et 1 scan |
-| À la borne, cible | — | 1 appui et 1 scan |
+| À la borne | 13 appuis | 1 appui et 1 scan |
 | Montrable | Oui | Oui (scan simulé) |
 
 ```mermaid
@@ -118,7 +117,7 @@ flowchart LR
     subgraph Avant["Avant : invité, borne seule"]
         a1["Langue"] --> a2["Mode"] --> a3["Menu"] --> a4["Composer<br/>4 étapes"] --> a5["Menu"] --> a6["Payer"]
     end
-    subgraph Apres["Après (cible) : commande préparée"]
+    subgraph Apres["Après : commande préparée"]
         b1["Scan"] --> b2["Payer"]
     end
 ```
@@ -147,7 +146,7 @@ Scénario réalisable **avec le code actuel**, à répéter avant l'oral.
 1. **Standard** : choisir le français et commander librement.
 2. **Jérémy** : forcer le persona dans le panneau « Dev », ou simuler le scan sur l'accueil ; montrer « Votre habituelle » et « Mes favoris ».
 3. **Aide « ? »** : poser « Où puis-je payer par carte ? », puis revenir à la commande.
-4. **Alexovitch** : forcer le persona dans « Dev » (il passe en russe et simule des difficultés), puis **accepter l'aide** proposée pour montrer le mode guidé.
+4. **Alexovitch** : forcer le persona dans « Dev » (il passe en russe et simule des difficultés), choisir « Русский » et continuer, puis **accepter l'aide** proposée pour montrer le mode guidé.
 5. **Relais** : préparer sur `/m`, obtenir le code, terminer à la borne.
 6. **Conclusion** : ouvrir la liste des règles déclenchées dans le panneau « Dev ».
 
@@ -159,7 +158,7 @@ Prévoir une vidéo de secours. Ne présenter comme fonctionnel que ce qui est m
 |---|---|
 | Pourquoi ces deux personas ? | Ils s'opposent sur presque tous les critères |
 | Et si la détection se trompe ? | L'aide est proposée, refusable et réversible ; l'état est conservé |
-| Combien de temps pour reconnaître un client lent ? | Au moins 4 actions lentes ; nous exigeons en plus un retour ou un tap raté (2 aujourd'hui, 1 hors français après D5), pour ne pas classer un simple lecteur |
+| Combien de temps pour reconnaître un client lent ? | Au moins 4 actions lentes ; nous exigeons en plus un retour ou un tap raté (2 en français, 1 hors français, avec le bonus D5), pour ne pas classer un simple lecteur |
 | Et un client lent qui ne se trompe pas ? | Pas d'offre automatique, c'est un choix ; le bouton « ? » reste disponible |
 | Comment savez-vous qu'il est pressé ? | Sa vitesse nous le fait **demander** ; lui seul décide |
 | Vous déduisez qu'il est végétarien ? | Une tendance de session qui oriente les suggestions, sans rien masquer ni enregistrer ; jamais le halal ou les allergies |
