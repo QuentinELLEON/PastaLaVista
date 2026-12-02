@@ -9,21 +9,21 @@ import { useSession } from '../../state/SessionProvider';
 
 /** Connexion de démonstration (authentification simulée côté API). */
 export function useDemoLogin() {
-  const { dispatch } = useSession();
+  const { dispatch, t } = useSession();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const login = useCallback(
     async (customerId: string) => {
       setBusy(true);
-      setError(null);
+      setFailed(false);
       try {
         const { customer, sessionToken } = await authApi.mockLogin(customerId);
         dispatch({ type: 'login', customer, sessionToken });
         dispatch({ type: 'setLanguage', language: customer.locale });
         return sessionToken;
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : 'Erreur');
+      } catch {
+        setFailed(true);
         return null;
       } finally {
         setBusy(false);
@@ -31,7 +31,8 @@ export function useDemoLogin() {
     },
     [dispatch],
   );
-  return { login, busy, error };
+  // Traduit à l'affichage : la langue peut changer entre l'échec et le rendu
+  return { login, busy, error: failed ? t('phone.loginError') : null };
 }
 
 const RESTARTABLE = new Set([
@@ -93,8 +94,8 @@ export function usePhoneDraft() {
       }
       dispatch({ type: 'setDraft', draft: current });
       navigate('/m/ticket');
-    } catch (cause) {
-      setError(t('phone.draftError', { message: cause instanceof Error ? cause.message : '' }));
+    } catch {
+      setError(t('phone.draftError'));
     } finally {
       setBusy(false);
     }

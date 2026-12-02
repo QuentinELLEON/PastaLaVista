@@ -20,6 +20,7 @@ export function useFavorites() {
   const credential = state.kioskLogin ?? state.sessionToken;
   const [list, setList] = useState<FavoriteList | null>(null);
   const [pending, setPending] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const current = list?.credential === credential ? list : null;
   const items = current?.items ?? [];
 
@@ -37,7 +38,7 @@ export function useFavorites() {
     return () => {
       cancelled = true;
     };
-  }, [credential]);
+  }, [credential, attempt]);
 
   const isFavorite = (line: OrderLineInput) =>
     items.some((item) => favoriteDishKey(item.line) === favoriteDishKey(line));
@@ -67,5 +68,9 @@ export function useFavorites() {
     error: current?.error ?? false,
     isFavorite,
     toggle,
+    retry: () => {
+      setList(null);
+      setAttempt((value) => value + 1);
+    },
   };
 }

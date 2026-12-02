@@ -52,12 +52,25 @@ button:disabled {
 .pre-line {
   white-space: pre-line;
 }
+/* Chargement et service indisponible : hors de l'ossature, donc dimensionné pour la borne aussi */
 .screen-center {
   min-height: 100%;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
   padding: 24px;
   text-align: center;
+  --btn-h: 80px;
+  --btn-font: 26px;
+}
+.screen-center p {
+  max-width: 28ch;
+  font-size: 28px;
+}
+.screen-center .btn {
+  min-width: min(320px, 100%);
 }
 .launcher {
   max-width: 560px;

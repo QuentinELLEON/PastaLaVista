@@ -26,6 +26,7 @@ import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { Icon } from '../../shared/Icon';
 import { NutritionBadge } from '../../shared/NutritionBadge';
+import { itemCountLabel } from '../../shared/countLabels';
 import { ProductTile } from '../../shared/ProductTile';
 import { KioskLayout } from '../KioskLayout';
 import { KIOSK_PATHS } from '../kioskPaths';
@@ -57,7 +58,7 @@ export function useCartDockProps() {
       ]
     : [];
   return {
-    title: `${t('cart.title')} · ${t('cart.count', { count: cartItemCount(state.cart) })}`,
+    title: `${t('cart.title')} · ${itemCountLabel(cartItemCount(state.cart), state.language, t)}`,
     subtitle: (
       <>
         <span style={{ fontSize: 24, color: 'var(--muted)' }}>
@@ -206,12 +207,15 @@ export function MenuScreen() {
             onClick={() => navigate(KIOSK_PATHS.compose)}
           />
         ) : null}
-        {products.length === 0 &&
-        active !== POPULAR_CATEGORY_ID &&
-        active !== DRINKS_CATEGORY_ID ? (
-          <p className="k-subtitle">{t('menu.empty')}</p>
-        ) : null}
       </div>
+      {products.length === 0 && active !== POPULAR_CATEGORY_ID && active !== DRINKS_CATEGORY_ID ? (
+        <section className="card k-stack k-empty">
+          <p role="status">{t('menu.empty')}</p>
+          <Button variant="primary" onClick={() => setActive(POPULAR_CATEGORY_ID)}>
+            {t('menu.showPopular')}
+          </Button>
+        </section>
+      ) : null}
     </KioskLayout>
   );
 }

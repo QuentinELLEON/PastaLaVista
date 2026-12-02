@@ -14,7 +14,16 @@ export function KioskLoginPanel({ login }: { login: ReturnType<typeof useKioskLo
       <div className="k-stack" style={{ flex: 1, gap: 6 }}>
         <h2 style={{ fontSize: 30, fontWeight: 800 }}>{t('home.alreadyCustomer')}</h2>
         <p style={{ fontSize: 22, color: 'var(--muted)' }}>{t('home.scanHint')}</p>
-        {login.status === 'error' ? <p role="alert">{t('home.loginError')}</p> : null}
+        {login.status === 'creating' ? (
+          <p className="k-status" role="status">
+            {t('home.loginLoading')}
+          </p>
+        ) : null}
+        {login.status === 'error' ? (
+          <p className="k-status" role="alert">
+            {t('home.loginError')}
+          </p>
+        ) : null}
         <DevOnly>
           <Button
             variant="success"

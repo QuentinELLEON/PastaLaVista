@@ -3,6 +3,7 @@ import { formatPrice } from '../../shared/format';
 import { useSession } from '../../state/SessionProvider';
 import { useOrderTotals } from '../hooks/useOrderTotals';
 import { Button } from '../shared/Button';
+import { itemCountLabel } from '../shared/countLabels';
 
 export type ResumeChoice = 'merge' | 'replace';
 
@@ -33,7 +34,7 @@ export function ResumeChoiceDialog({ onChoose, onCancel }: Props) {
         <h2 id="resume-title">{t('resume.title')}</h2>
         <p id="resume-description">
           {t('resume.body', {
-            count: cartItemCount(state.cart),
+            items: itemCountLabel(cartItemCount(state.cart), state.language, t),
             total: formatPrice(totals.totalCents, state.language),
           })}
         </p>

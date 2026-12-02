@@ -17,6 +17,15 @@ export function formatNumber(value: number, locale: Locale): string {
   return new Intl.NumberFormat(locale).format(value);
 }
 
+/** Choisit entre le libellé au singulier et le libellé courant, selon les règles de la langue. */
+export function countKey<One extends string, Other extends string>(
+  count: number,
+  locale: Locale,
+  keys: { one: One; other: Other },
+): One | Other {
+  return new Intl.PluralRules(locale).select(count) === 'one' ? keys.one : keys.other;
+}
+
 export function formatDate(iso: string, locale: Locale): string {
   return new Date(iso).toLocaleDateString(locale, { dateStyle: 'long' });
 }

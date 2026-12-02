@@ -373,7 +373,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Changer de langue' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Русский' }));
     fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
-    expect(await screen.findByText('Ma commande · 1 article(s)')).not.toBeNull();
+    expect(await screen.findByText('Ma commande · 1 article')).not.toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(await screen.findByRole('button', { name: 'Continuer' })).toHaveProperty(
@@ -412,9 +412,9 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Les plus commandés' }));
     const reorder = await screen.findAllByRole('button', { name: /^Commander à nouveau : / });
     expect(reorder.map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Commander à nouveau : Penne · 3 commande(s)',
-      'Commander à nouveau : La Protéinée · 1 commande(s)',
-      'Commander à nouveau : La Classique · 1 commande(s)',
+      'Commander à nouveau : Penne · 3 commandes',
+      'Commander à nouveau : La Protéinée · 1 commande',
+      'Commander à nouveau : La Classique · 1 commande',
     ]);
     for (const favorite of within(screen.getByRole('tabpanel')).getAllByRole('listitem')) {
       expect(within(favorite).getByText(nutritionLine)).toBeTruthy();

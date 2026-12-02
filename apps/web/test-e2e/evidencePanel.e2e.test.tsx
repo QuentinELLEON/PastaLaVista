@@ -81,7 +81,7 @@ describe('panneau de preuves et comparaisons', () => {
     await press('Continuer');
     await press('Sur place');
     await press(/La Classique/);
-    await screen.findByText('Ma commande · 1 article(s)');
+    await screen.findByText('Ma commande · 1 article');
   }
 
   it('joue les comparaisons 3.1 à 3.6 sans perdre la commande', async () => {
@@ -94,7 +94,7 @@ describe('panneau de preuves et comparaisons', () => {
       await waitFor(() => expect(shows(), `${comparison.id} après`).toBe(true));
       await play(comparison.title, 'Avant');
       await waitFor(() => expect(shows(), `${comparison.id} retour`).toBe(false));
-      expect(screen.getByText('Ma commande · 1 article(s)')).not.toBeNull();
+      expect(screen.getByText('Ma commande · 1 article')).not.toBeNull();
     }
   });
 

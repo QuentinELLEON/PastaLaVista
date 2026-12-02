@@ -70,7 +70,14 @@ export function PhoneFavorites() {
           </button>
         ))}
       </div>
-      {favorites.error ? <p role="alert">{t('favorites.error')}</p> : null}
+      {favorites.error ? (
+        <section className="p-card">
+          <p role="alert">{t('favorites.error')}</p>
+          <Button block onClick={favorites.retry}>
+            {t('common.retry')}
+          </Button>
+        </section>
+      ) : null}
       <div
         role="tabpanel"
         id="phone-favorites-panel"
@@ -81,7 +88,12 @@ export function PhoneFavorites() {
           <p role="status">{t('favorites.loading')}</p>
         ) : null}
         {active === 'chosen' && !favorites.loading && !favorites.error && entries.length === 0 ? (
-          <p className="p-sub">{t('favorites.empty')}</p>
+          <section className="p-card">
+            <p>{t('favorites.empty')}</p>
+            <Button block variant="primary" onClick={() => setActive('history')}>
+              {t('favorites.goHistory')}
+            </Button>
+          </section>
         ) : null}
         {entries.map((entry) => {
           const totals = favoriteTotals(entry.lines, catalog);

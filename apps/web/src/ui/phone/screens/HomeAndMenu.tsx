@@ -17,6 +17,7 @@ import { AffinitySuggestions } from '../../shared/AffinitySuggestions';
 import { useAffinityStepBoundary } from '../../hooks/AffinityObservation';
 import { sortByProtein } from '../../../suggestion/affinity';
 import { ProductPhoto } from '../../shared/ProductPhoto';
+import { RevealedAlert } from '../../shared/RevealedAlert';
 import { Button } from '../../shared/Button';
 import { LanguageGrid } from '../../shared/LanguageGrid';
 import { NutritionBadge } from '../../shared/NutritionBadge';
@@ -182,7 +183,7 @@ export function PhoneHome() {
               {t('phone.loginAs', { name: account.firstName })}
             </Button>
           ))}
-          {error ? <p role="alert">{error}</p> : null}
+          <RevealedAlert message={error} className="p-error" />
         </section>
       )}
       <LanguageGrid
@@ -241,7 +242,12 @@ export function PhoneMenu() {
       </div>
       <AffinitySuggestions renderProduct={(product) => <ProductRow product={product} />} />
       {products.length === 0 ? (
-        <p className="p-sub">{t('menu.empty')}</p>
+        <section className="p-card">
+          <p role="status">{t('menu.empty')}</p>
+          <Button block onClick={() => setActive(POPULAR_CATEGORY_ID)}>
+            {t('menu.showPopular')}
+          </Button>
+        </section>
       ) : (
         <div className="p-list" ref={sectionRef}>
           {products.map((product) => (

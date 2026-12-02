@@ -40,7 +40,6 @@ interface Props {
   footer?: ReactNode;
   /** Chat : le corps gère lui-même son défilement. */
   fill?: boolean;
-  showUrlBar?: boolean;
   nutrition?: 'choice' | 'toppings';
 }
 
@@ -48,7 +47,7 @@ interface Props {
  * Ossature du smartphone : barre du haut, corps en une colonne, barre d'action en bas.
  * Elle partage jetons, boutons et composants avec la borne ; seule la disposition diffère.
  */
-export function PhoneLayout({ children, footer, fill, showUrlBar, nutrition }: Props) {
+export function PhoneLayout({ children, footer, fill, nutrition }: Props) {
   const { state, dispatch, t } = useSession();
   const { config } = useAdaptation();
   const navigate = useNavigate();
@@ -60,12 +59,6 @@ export function PhoneLayout({ children, footer, fill, showUrlBar, nutrition }: P
         data-profile={config.profile}
         lang={state.language}
       >
-        {showUrlBar ? (
-          <div className="p-url">
-            <Icon name="lock" size={16} strokeWidth={4} />
-            <span>pastalavista.example/{state.language}</span>
-          </div>
-        ) : null}
         <header className="p-top">
           <button
             type="button"

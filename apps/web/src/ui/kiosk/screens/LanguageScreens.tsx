@@ -155,7 +155,11 @@ export function LanguageScreen() {
         <section className="k-stack">
           <KioskLoginPanel login={login} />
           <SimulateTicketScan onScan={scan} onNothingToScan={() => setScanMissing(true)} />
-          {scanMissing ? <p role="alert">{t('retrieve.simulateNone')}</p> : null}
+          {scanMissing ? (
+            <p className="k-status" role="alert">
+              {t('retrieve.simulateNone')}
+            </p>
+          ) : null}
           <Button onClick={() => navigate(KIOSK_PATHS.retrieve)}>{t('home.retrieve')}</Button>
         </section>
       ) : null}

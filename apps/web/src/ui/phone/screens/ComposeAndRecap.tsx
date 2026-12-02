@@ -10,6 +10,7 @@ import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { useComposer } from '../../hooks/useComposer';
 import { ProductPhoto } from '../../shared/ProductPhoto';
+import { RevealedAlert } from '../../shared/RevealedAlert';
 import { Button } from '../../shared/Button';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { useDietaryGuard } from '../../shared/DietaryConfirmation';
@@ -103,7 +104,7 @@ export function PhoneCompose() {
           {draft.busy ? t('phone.saving') : t('phone.finishPlateAtKiosk')}
         </Button>
       ) : null}
-      {draft.error ? <p role="alert">{draft.error}</p> : null}
+      <RevealedAlert message={draft.error} className="p-error" />
     </PhoneLayout>
   );
 }
@@ -161,7 +162,12 @@ export function PhoneRecap() {
         ))}
       </div>
       {state.cart.length === 0 && !hasPlate ? (
-        <p className="p-sub">{t('phone.emptyCart')}</p>
+        <section className="p-card">
+          <p role="status">{t('phone.emptyCart')}</p>
+          <Button block onClick={() => navigate('/m/menu')}>
+            {t('phone.menu')}
+          </Button>
+        </section>
       ) : null}
       {hasPlate ? (
         <Button block onClick={() => navigate('/m/compose')}>
@@ -229,11 +235,7 @@ export function PhoneRecap() {
         </section>
       ) : null}
       <p className="p-sub">{t('phone.payAtKiosk')}</p>
-      {draft.error ? (
-        <p role="alert" style={{ color: 'var(--red)', fontWeight: 800 }}>
-          {draft.error}
-        </p>
-      ) : null}
+      <RevealedAlert message={draft.error} className="p-error" />
     </PhoneLayout>
   );
 }

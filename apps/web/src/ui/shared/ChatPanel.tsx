@@ -36,7 +36,7 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
-  }, [messages]);
+  }, [messages, busy]);
 
   function append(message: Omit<Message, 'id'>) {
     setMessages((previous) => [...previous, { ...message, id: nextId.current++ }]);
@@ -89,6 +89,11 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
               </div>
             );
           })}
+          {busy ? (
+            <p className="chat__bubble chat__bubble--bot" role="status">
+              {t('chat.thinking')}
+            </p>
+          ) : null}
           <div ref={endRef} />
         </div>
       </div>
