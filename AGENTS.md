@@ -55,6 +55,7 @@ The repository is an **npm-workspaces monorepo** in **TypeScript (strict)**: Rea
 ├── apps/api/src/                        # Node API
 │   ├── domain/        # entities, ports (repository interfaces), services: no storage knowledge
 │   ├── infrastructure/# memory repositories, seeds, system clock/ids
+│   ├── config/        # typed environment configuration
 │   ├── chat/          # rule-based ChatEngine
 │   ├── http/          # routes, error format, logging
 │   └── composition-root.ts   # the ONLY file choosing implementations
