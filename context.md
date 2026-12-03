@@ -25,10 +25,13 @@ If this file conflicts with the instructors' PDFs (`subject_definition/`), the P
 17. Open questions, risks, assumptions
 18. Do and don't for AI agents
 19. Team notes of 2026-11-30 and consolidated design
+20. Feedback of 2026-12-02 and kiosk benchmark (work packages L25-L35)
 
 ---
 
 > **Read section 19 too.** It records the team notes of 2026-11-30, the consolidated design in `docs/conception/`, and where older sections are out of date.
+>
+> **Read section 20 before any work on issues #51-#61 (L25-L35).** It records the reviewer feedback of 2026-12-02 and the kiosk benchmark (`docs/benchmark-bornes.md`) that these issues must follow.
 
 ## 1. Project identity and rules of engagement
 
@@ -130,6 +133,7 @@ Source: `IHMAdaptativesCours1-20262027.pdf`.
 | 2026-11-23 | Human docs in French, AI files in English; never AI co-author; never push to `main` |
 | 2026-11-23 | Help is offered; with no answer the UI stays on the current journey. |
 | 2026-11-30 | Team notes added (section 19) and a consolidated design written in `docs/conception/`. Team decided D1-D11 (section 19.6). D5 supersedes the 2026-11-26 rule that language is independent of the score |
+| 2026-12-03 | Reviewer feedback of 2026-12-02 turned into issues #51-#61 (L25-L35); kiosk benchmark written in `docs/benchmark-bornes.md` (section 20) |
 | 2026-11-26 | The kiosk offers help in a modal as soon as interaction signals reach the threshold. Language is independent of the score. Guidance starts after acceptance. |
 | 2026-11-23 | **Full-stack implementation**: npm-workspaces monorepo (`apps/web`, `apps/api`, `packages/shared`), TypeScript strict everywhere, Fastify API, no database yet (in-memory repositories behind domain ports), Vitest. See section 12 and `docs/architecture.md` |
 
@@ -574,6 +578,7 @@ Evaluation: ordering time, abandonment rate, tap errors, average basket, satisfa
 | `apps/web`, `apps/api`, `packages/shared` | the implementation (React + Vite, Fastify, shared types and schemas) |
 | `docs/architecture.md`, `docs/api.md`, `docs/migration-base-de-donnees.md` | technical docs (French) |
 | `docs/conception/` | consolidated design, status per work package, stage 2 plan (French) |
+| `docs/benchmark-bornes.md` | benchmark of real ordering flows (Burger King, KFC) and kiosk guidelines, with a recommendation per work package L26-L35 (French) |
 | `docs/verification-visuelle.md` | screens checked in a browser, fixed defects, what is not verified (French) |
 | Claude Design canvas | https://claude.ai/artifact/56Pd41hKfBxiUmm6gVZE4W (private; 14 screens + "Composants React" sheet; Share › Export for PDF/PNG) |
 
@@ -684,3 +689,30 @@ Sections 11.5 and 11.7 partly describe the design artefacts. In the application:
 
 Where they conflict, these decisions **supersede** sections 7.4 and 7.5 (guidance score, regular journey) and rules RU2 and RU4 of section 10. The code on `main` applies them, except for the remaining gaps of the hurried journey (issue #23).
 
+## 20. Feedback of 2026-12-02 and kiosk benchmark (work packages L25-L35)
+
+### 20.1 The reviewer's principle
+
+A human reviewer (probably an instructor) tested the app on 2026-12-02 (raw notes: `../Feedbacks_2_12.txt`, outside the repo). The key message: **the course is about the machine adapting to its user, so suggestions must carry most of the adaptations.** A control shown to everyone (nutrition toggles, dietary filter panel, "Vous êtes plusieurs ?" button, language-first screen) is a feature, not an adaptation. When in doubt, prefer: detect silently, then change what is suggested or shown; keep a discreet explicit entry point for safety-critical information (allergens).
+
+Work packages created from it (issue number = lot number + 26): L25 #51 kiosk dialogs contained in the scaled frame; L26 #52 inactivity 60 s and countdown reset; L27 #53 benchmark (this section); L28 #54 attract screen with language flags; L29 #55 compact cart bar, full order only at review; L30 #56 kiosk/phone parity; L31 #57 desserts; L32 #58 nutrition/protein/dietary controls shown by profile; L33 #59 party detected from the cart, no question; L34 #60 "Pour vous" tab and single suggestion engine; L35 #61 one suggestion strategy per user-model facet. Suggested order: #51 #52 #57, then #54 #59 #55 #58 #56, then #60 #61. Do not touch #23 (L17).
+
+### 20.2 Benchmark findings to apply (details and evidence in `docs/benchmark-bornes.md`)
+
+Observed on Burger King France web Click & Collect with REA and a browser (2026-12-03, no account, no order), plus KFC France's menu structure; kiosk-only behaviour comes from published guidelines, not observation.
+
+- **Start (L28):** the order starts with the pickup/eat-in choice; guidelines put "Touch to order" plus the language choice on the attract screen and keep the language reachable on every screen. Consumer guides claim McDonald's asks language first: unverified and contradicted.
+- **Cart (L29):** while browsing only a compact bar "Mon panier (n) • total"; a toast confirms each addition; the detailed list, quantity edits and extra suggestions appear only on the review page before payment.
+- **Suggestions (L34, L35):** three moments on one order: on the product page before adding ("Dans un menu ?" toggle + "Et autre chose ?" list), an interstitial of desserts when opening the cart with a full-width "Non merci", and a non-blocking strip of 5 products on the cart page. Promoted categories come first ("Nouveautés", "Bons Plans", "À partager"; KFC "Les + populaires"). No personalisation without an account. Guidelines: at most 3 suggestion cards, one suggestion screen per order, decline button the same size as accept, never suggest what is already in the cart. Our differentiator: a "Pour vous" tab whose content, and the number of suggestion moments, depend on the detected profile.
+- **Nutrition (L32):** no kcal on tiles; nutrition, ingredients and allergens on demand from the product page; a discreet "Allergènes" filter button on each category; explicit chips Poulet / Bœuf / Poisson / Veggie.
+- **Inactivity (L26):** not observable on the web; guideline 60-120 s timeout with a warning of at least 20 s and an "I need more time" button. Recommended: 60 s standard, 120 s guided, 20 s warning.
+- **Group (L33):** no "are you several?" question anywhere; sharing products have their own category.
+
+Unverified and to measure in a restaurant (list in `docs/benchmark-bornes.md` section 5): real kiosk start screen, real inactivity delays, kiosk suggestions.
+
+### 20.3 How agents should use it
+
+- Read `docs/benchmark-bornes.md` before working on #52 and #54-#61, and follow its recommendation for the lot unless a team decision says otherwise.
+- Keep the distinction observed / documented / unverified when citing it in docs or in the oral.
+- Never copy brand names, logos, photos or wording of these chains into the app. The REA evidence bundle (with brand screenshots) is in `adapt/benchmark-evidence/`, outside the repo: never commit it.
+- To extend the benchmark with REA: `capture_browser_scenario` with `browser: {mode: "launch", executable_path: "C:\Program Files\Google\Chrome\Application\chrome.exe"}`, locators of kind `role`, `css` or `test_id`, `capture: {after_each_step: ["screenshot"], at_end: ["accessibility"]}`, `detail: "summary"`, and `timeout_ms` on every step. Burger King deep links: `/commande/K0407/choix-retrait`, `/commande/K0407/a-emporter/catalogue/cc-burger`, `/commande/K0407/a-emporter/panier`; the cookie banner reject button is `#onetrust-reject-all-handler`. Public flows only: no account, no order, no payment, no bot-protection bypass.
