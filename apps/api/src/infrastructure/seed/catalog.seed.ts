@@ -102,6 +102,7 @@ function contains(...codes: ProductAllergen['code'][]): ProductAllergen[] {
 }
 
 const COMPOSER = 'cat-composer';
+const DESSERTS = 'cat-desserts';
 const seeds: ProductSeedInput[] = [
   {
     id: 'pasta-penne',
@@ -441,6 +442,70 @@ const seeds: ProductSeedInput[] = [
       ['La Protéinée', 'Complètes, bolognaise, poulet'],
       ['The Protein', 'Whole-wheat, bolognese, chicken'],
       ['Протеиновая', 'Цельнозерновые, болоньезе, курица'],
+    ],
+  },
+  // Desserts (L31), en fin de liste pour garder l'ordre des produits existants.
+  // Valeurs nutritionnelles fictives, estimées pour une portion.
+  {
+    id: 'dessert-tiramisu',
+    kind: 'dessert',
+    categoryId: DESSERTS,
+    priceCents: 400,
+    kcal: 340,
+    proteinG: 6,
+    allergens: contains('gluten', 'eggs', 'milk'),
+    dietTags: [{ code: 'vegetarian' }, { code: 'pork-free' }],
+    text: [
+      ['Tiramisu', 'Mascarpone, biscuits imbibés de café, cacao'],
+      ['Tiramisu', 'Mascarpone, coffee-soaked biscuits, cocoa'],
+      ['Тирамису', 'Маскарпоне, печенье с кофе, какао'],
+    ],
+  },
+  {
+    // Gélatine : ni végétarienne ni garantie sans porc, donc aucune étiquette de régime
+    id: 'dessert-panna-cotta',
+    kind: 'dessert',
+    categoryId: DESSERTS,
+    priceCents: 350,
+    kcal: 280,
+    proteinG: 3,
+    allergens: contains('milk'),
+    text: [
+      ['Panna cotta fruits rouges', 'Crème cuite à la gélatine, coulis de fruits rouges'],
+      ['Red berry panna cotta', 'Set cream with gelatine, red berry coulis'],
+      ['Панна-котта с ягодами', 'Сливки с желатином, соус из красных ягод'],
+    ],
+  },
+  {
+    // Deux pièces : le dessert à partager
+    id: 'dessert-cannoli',
+    kind: 'dessert',
+    categoryId: DESSERTS,
+    priceCents: 450,
+    kcal: 660,
+    proteinG: 15,
+    allergens: contains('gluten', 'eggs', 'milk', 'tree-nuts'),
+    dietTags: [{ code: 'vegetarian' }, { code: 'pork-free' }],
+    text: [
+      ['Cannoli à partager', 'Trois coques croustillantes, ricotta sucrée, pistaches ou chocolat'],
+      ['Cannoli to share', 'Three crisp shells, sweet ricotta, pistachios or chocolate'],
+      ['Канноли на компанию', 'Три хрустящие трубочки, сладкая рикотта, фисташки или шоколад'],
+    ],
+  },
+  {
+    // Le dessert riche en protéines (mode protéines)
+    id: 'dessert-yaourt-grec',
+    kind: 'dessert',
+    categoryId: DESSERTS,
+    priceCents: 350,
+    kcal: 270,
+    proteinG: 19,
+    allergens: contains('milk', 'tree-nuts'),
+    dietTags: [{ code: 'vegetarian' }, { code: 'pork-free' }],
+    text: [
+      ['Yaourt grec, miel et noix', 'Yaourt grec épais, miel, cerneaux de noix'],
+      ['Greek yogurt, honey and walnuts', 'Thick Greek yogurt, honey, walnut halves'],
+      ['Греческий йогурт с мёдом и орехами', 'Густой греческий йогурт, мёд, грецкие орехи'],
     ],
   },
 ];

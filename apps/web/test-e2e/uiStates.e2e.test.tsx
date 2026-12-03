@@ -128,9 +128,21 @@ describe('états d’erreur et états vides', () => {
 
   it('catégorie sans produit : un bouton ramène aux plats populaires', async () => {
     await menu();
-    await press('Desserts');
+    // Seule catégorie encore vide depuis l'ajout des desserts (L31)
+    await press('Menus');
     await press('Voir les plats populaires');
     await screen.findByRole('button', { name: /La Classique/ });
+  });
+
+  it('desserts proposés sur la borne et sur le smartphone (L31)', async () => {
+    await menu();
+    await press('Desserts');
+    await screen.findByRole('button', { name: /Tiramisu/ });
+    cleanup();
+
+    openApp('/m/menu');
+    await press('Desserts');
+    await screen.findByText('Yaourt grec, miel et noix');
   });
 
   it('habitué reconnu en bas de l’accueil : la salutation revient dans la vue', async () => {
