@@ -379,7 +379,7 @@ Thresholds are configuration, not constants in components. Each rule traces back
 | RU3 | language ≠ French | translated UI; concept introduction | content |
 | RU4 | guidance score ≥ 0,6 | offer help in a modal on the kiosk; apply guidance after acceptance | dialogue |
 | RU5 | guided mode | descriptions, kcal, protein visible; larger buttons; one topic per screen | content, presentation |
-| RU6 | guided mode on kiosk | longer inactivity timeout (e.g. 30 s → 90 s) with a warning before reset | dialogue |
+| RU6 | guided mode on kiosk | longer inactivity timeout (60 s → 120 s, with or without a cart) with a 20 s warning before reset | dialogue |
 | RU7 | guided mode | upsell tied to the need (XL, protein), no pressure | content |
 | RU8 | score < 0,3 or help declined | back to standard at the end of the step | dialogue |
 | RD1 | narrow touch device outside kiosk mode | smartphone layout | presentation |
@@ -622,7 +622,7 @@ The standalone HTML started as a canvas export and includes local interaction de
 - The kiosk QR reader is simulated (no camera): dev button + typed `PL-xxxx`. A real scanner would open the URL `/kiosk/retrieve?token=...` carried by the phone QR code.
 - Persistence: none yet (in-memory); see `docs/migration-base-de-donnees.md`.
 
-**Assumptions to validate:** all thresholds and weights (3 orders for "regular", score 0,6/0,3, 2× slowness, 20 s stability, 30 min token, 30 s → 90 s timeout); all menu data; the QR code on the storefront; saved card and account features.
+**Assumptions to validate:** all thresholds and weights (3 orders for "regular", score 0,6/0,3, 2× slowness, 20 s stability, 30 min token, 60 s → 120 s timeout and 20 s warning); all menu data; the QR code on the storefront; saved card and account features.
 
 **Risks:** over-adapting and losing the user (mitigated by hysteresis, step-boundary switches, reversibility); mislabelling a slow reader; privacy of behavioural data; inventing chatbot answers; divergence between the canvas, the HTML export and the React code.
 
@@ -665,7 +665,7 @@ The standalone HTML started as a canvas export and includes local interaction de
 
 ### 19.4 Code gaps found on 2026-11-30
 
-E1 and E2 are kept on purpose (D11: slowness alone never triggers help; waiting before the first tap changes nothing). E3 (time on a screen) is still measured but not used in any decision. E4 to E12 are fixed. E13 was changed: with a non-empty cart the warning now comes after 5 s and the reset 5 s later (documented as the validated delay in `03-detection.md`); watch it for slow readers. Details: `docs/conception/01-contexte.md`, section 5.
+E1 and E2 are kept on purpose (D11: slowness alone never triggers help; waiting before the first tap changes nothing). E3 (time on a screen) is still measured but not used in any decision. E4 to E12 are fixed. E13 is fixed (L26, #52): the kiosk warns after 60 s without interaction (120 s in guided mode), with or without a cart, then resets after a 20 s warning; "Je suis là" restarts the full delay and a later warning starts again from 20 s; a profile or cart change during the warning never shortens it. Details: `docs/conception/01-contexte.md`, section 5.
 
 ### 19.5 Corrections to earlier sections
 

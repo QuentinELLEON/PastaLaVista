@@ -83,7 +83,7 @@ KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypoth
 | Présentation | Tuiles | Lignes larges |
 | Dialogue | Libre | Pas à pas avec vérification |
 | Paiement | Standard | « Où payer » illustré |
-| Inactivité | 30 s | 90 s |
+| Inactivité | 60 s | 120 s |
 | Montrable | Oui | Oui, par le panneau de debug ; la détection a la limite E1 |
 
 ### 3.5 Standard et filtres alimentaires

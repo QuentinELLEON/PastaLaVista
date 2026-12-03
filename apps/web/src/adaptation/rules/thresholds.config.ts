@@ -44,11 +44,14 @@ export const THRESHOLDS = {
     ticket: { choices: 0, confirmations: 1, readingMs: 6500 },
     chat: { choices: 1, confirmations: 0, readingMs: 6500 },
   } satisfies KlmScreens,
+  /**
+   * Inactivité de la borne, panier vide ou non (L26) : 60 à 120 s puis au moins 20 s
+   * d'avertissement d'après l'étude des bornes (docs/benchmark-bornes.md, 3.5).
+   */
   inactivity: {
-    standardMs: 30_000,
-    guidedMs: 90_000,
-    warningMs: 10_000,
-    withCart: { timeoutMs: 5_000, warningMs: 5_000 },
+    standardMs: 60_000,
+    guidedMs: 120_000,
+    warningMs: 20_000,
   },
   /** Aide ciblée (A15) : seuils propres, sans effet sur le score de guidage. */
   difficulties: {

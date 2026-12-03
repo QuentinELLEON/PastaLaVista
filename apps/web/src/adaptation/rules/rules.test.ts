@@ -101,7 +101,11 @@ describe('thresholds.config', () => {
       missedTaps: 0.3,
     });
     expect(THRESHOLDS.slowness.factor).toBe(2);
-    expect(THRESHOLDS.inactivity).toMatchObject({ standardMs: 30_000, guidedMs: 90_000 });
+    expect(THRESHOLDS.inactivity).toMatchObject({
+      standardMs: 60_000,
+      guidedMs: 120_000,
+      warningMs: 20_000,
+    });
   });
 
   it('les poids du score de guidage totalisent 1', () => {
@@ -110,7 +114,7 @@ describe('thresholds.config', () => {
   });
 
   it('résout un seuil par son chemin et refuse un chemin inconnu', () => {
-    expect(resolveThreshold('inactivity.guidedMs')).toBe(90_000);
+    expect(resolveThreshold('inactivity.guidedMs')).toBe(120_000);
     expect(() => resolveThreshold('inactivity.nope')).toThrow(/inconnu/);
     expect(() => resolveThreshold('inactivity')).toThrow(/scalaire/);
   });

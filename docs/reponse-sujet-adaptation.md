@@ -310,7 +310,7 @@ Les adaptations « utilisateur » et « dispositif » sont actives **en même te
 | RU3 | Langue choisie différente du français | Interface traduite et présentation du concept | Contenu |
 | RU4 | Score de guidage supérieur ou égal à 0,6 | Proposer l’aide. À la borne, ouvrir le pop-up sur l’étape en cours. | Dialogue |
 | RU5 | Mode guidé | Descriptions, kcal et protéines visibles ; boutons agrandis ; un sujet par écran | Contenu, présentation |
-| RU6 | Mode guidé sur la borne | Délai d'inactivité allongé (par exemple 30 s → 90 s) avec alerte avant remise à zéro | Dialogue |
+| RU6 | Mode guidé sur la borne | Délai d'inactivité allongé (par exemple 60 s → 120 s) avec alerte avant remise à zéro | Dialogue |
 | RU7 | Mode guidé | Ventes additionnelles liées au besoin (XL, protéines), sans pression | Contenu |
 | RU8 | Score de guidage inférieur à 0,3 ou refus | Retour au standard à la fin de l'étape | Dialogue |
 | RD1 | Appareil tactile étroit hors mode borne | Disposition smartphone | Présentation |

@@ -55,10 +55,9 @@ Les termes « retours » et « taps ratés » sont proportionnels au nombre d'é
 | **Offre d'aide** | Score ≥ 0,6 : par exemple la lenteur plus 2 incidents (retours ou taps ratés), ou, sans lenteur, 3 retours et 3 taps ratés | Variable ; **jamais** avec la lenteur seule (E1) |
 | Sortie du mode guidé | Score < 0,3 pendant 20 s | Au moins 20 s |
 | Rythme rapide à la borne (D6) | Médiane des rapports < 0,5 sur 4 appuis consécutifs sans erreur | Dimension `offered` une fois par session |
-| Inactivité avec panier rempli | 5 s puis 5 s d'avertissement, selon le délai total validé | 10 s |
-| Inactivité sans article dans le panier | 30 s (90 s en guidé), puis 10 s d'avertissement | 40 s (100 s) |
+| Inactivité, panier vide ou non (L26) | 60 s (120 s en guidé), puis 20 s d'avertissement | 80 s (140 s) |
 
-Le délai d'inactivité se mesure depuis le dernier geste. Pendant l'avertissement, « Je suis là » relance le délai sans effacer le panier. La remise à zéro ramène au choix de langue. L'écran initial déjà vide reste disponible et un paiement en cours suspend le décompte.
+Le délai d'inactivité se mesure depuis le dernier geste. Les valeurs suivent l'étude des bornes ([benchmark](../benchmark-bornes.md#35-inactivité-lot-l26)) : 60 à 120 s, avertissement d'au moins 20 s ; elles restent à relever sur une vraie borne. Pendant l'avertissement, toucher ailleurs ne relance rien ; « Je suis là » relance le délai complet sans effacer le panier, et un nouvel avertissement repart de 20 s. Un changement de profil ou de panier pendant l'avertissement ne raccourcit pas le compte à rebours affiché. La remise à zéro ramène au choix de langue. L'écran initial déjà vide reste disponible et un paiement en cours suspend le décompte.
 
 La dimension rythme reste `offered` jusqu'à la fin de la session. Un retour, un tap raté ou répété, un appui sur un élément inactif ou un code refusé interrompt la série d'appuis utilisée pour la détection. Le client confirme le mode pressé par la question « Vous êtes pressé ? » (L17, partiel).
 
