@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAdaptation } from '../../../adaptation/provider/AdaptationProvider';
 import { useSession } from '../../../state/SessionProvider';
 import { Button } from '../../shared/Button';
 import { NutritionToggle, useNutritionVisible } from '../../shared/NutritionToggle';
+import { KioskDialog } from '../KioskDialog';
 import { useHelpTutorial } from './HelpTutorialProvider';
 import { orderTopics, type HelpTopic } from './helpTopics';
 
@@ -68,32 +69,17 @@ function HelpDialog({
   onClose: () => void;
 }) {
   const { state, t } = useSession();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    element.showModal();
-    return () => element.close();
-  }, []);
-  useEffect(() => {
-    const selector = stage === 'offer' ? '[data-help-dismiss]' : '[data-help-topic-choice]';
-    dialog.current?.querySelector<HTMLElement>(selector)?.focus();
-  }, [stage]);
-
   const isOffer = stage === 'offer';
   return (
-    <dialog
-      ref={dialog}
+    <KioskDialog
       className="k-help-dialog"
+      backdrop="light"
       data-help-offer
-      aria-labelledby="kiosk-help-title"
-      aria-describedby="kiosk-help-description"
+      labelledBy="kiosk-help-title"
+      describedBy="kiosk-help-description"
       lang={state.language}
-      onCancel={(event) => {
-        event.preventDefault();
-        if (isOffer) offer.onDecline();
-        else onClose();
-      }}
+      initialFocus={isOffer ? '[data-help-dismiss]' : '[data-help-topic-choice]'}
+      onCancel={isOffer ? offer.onDecline : onClose}
     >
       <h2 id="kiosk-help-title">{isOffer ? t('help.title') : t('kioskHelp.questionsTitle')}</h2>
       <p id="kiosk-help-description">
@@ -101,7 +87,7 @@ function HelpDialog({
       </p>
       <NutritionToggle />
       {isOffer ? <OfferActions {...offer} /> : <Questions onPick={onPick} onClose={onClose} />}
-    </dialog>
+    </KioskDialog>
   );
 }
 

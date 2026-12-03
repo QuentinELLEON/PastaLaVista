@@ -17,6 +17,8 @@ import { CameraIndicator } from './CameraPresence';
 import { HelpGuide } from './help/HelpGuide';
 import { useHelpTutorial } from './help/HelpTutorialProvider';
 import { KioskHelpHost } from './help/KioskHelpDialog';
+import { KioskDialog, KioskDialogLayer } from './KioskDialog';
+import { KioskDietaryConfirmation } from './KioskDietaryConfirmation';
 import { TOPIC_TARGETS } from './help/helpTopics';
 import { StepIndicator, TerminalStrip, TopBar, type KioskStep } from './KioskParts';
 import { KIOSK_PATHS } from './kioskPaths';
@@ -83,21 +85,13 @@ function PaceNotice() {
 function InactivityOverlay({ secondsLeft, stay }: { secondsLeft: number; stay: () => void }) {
   const { t } = useSession();
   return (
-    <div
-      className="k-overlay"
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="inactivity-title"
-      data-inactivity-warning
-    >
-      <div className="k-modal">
-        <h2 id="inactivity-title">{t('inactivity.title')}</h2>
-        <p>{t('inactivity.body', { seconds: secondsLeft })}</p>
-        <Button variant="primary" onClick={stay} autoFocus>
-          {t('inactivity.stay')}
-        </Button>
-      </div>
-    </div>
+    <KioskDialog role="alertdialog" labelledBy="inactivity-title" data-inactivity-warning>
+      <h2 id="inactivity-title">{t('inactivity.title')}</h2>
+      <p>{t('inactivity.body', { seconds: secondsLeft })}</p>
+      <Button variant="primary" onClick={stay} data-initial-focus>
+        {t('inactivity.stay')}
+      </Button>
+    </KioskDialog>
   );
 }
 
@@ -136,6 +130,7 @@ export function KioskLayout({
   children,
 }: Props) {
   const scale = useFitScale();
+  const [dialogLayer, setDialogLayer] = useState<HTMLDivElement | null>(null);
   const { state } = useSession();
   const { config } = useAdaptation();
   const endSession = useEndSession();
@@ -164,49 +159,55 @@ export function KioskLayout({
   });
   return (
     <NutritionDefault.Provider value={nutrition === 'toppings'}>
-      <div className="kiosk-viewport">
-        <div
-          className="kiosk"
-          data-density={config.presentation.density}
-          data-profile={config.profile}
-          data-help-topic={tutorial?.topic}
-          data-help-preview={helpPreview ? true : undefined}
-          style={{ ['--kiosk-scale' as string]: scale }}
-        >
-          <TopBar languageEntry={languageEntry} />
-          <CameraIndicator />
-          {step ? <StepIndicator current={step} /> : null}
-          <div className="k-mid">
-            {rail}
-            <main
-              ref={content}
-              className={`k-content${variant === 'default' ? '' : ` k-content--${variant}`}`}
-              lang={state.language}
-            >
-              {nutrition ? <NutritionToggle /> : null}
-              {nutrition ? <DietaryControls /> : null}
-              {!languageEntry &&
-              pathname !== '/kiosk/done' &&
-              !tutorial &&
-              !overlay &&
-              secondsLeft === null ? (
-                <PaceNotice />
+      <KioskDialogLayer.Provider value={dialogLayer}>
+        <div className="kiosk-viewport">
+          <div
+            className="kiosk"
+            data-density={config.presentation.density}
+            data-profile={config.profile}
+            data-help-topic={tutorial?.topic}
+            data-help-preview={helpPreview ? true : undefined}
+            style={{ ['--kiosk-scale' as string]: scale }}
+          >
+            <TopBar languageEntry={languageEntry} />
+            <CameraIndicator />
+            {step ? <StepIndicator current={step} /> : null}
+            <div className="k-mid">
+              {rail}
+              <main
+                ref={content}
+                className={`k-content${variant === 'default' ? '' : ` k-content--${variant}`}`}
+                lang={state.language}
+              >
+                {nutrition ? <NutritionToggle /> : null}
+                {nutrition ? <DietaryControls /> : null}
+                {!languageEntry &&
+                pathname !== '/kiosk/done' &&
+                !tutorial &&
+                !overlay &&
+                secondsLeft === null ? (
+                  <PaceNotice />
+                ) : null}
+                {children}
+              </main>
+              {secondsLeft === null ? (
+                <KioskHelpHost automaticOffer={automaticHelpEnabled} />
               ) : null}
-              {children}
-            </main>
-            {secondsLeft === null ? <KioskHelpHost automaticOffer={automaticHelpEnabled} /> : null}
+            </div>
+            <HelpGuide />
+            <TargetedHelp suspended={tutorial !== null || secondsLeft !== null} />
+            {dock}
+            <TerminalStrip active={terminalActive} />
+            <StaffNotice />
+            {overlay}
+            {secondsLeft !== null ? (
+              <InactivityOverlay secondsLeft={secondsLeft} stay={stay} />
+            ) : null}
+            <KioskDietaryConfirmation />
+            <div ref={setDialogLayer} className="k-dialog-layer" />
           </div>
-          <HelpGuide />
-          <TargetedHelp suspended={tutorial !== null || secondsLeft !== null} />
-          {dock}
-          <TerminalStrip active={terminalActive} />
-          <StaffNotice />
-          {overlay}
-          {secondsLeft !== null ? (
-            <InactivityOverlay secondsLeft={secondsLeft} stay={stay} />
-          ) : null}
         </div>
-      </div>
+      </KioskDialogLayer.Provider>
     </NutritionDefault.Provider>
   );
 }

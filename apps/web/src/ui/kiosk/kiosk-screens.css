@@ -192,6 +192,10 @@
   place-items: center;
   padding: 40px;
 }
+/* Simple proposition (aide) : le contenu reste lisible derrière */
+.k-overlay--light {
+  background: rgb(0 0 0 / 32%);
+}
 .k-modal {
   background: var(--surface);
   border-radius: 30px;
