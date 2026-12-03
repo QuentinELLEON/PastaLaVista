@@ -111,7 +111,7 @@ Chaque fiche donne la phrase **« Pourquoi »** à reprendre à l'oral.
 ### A05 — Aide proposée et mode guidé
 
 - **Déclencheur :** score de guidage au seuil (voir [03](03-detection.md)) ; guidage après **acceptation**.
-- **Adaptation :** lignes larges, descriptions, kcal et protéines, étape de vérification, « où payer », délai d'inactivité porté à 90 s.
+- **Adaptation :** lignes larges, descriptions, kcal et protéines, étape de vérification, « où payer », délai d'inactivité porté à 120 s.
 - **Retour :** « Désactiver l'aide », refus pour la session, ou score bas pendant 20 s.
 - **Statut :** fait. Le bonus de langue (D5) est appliqué. La lenteur seule ne déclenche pas d'offre, par choix (D11).
 - **Pourquoi :** un client perdu abandonne ; une aide imposée vexe.

@@ -165,5 +165,5 @@ Gestes et appareil ─► sensing ─► usermodel (facettes) ─► adaptation/
 | RU8 | Score < 0,3 ou refus | Le refus est une règle ; la sortie par score est gérée par l'hystérésis du contexte (20 s de stabilité) | L'hystérésis a besoin de l'historique du score |
 | RU2 | Parcours en 2 étapes pour l'habitué | Une seule suggestion et carte enregistrée ; **aucun** parcours express automatique | Être reconnu ne veut pas dire être pressé (décision D6) |
 | RU5 à RU7 | Comportement déduit | Priorité 350, au-dessus du compte (300) | L'accord du client est un choix explicite : un habitué guidé reçoit la suggestion liée à son besoin et garde ses favoris |
-| Inactivité avec panier | Délai long | 5 s puis 5 s d'avertissement quand le panier n'est pas vide | Écran public ; voir [03](conception/03-detection.md#3-combien-de-temps-pour-identifier-). À surveiller pour un lecteur lent |
+| Inactivité | 30 s, 90 s en guidé (exemple) | 60 s, 120 s en guidé, panier vide ou non, puis 20 s d'avertissement | Étude des bornes (L26) ; voir [03](conception/03-detection.md#3-combien-de-temps-pour-identifier-) |
 | Application du profil | Bascule en fin d'étape | Faits explicites (langue, compte, réponse à l'aide, contraste) appliqués tout de suite ; profil déduit du comportement appliqué à la frontière d'étape | Réactivité sur les choix explicites, stabilité sur les inférences |

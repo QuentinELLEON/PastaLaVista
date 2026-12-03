@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THRESHOLDS } from '../../adaptation/rules/thresholds.config';
 import { useInactivity } from './useInactivity';
 
-describe('useInactivity (RU6 : délai d’inactivité allongé en mode guidé)', () => {
+describe('useInactivity (L26 ; RU6 : délai d’inactivité allongé en mode guidé)', () => {
   const onReset = vi.fn();
   beforeEach(() => {
     onReset.mockReset();
@@ -26,38 +26,64 @@ describe('useInactivity (RU6 : délai d’inactivité allongé en mode guidé)',
     act(() => vi.advanceTimersByTime(ms));
   }
 
-  it('standard : avertit après 30 s puis remet à zéro après l’avertissement', () => {
-    const { result } = run(THRESHOLDS.inactivity.standardMs);
-    wait(THRESHOLDS.inactivity.standardMs - 1000);
+  const { standardMs, guidedMs, warningMs } = THRESHOLDS.inactivity;
+  const warningSeconds = warningMs / 1000;
+
+  it('standard : avertit après 60 s puis remet à zéro au bout de 20 s', () => {
+    expect(standardMs).toBe(60_000);
+    expect(warningMs).toBe(20_000);
+    const { result } = run(standardMs);
+    wait(standardMs - 1000);
     expect(result.current.secondsLeft).toBeNull();
     wait(1000);
-    expect(result.current.secondsLeft).toBe(THRESHOLDS.inactivity.warningMs / 1000);
+    expect(result.current.secondsLeft).toBe(warningSeconds);
     expect(onReset).not.toHaveBeenCalled();
-    wait(THRESHOLDS.inactivity.warningMs);
+    wait(warningMs - 1);
+    expect(onReset).not.toHaveBeenCalled();
+    wait(1);
     expect(onReset).toHaveBeenCalledOnce();
   });
 
-  it('guidé : le même silence de 30 s ne déclenche rien (90 s)', () => {
-    const { result } = run(THRESHOLDS.inactivity.guidedMs);
-    wait(THRESHOLDS.inactivity.standardMs + THRESHOLDS.inactivity.warningMs);
+  it('guidé : le même silence de 60 s ne déclenche rien (120 s)', () => {
+    const { result } = run(guidedMs);
+    wait(standardMs + warningMs);
     expect(result.current.secondsLeft).toBeNull();
     expect(onReset).not.toHaveBeenCalled();
-    // 90 s de silence au total : l'avertissement apparaît enfin
-    wait(
-      THRESHOLDS.inactivity.guidedMs -
-        (THRESHOLDS.inactivity.standardMs + THRESHOLDS.inactivity.warningMs),
-    );
-    expect(result.current.secondsLeft).not.toBeNull();
+    wait(guidedMs - (standardMs + warningMs));
+    expect(result.current.secondsLeft).toBe(warningSeconds);
   });
 
-  it('« Je suis là » annule l’avertissement', () => {
-    const { result } = run(THRESHOLDS.inactivity.standardMs);
-    wait(THRESHOLDS.inactivity.standardMs);
-    expect(result.current.secondsLeft).not.toBeNull();
+  it('« Je suis là » à 6 s de la fin relance le délai complet puis un avertissement complet', () => {
+    const { result } = run(standardMs);
+    wait(standardMs + warningMs - 6000);
+    expect(result.current.secondsLeft).toBe(6);
     act(() => result.current.stay());
     expect(result.current.secondsLeft).toBeNull();
-    wait(THRESHOLDS.inactivity.standardMs - 1000);
+    wait(standardMs - 1);
+    expect(result.current.secondsLeft).toBeNull();
+    wait(1);
+    expect(result.current.secondsLeft).toBe(warningSeconds);
+    wait(warningMs - 1);
     expect(onReset).not.toHaveBeenCalled();
+  });
+
+  it('pendant l’avertissement, toucher ailleurs ne relance rien', () => {
+    const { result } = run(standardMs);
+    wait(standardMs + 5000);
+    act(() => document.dispatchEvent(new Event('pointerdown')));
+    expect(result.current.secondsLeft).toBe(warningSeconds - 5);
+    wait(warningMs - 5000);
+    expect(onReset).toHaveBeenCalledOnce();
+  });
+
+  it('un geste avant l’avertissement relance le délai', () => {
+    const { result } = run(standardMs);
+    wait(standardMs - 1000);
+    act(() => document.dispatchEvent(new WheelEvent('wheel')));
+    wait(standardMs - 1);
+    expect(result.current.secondsLeft).toBeNull();
+    wait(1);
+    expect(result.current.secondsLeft).toBe(warningSeconds);
   });
 
   it('inactif tant qu’aucune session n’est ouverte (écran d’accueil)', () => {
@@ -69,35 +95,32 @@ describe('useInactivity (RU6 : délai d’inactivité allongé en mode guidé)',
     expect(onReset).not.toHaveBeenCalled();
   });
 
-  it('avec un panier, avertit à mi-parcours et efface 10 s après la dernière interaction', () => {
-    const { result } = renderHook(() =>
-      useInactivity({ ...THRESHOLDS.inactivity.withCart, enabled: true, onReset }),
-    );
-    wait(1250);
-    act(() => document.dispatchEvent(new WheelEvent('wheel')));
-    wait(4999);
+  type Policy = { timeoutMs: number; warningMs: number };
+  const standardPolicy: Policy = { timeoutMs: standardMs, warningMs };
+  const runWithPolicy = () =>
+    renderHook((policy: Policy) => useInactivity({ ...policy, enabled: true, onReset }), {
+      initialProps: standardPolicy,
+    });
+
+  it('un changement de politique avant l’avertissement conserve la dernière interaction', () => {
+    const { result, rerender } = runWithPolicy();
+    wait(50_000);
+    rerender({ timeoutMs: guidedMs, warningMs });
+    wait(guidedMs - 50_000 - 1);
     expect(result.current.secondsLeft).toBeNull();
     wait(1);
-    expect(result.current.secondsLeft).toBe(5);
-    act(() => document.dispatchEvent(new Event('pointerdown')));
-    wait(4999);
-    expect(onReset).not.toHaveBeenCalled();
-    wait(1);
-    expect(onReset).toHaveBeenCalledOnce();
-    wait(10_000);
-    expect(onReset).toHaveBeenCalledOnce();
+    expect(result.current.secondsLeft).toBe(warningSeconds);
   });
 
-  it('un changement de politique conserve la dernière interaction', () => {
-    const { result, rerender } = renderHook(
-      ({ timeoutMs, warningMs }) => useInactivity({ timeoutMs, warningMs, enabled: true, onReset }),
-      { initialProps: { timeoutMs: 30_000, warningMs: 10_000 } },
-    );
-    wait(3000);
-    rerender(THRESHOLDS.inactivity.withCart);
-    wait(2000);
-    expect(result.current.secondsLeft).toBe(5);
-    wait(5000);
+  it('un changement de politique pendant l’avertissement ne raccourcit pas le compte à rebours', () => {
+    const { result, rerender } = runWithPolicy();
+    wait(standardMs + 4000);
+    expect(result.current.secondsLeft).toBe(warningSeconds - 4);
+    rerender({ timeoutMs: 1000, warningMs: 1000 });
+    expect(result.current.secondsLeft).toBe(warningSeconds - 4);
+    wait(warningMs - 4000 - 1);
+    expect(onReset).not.toHaveBeenCalled();
+    wait(1);
     expect(onReset).toHaveBeenCalledOnce();
   });
 });

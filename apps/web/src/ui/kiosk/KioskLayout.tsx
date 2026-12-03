@@ -148,14 +148,9 @@ export function KioskLayout({
     (tutorial?.topic === 'payment' || tutorial?.topic === 'retrieve') &&
     tutorial.origin.path !== TOPIC_TARGETS[tutorial.topic].path;
   const hasCart = state.cart.length > 0;
-  const inactivity = hasCart
-    ? THRESHOLDS.inactivity.withCart
-    : {
-        timeoutMs: config.dialogue.inactivityTimeoutMs,
-        warningMs: THRESHOLDS.inactivity.warningMs,
-      };
   const { secondsLeft, stay } = useInactivity({
-    ...inactivity,
+    timeoutMs: config.dialogue.inactivityTimeoutMs,
+    warningMs: THRESHOLDS.inactivity.warningMs,
     enabled:
       !inactivityPaused &&
       !dietaryConfirmationOpen &&

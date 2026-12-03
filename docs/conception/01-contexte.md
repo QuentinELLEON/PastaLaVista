@@ -127,4 +127,4 @@ Constats du 30/11/2026, issus de la lecture du code (les deux premiers reproduit
 | E10 | « Retrouver ma commande » (brouillon) et « Recommander » (historique) ne sont expliqués nulle part | Risque de confusion signalé dans les notes | L13 | Corrigé |
 | E11 | kcal et protéines dépendent du mode guidé (sauf aux garnitures) ; le client ne peut pas les activer | Besoin nutritionnel non couvert | L05 | Corrigé |
 | E12 | Aucune donnée d'allergène ni de régime | Aucun filtrage possible | L06 | Corrigé |
-| E13 | La remise à zéro après 30 s d'inactivité, plus 10 s d'avertissement, vise aussi un client qui lit avec un panier rempli | Risque pour le lecteur lent | L04 | Modifié : 5 s puis 5 s avec un panier ([03](03-detection.md#3-combien-de-temps-pour-identifier-)) ; à surveiller |
+| E13 | La remise à zéro après 30 s d'inactivité, plus 10 s d'avertissement, vise aussi un client qui lit avec un panier rempli | Risque pour le lecteur lent | L04, L26 | Corrigé (L26) : 60 s (120 s en guidé), panier vide ou non, puis 20 s d'avertissement ([03](03-detection.md#3-combien-de-temps-pour-identifier-)) |

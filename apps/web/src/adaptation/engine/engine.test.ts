@@ -108,7 +108,7 @@ describe('StaticRulesEngine : règles utilisateur (RU)', () => {
         journey: 'guided',
         confirmEachStep: true,
         helpPrompt: false,
-        inactivityTimeoutMs: 90_000,
+        inactivityTimeoutMs: 120_000,
       },
     });
   });
