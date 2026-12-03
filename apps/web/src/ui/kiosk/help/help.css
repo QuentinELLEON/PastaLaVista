@@ -1,7 +1,9 @@
 /* Aide de la borne : boîte de dialogue, bandeau de tutoriel et mise en évidence dans le contexte */
+/* La boîte est dans le cadre mis à l'échelle (KioskDialog) : tailles en pixels de borne, pas en vw */
 .k-help-dialog {
-  width: min(660px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  width: min(660px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
   padding: 28px;
   border: 4px solid var(--green);
   border-radius: 28px;
@@ -9,24 +11,21 @@
   color: var(--ink);
   box-shadow: 0 16px 40px rgb(0 0 0 / 20%);
 }
-.k-help-dialog::backdrop {
-  background: rgb(0 0 0 / 32%);
-}
 .k-help-dialog h2 {
-  font-size: clamp(24px, 4vw, 38px);
+  font-size: 38px;
 }
 .k-help-dialog p {
   margin: 12px 0 20px;
-  font-size: clamp(18px, 3.2vw, 26px);
+  font-size: 26px;
 }
 .k-help-dialog .btn {
   --btn-h: auto;
-  min-height: 72px;
+  min-height: var(--touch-min);
   padding: 10px 16px;
-  font-size: clamp(18px, 3vw, 26px);
+  font-size: 26px;
 }
 .k-help-dialog .nutrition-toggle {
-  min-height: 72px;
+  min-height: var(--touch-min);
   margin-bottom: 16px;
 }
 .k-help-dialog__actions {
@@ -43,7 +42,6 @@
 }
 .k-help-dialog .k-help-dialog__close {
   justify-self: start;
-  min-height: 72px;
 }
 
 .k-guide {

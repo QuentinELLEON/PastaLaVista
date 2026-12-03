@@ -30,6 +30,10 @@
   overflow: hidden;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
+/* Les boîtes de dialogue y sont rendues : sans boîte propre, leur fond couvre le cadre .kiosk */
+.k-dialog-layer {
+  display: contents;
+}
 /* Adaptation « confortable » (mode guidé) : cibles et textes plus grands, même ossature */
 .kiosk[data-density='comfortable'] {
   --row-h: 160px;

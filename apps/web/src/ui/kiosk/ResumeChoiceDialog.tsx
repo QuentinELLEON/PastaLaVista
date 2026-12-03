@@ -4,6 +4,7 @@ import { useSession } from '../../state/SessionProvider';
 import { useOrderTotals } from '../hooks/useOrderTotals';
 import { Button } from '../shared/Button';
 import { itemCountLabel } from '../shared/countLabels';
+import { KioskDialog } from './KioskDialog';
 
 export type ResumeChoice = 'merge' | 'replace';
 
@@ -20,34 +21,28 @@ export function ResumeChoiceDialog({ onChoose, onCancel }: Props) {
   const { state, t } = useSession();
   const { totals } = useOrderTotals();
   return (
-    <div
-      className="k-overlay"
+    <KioskDialog
       role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="resume-title"
-      aria-describedby="resume-description"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') onCancel();
-      }}
+      labelledBy="resume-title"
+      describedBy="resume-description"
+      onCancel={onCancel}
     >
-      <div className="k-modal">
-        <h2 id="resume-title">{t('resume.title')}</h2>
-        <p id="resume-description">
-          {t('resume.body', {
-            items: itemCountLabel(cartItemCount(state.cart), state.language, t),
-            total: formatPrice(totals.totalCents, state.language),
-          })}
-        </p>
-        <Button variant="success" onClick={() => onChoose('merge')}>
-          {t('resume.merge')}
-        </Button>
-        <Button variant="danger" onClick={() => onChoose('replace')}>
-          {t('resume.replace')}
-        </Button>
-        <Button onClick={onCancel} autoFocus>
-          {t('resume.cancel')}
-        </Button>
-      </div>
-    </div>
+      <h2 id="resume-title">{t('resume.title')}</h2>
+      <p id="resume-description">
+        {t('resume.body', {
+          items: itemCountLabel(cartItemCount(state.cart), state.language, t),
+          total: formatPrice(totals.totalCents, state.language),
+        })}
+      </p>
+      <Button variant="success" onClick={() => onChoose('merge')}>
+        {t('resume.merge')}
+      </Button>
+      <Button variant="danger" onClick={() => onChoose('replace')}>
+        {t('resume.replace')}
+      </Button>
+      <Button onClick={onCancel} data-initial-focus>
+        {t('resume.cancel')}
+      </Button>
+    </KioskDialog>
   );
 }
