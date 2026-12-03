@@ -52,3 +52,38 @@ describe('filtres alimentaires explicites', () => {
     ).toBe('diet');
   });
 });
+
+describe('filtres alimentaires sur les desserts (L31)', () => {
+  const dessert = (id: string, patch: Partial<ProductDto>): ProductDto => ({
+    ...products.get('drink-eau')!,
+    id,
+    kind: 'dessert',
+    categoryId: 'cat-desserts',
+    allergenStatus: 'declared',
+    ...patch,
+  });
+  const tiramisu = dessert('dessert-tiramisu', {
+    allergens: [
+      { code: 'gluten', presence: 'contains' },
+      { code: 'milk', presence: 'contains' },
+    ],
+    dietTags: [{ code: 'vegetarian' }],
+  });
+  const pannaCotta = dessert('dessert-panna-cotta', {
+    allergens: [{ code: 'milk', presence: 'contains' }],
+    dietTags: [],
+  });
+  const catalog = new Map([...products, [tiramisu.id, tiramisu], [pannaCotta.id, pannaCotta]]);
+
+  it('signale un dessert qui contient un allergène évité', () => {
+    const withoutMilk = { avoidedAllergens: ['milk'], diets: [] } as const;
+    expect(dietaryIssue(productLine(tiramisu.id), catalog, withoutGluten)).toBe('contains');
+    expect(dietaryIssue(productLine(pannaCotta.id), catalog, withoutMilk)).toBe('contains');
+    expect(dietaryIssue(productLine(pannaCotta.id), catalog, withoutGluten)).toBeNull();
+  });
+
+  it('signale un dessert sans étiquette végétarienne (gélatine)', () => {
+    expect(dietaryIssue(productLine(tiramisu.id), catalog, vegetarian)).toBeNull();
+    expect(dietaryIssue(productLine(pannaCotta.id), catalog, vegetarian)).toBe('diet');
+  });
+});

@@ -131,3 +131,16 @@ classDiagram
 - Les filtres alimentaires restent dans la **session** et disparaissent avec elle.
 - Les enregistrer dans un compte reviendrait à conserver une donnée potentiellement sensible : cela exigerait un consentement explicite. **Proposition : ne pas le faire** dans ce projet.
 - Aucun filtre dans les journaux, ni dans le ticket de cuisine au-delà de ce que la préparation exige.
+
+## 8. Desserts (L31)
+
+Quatre desserts **fictifs** remplissent la catégorie « Desserts », sur la borne comme sur le smartphone. Valeurs pour une portion, estimées.
+
+| Identifiant | Nom | Prix | kcal | Protéines | Allergènes | Régimes | Rôle prévu pour les suggestions |
+|---|---|---|---|---|---|---|---|
+| `dessert-tiramisu` | Tiramisu | 4,00 € | 340 | 6 g | gluten, œufs, lait | végétarien, sans porc | Dessert classique |
+| `dessert-panna-cotta` | Panna cotta fruits rouges | 3,50 € | 280 | 3 g | lait | aucun (gélatine) | Dessert léger |
+| `dessert-cannoli` | Cannoli à partager (3 pièces) | 4,50 € | 660 | 15 g | gluten, œufs, lait, fruits à coque (pistache) | végétarien, sans porc | Dessert à partager (groupe) |
+| `dessert-yaourt-grec` | Yaourt grec, miel et noix | 3,50 € | 270 | 19 g | lait, fruits à coque | végétarien, sans porc | Dessert riche en protéines (mode protéines) |
+
+La panna cotta contient de la gélatine : elle ne porte ni l'étiquette végétarienne ni « sans porc », et le filtre végétarien la signale. Les suggestions de dessert elles-mêmes relèvent des lots L34 et L35.
