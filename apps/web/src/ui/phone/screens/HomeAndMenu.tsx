@@ -20,6 +20,7 @@ import { dietaryIssue, productLine } from '../../../domain/catalog/dietary';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { AffinitySuggestions } from '../../shared/AffinitySuggestions';
 import { AfterAddSuggestion } from '../../shared/AfterAddSuggestion';
+import { suggestionWhyKey } from '../../shared/SuggestionOffer';
 import { FOR_YOU_TAB_ID, useSuggestions } from '../../hooks/useSuggestions';
 import { useAffinityStepBoundary } from '../../hooks/AffinityObservation';
 import { sortByProtein } from '../../../suggestion/affinity';
@@ -50,7 +51,8 @@ function ModeSwitch() {
   );
 }
 
-export function ProductRow({ product }: { product: ProductDto }) {
+/** `note` : pourquoi le plat est suggéré, sur l'onglet « Pour vous » (jamais une étiquette du client). */
+export function ProductRow({ product, note }: { product: ProductDto; note?: string }) {
   const { state } = useSession();
   const config = useUiConfig();
   const catalog = useCatalog();
@@ -64,6 +66,7 @@ export function ProductRow({ product }: { product: ProductDto }) {
       <ProductPhoto productId={product.id} size={56} />
       <span className="p-row__text">
         <span className="p-row__name">{product.name}</span>
+        {note ? <span className="suggestion-why">{note}</span> : null}
         <span className="p-row__desc">
           {config.content.showDescriptions || isBundleKind(product.kind) ? product.description : ''}
         </span>
@@ -215,6 +218,9 @@ export function PhoneMenu() {
     ? forYou.flatMap((suggestion) => suggestion.products)
     : productsOfCategory(catalog, active);
   const products = state.proteinMode ? sortByProtein(choices, catalog) : choices;
+  const whyById = new Map(
+    forYou.map((suggestion) => [suggestion.products[0]?.id, suggestionWhyKey(suggestion)]),
+  );
   const sectionRef = useSectionSensing(`menu:${active}`);
   useAffinityStepBoundary(`menu:${active}`);
   return (
@@ -276,9 +282,10 @@ export function PhoneMenu() {
         showProduct={!forYouActive}
       />
       <div className="p-list" ref={sectionRef}>
-        {products.map((product) => (
-          <ProductRow key={product.id} product={product} />
-        ))}
+        {products.map((product) => {
+          const why = whyById.get(product.id);
+          return <ProductRow key={product.id} product={product} note={why ? t(why) : undefined} />;
+        })}
       </div>
     </PhoneLayout>
   );

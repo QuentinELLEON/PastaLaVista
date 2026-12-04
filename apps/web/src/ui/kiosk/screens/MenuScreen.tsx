@@ -20,6 +20,7 @@ import { dietaryIssue, productLine } from '../../../domain/catalog/dietary';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { AffinitySuggestions } from '../../shared/AffinitySuggestions';
 import { AfterAddSuggestion } from '../../shared/AfterAddSuggestion';
+import { suggestionWhyKey } from '../../shared/SuggestionOffer';
 import { FOR_YOU_TAB_ID, useSuggestions } from '../../hooks/useSuggestions';
 import { useAffinityStepBoundary } from '../../hooks/AffinityObservation';
 import { sortByProtein } from '../../../suggestion/affinity';
@@ -100,7 +101,13 @@ export function MenuScreen() {
     else setActive(id);
   }
 
+  // Sur « Pour vous », chaque tuile dit pourquoi elle est là (le plat, jamais le client)
+  const whyById = new Map(
+    forYou.map((suggestion) => [suggestion.products[0]?.id, suggestionWhyKey(suggestion)]),
+  );
+
   const tile = (product: ProductDto) => {
+    const why = whyById.get(product.id);
     const totals = cartTotals(
       [{ id: 'p', productId: product.id, quantity: 1, extraXl: false, options: [] }],
       catalog,
@@ -114,6 +121,7 @@ export function MenuScreen() {
         art={<ProductPhoto productId={product.id} variant="cover" />}
         extra={
           <>
+            {why ? <span className="suggestion-why">{t(why)}</span> : null}
             <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
             <DietaryNotice
               issue={dietaryIssue(productLine(product.id), catalog.byId, state.dietaryFilters)}
@@ -184,7 +192,7 @@ export function MenuScreen() {
       <AfterAddSuggestion variant="kiosk" />
       <AffinitySuggestions renderProduct={tile} showProduct={!forYouActive} />
       <div className="k-grid" ref={sectionRef}>
-        {products.map(tile)}
+        {products.map((product) => tile(product))}
         {active === POPULAR_CATEGORY_ID || forYouActive ? (
           <ProductTile
             name={t('menu.composeTile')}

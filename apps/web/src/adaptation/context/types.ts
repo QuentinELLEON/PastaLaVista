@@ -67,6 +67,11 @@ export function toFacts(context: Context): Facts {
     draftProblem: context.draftProblem,
     proteinAffinity: context.user.affinities.value.some((affinity) => affinity.protein),
     nutritionExplicit: context.user.nutrition.source === 'explicit',
+    nutritionDisplay: context.user.nutrition.value,
+    // Tendance végé ou viande déduite (D4) : elle oriente les suggestions, jamais un filtre
+    foodTendency:
+      context.user.affinities.value.find((affinity) => affinity.tendency !== null)?.tendency ??
+      'none',
     nutritionControlsDismissed: context.nutritionControlsDismissed,
     dietaryFiltersUsed: context.dietaryFiltersUsed,
     glutenFreeChosen: context.glutenFreeChosen,

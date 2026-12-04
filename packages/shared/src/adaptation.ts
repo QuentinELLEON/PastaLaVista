@@ -40,6 +40,18 @@ export interface UiConfig {
     nutritionControls: boolean;
     /** Panneau des filtres alimentaires en tête ; sinon, un simple accès « Allergènes » (L32). */
     dietaryControls: boolean;
+    /**
+     * Stratégies de suggestion actives (L35), une par facette du modèle utilisateur. Chaque
+     * drapeau n'a qu'une règle propriétaire ; les stratégies se composent dans le moteur de
+     * suggestions, selon l'ordre de priorité de sa configuration.
+     */
+    suggestUsual: boolean;
+    suggestProtein: boolean;
+    suggestGuided: boolean;
+    suggestGroup: boolean;
+    suggestTendency: boolean;
+    /** Réservé au parcours pressé (#23) : aucune règle ne l'active encore. */
+    suggestHurried: boolean;
   };
   presentation: {
     density: 'standard' | 'comfortable';
@@ -80,6 +92,8 @@ export const FACT_NAMES = [
   'nutritionControlsDismissed',
   'dietaryFiltersUsed',
   'glutenFreeChosen',
+  'nutritionDisplay',
+  'foodTendency',
 ] as const;
 export type FactName = (typeof FACT_NAMES)[number];
 
@@ -119,6 +133,12 @@ const contentShape = {
   groupOffer: z.enum(OFFER_IDS).nullable(),
   nutritionControls: z.boolean(),
   dietaryControls: z.boolean(),
+  suggestUsual: z.boolean(),
+  suggestProtein: z.boolean(),
+  suggestGuided: z.boolean(),
+  suggestGroup: z.boolean(),
+  suggestTendency: z.boolean(),
+  suggestHurried: z.boolean(),
 };
 const presentationShape = {
   density: z.enum(['standard', 'comfortable']),

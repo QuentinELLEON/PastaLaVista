@@ -166,11 +166,12 @@ interface SuggestionEngine {
 interface Suggestion {
   id: string;
   placement: 'for-you' | 'after-add' | 'checkout';
-  kind: 'product' | 'drink' | 'dessert' | 'protein' | 'offer';
+  kind: 'product' | 'drink' | 'dessert' | 'topping' | 'offer';
   products: ProductDto[];
   offerId: OfferId | null; // offre duo
   reason: SuggestionReason; // popular, discovery, affinity, complementary-drink…
   ruleId: string; // règle de suggestion source (SG-…), affichée dans le panneau de développement
+  strategy: SuggestionStrategyId; // standard, habitué, guidé, groupe, protéines, tendance, pressé (L35)
 }
 ```
 
@@ -190,13 +191,17 @@ flowchart TD
 
 Depuis L34, le moteur est **unique** : chaque emplacement (`for-you`, `after-add`, `checkout`) lui demande ses suggestions par `ui/hooks/useSuggestions`, sur la borne comme sur le smartphone. Les candidats viennent des règles de suggestion, exprimées en données dans `adaptation/rules/suggestions.data.ts` (emplacement, source, nombre maximal, mode, type déjà au panier) ; les plafonds par emplacement sont dans `thresholds.config.ts`. L'affinité et l'offre duo sont des sources comme les autres.
 
-| Contexte | Candidat privilégié |
+Depuis L35, les règles de suggestion sont regroupées en **stratégies**, une par facette du modèle utilisateur. Une règle d'adaptation (`RU-suggest-*`) active chaque stratégie en écrivant un drapeau de la UiConfig (`suggestUsual`, `suggestGuided`...) ; le moteur lit les règles des stratégies actives, de la plus prioritaire à la moins prioritaire, la stratégie standard toujours en dernier. Le plafond d'un emplacement est le plus bas des stratégies actives. Détail par profil : [A20](02-adaptations.md#a20--suggestions-adaptées-au-profil-l35).
+
+| Stratégie | Candidat privilégié |
 |---|---|
-| Standard | Boisson |
-| Habitué | Favori ou complément habituel |
-| Pressé | Au plus une suggestion, en un appui |
-| Protéines ou guidé | Supplément protéiné sur la dernière assiette |
-| Accompagné | Offre duo, **à la place** d'une autre suggestion |
+| Standard | Populaires, boisson, sinon dessert |
+| Habitué | Ses plats déjà commandés, son ajout habituel |
+| Pressé | Au plus une suggestion, en un appui (réservée à #23) |
+| Guidé | Plats emblématiques expliqués, un seul choix, rien au paiement |
+| Protéines | Compositions, garniture et dessert les plus protéinés |
+| Tendance | Compositions et garniture de la même tendance |
+| Accompagné | De quoi varier, une boisson pour chacun, offre duo **à la place** d'une autre suggestion |
 
 Les filtres obligatoires s'appliquent **avant** tout classement, y compris pour une future version à base d'IA.
 

@@ -5,3 +5,10 @@
 .suggestion-offer__grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* Pourquoi une tuile « Pour vous » est là : texte, pas seulement une couleur */
+.suggestion-why {
+  display: block;
+  color: var(--green);
+  font-weight: 800;
+  font-size: 0.85em;
+}

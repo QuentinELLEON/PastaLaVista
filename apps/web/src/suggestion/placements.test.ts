@@ -133,7 +133,7 @@ describe('après l’ajout d’un plat (L34)', () => {
   it('vise le plat ajouté pour la garniture protéinée', () => {
     const cart = [line('first', 'pasta-penne'), line('added', 'comp-classique')];
     const [protein] = suggest('after-add', cart, { mode: 'need-based', targetLineId: 'first' });
-    expect(protein).toMatchObject({ kind: 'protein', targetLineId: 'first' });
+    expect(protein).toMatchObject({ kind: 'topping', targetLineId: 'first' });
   });
 
   it('un refus dans la session ne revient pas, ni ici ni avant de payer', () => {
@@ -149,7 +149,7 @@ describe('après l’ajout d’un plat (L34)', () => {
 describe('avant de payer (L34)', () => {
   it('l’offre duo passe avant toute autre suggestion et la remplace', () => {
     const cart = [line('a', 'comp-classique'), line('b', 'comp-veggie')];
-    const offers = suggest('checkout', cart, { groupOffer: 'duo' });
+    const offers = suggest('checkout', cart, { groupOffer: 'duo', strategies: new Set(['group']) });
     expect(offers).toHaveLength(1);
     expect(offers[0]).toMatchObject({ kind: 'offer', offerId: 'duo', ruleId: 'SG-checkout-group' });
   });

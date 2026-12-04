@@ -58,8 +58,8 @@ describe('offre duo à la borne', () => {
     await press(/La Classique/);
     await press(/La Veggie/);
     if (drinks) {
-      // La première boisson vient de la suggestion « après l'ajout » du plat (L34)
-      const afterAdd = await screen.findByRole('region', { name: 'Une boisson avec ça ?' });
+      // La première boisson vient de la suggestion « après l'ajout » : à deux plats, une pour chacun (L35)
+      const afterAdd = await screen.findByRole('region', { name: 'Une boisson pour chacun ?' });
       fireEvent.click(within(afterAdd).getByRole('button', { name: /^Eau/ }));
       await press('Boissons');
       await press(/Jus d’orange/);
@@ -72,7 +72,7 @@ describe('offre duo à la borne', () => {
     await orderForTwo(true);
     expect(offerCard()).not.toBeNull();
     // L'offre remplace la suggestion de boisson, elle ne s'ajoute pas
-    expect(screen.queryByRole('region', { name: 'Une boisson avec ça ?' })).toBeNull();
+    expect(screen.queryByRole('region', { name: /Une boisson/ })).toBeNull();
     expect(within(payDock()).getByText(/23,00/)).not.toBeNull();
 
     await press('Profiter de l’offre');

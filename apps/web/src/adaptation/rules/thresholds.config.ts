@@ -75,9 +75,9 @@ export const THRESHOLDS = {
   /**
    * Suggestions (L34) : l'onglet « Pour vous » tient une rangée de tuiles (3 populaires et une
    * découverte, ou une affinité à la place d'un doublon) ; les autres emplacements suivent les
-   * guides de bornes : au plus 3 cartes.
+   * guides de bornes : au plus 3 cartes. Un client guidé voit 3 plats emblématiques (L35).
    */
-  suggestions: { forYouMax: 4, afterAddMax: 3, checkoutMax: 3 },
+  suggestions: { forYouMax: 4, afterAddMax: 3, checkoutMax: 3, guidedForYouMax: 3 },
   transitionMs: 300,
 } as const;
 

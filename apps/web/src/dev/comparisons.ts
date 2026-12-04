@@ -41,7 +41,8 @@ export const COMPARISONS: readonly Comparison[] = [
   {
     id: 'connected',
     title: '3.1 Standard / connecté',
-    where: 'Accueil : habituelle et favoris. Paiement : carte enregistrée.',
+    where:
+      'Accueil : habituelle et favoris. « Pour vous » : ses plats déjà commandés. Paiement : carte enregistrée.',
     accountId: 'cust-jeremy',
   },
   {
@@ -53,13 +54,15 @@ export const COMPARISONS: readonly Comparison[] = [
   {
     id: 'protein',
     title: '3.3 Standard / protéines',
-    where: 'Menu trié, grammes affichés. Paiement : supplément protéiné.',
+    where:
+      'Menu trié, grammes affichés. « Pour vous » : compositions les plus protéinées. Après un plat : poulet.',
     session: { proteinMode: true, nutritionChoice: true },
   },
   {
     id: 'guided',
     title: '3.4 Standard / guidé',
-    where: 'Composition : lignes larges et vérification. Paiement : « Où payer ».',
+    where:
+      '« Pour vous » : trois plats expliqués. Composition : lignes larges. Paiement : « Où payer », sans suggestion.',
     session: { helpAnswer: 'accepted' },
     difficulties: true,
   },
@@ -73,7 +76,8 @@ export const COMPARISONS: readonly Comparison[] = [
   {
     id: 'party',
     title: '3.6 Seul / accompagné',
-    where: 'Paiement : offre duo à la place de la boisson. En vrai, deux plats suffisent (L33).',
+    where:
+      '« Pour vous » : de quoi varier. Paiement : offre duo à la place de la boisson. En vrai, deux plats suffisent (L33).',
     party: 'accompanied',
   },
 ];

@@ -46,6 +46,7 @@ flowchart TD
 | Besoin | Commander | Retrouver ses plats |
 | Accueil | Accroche, mode de consommation | « Bonjour Jérémy », habituelle, favoris |
 | Paiement | Choix du moyen | Carte enregistrée par défaut |
+| Suggestions (A20) | Populaires, boisson après un plat | Ses plats « Déjà commandé » en tête ; « Comme d'habitude ? » propose son parmesan |
 | KLM, même plat | 13 appuis, 26,35 s | 2 appuis et 1 scan, 5,30 s |
 | Montrable | Oui | Oui |
 
@@ -71,7 +72,7 @@ KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypoth
 | Choix | Nom, photo, prix | Protéines en tête, kcal |
 | Tri | Ordre du menu | Par protéines |
 | Panier | Prix | Prix, protéines, kcal |
-| Suggestion | Boisson | Supplément protéiné |
+| Suggestions (A20) | Populaires, boisson | Compositions les plus protéinées, poulet après un plat, yaourt grec avant de payer |
 | Montrable | Oui | Oui |
 
 ### 3.4 Standard et guidé
@@ -83,6 +84,7 @@ KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypoth
 | Présentation | Tuiles | Lignes larges |
 | Dialogue | Libre | Pas à pas avec vérification |
 | Paiement | Standard | « Où payer » illustré |
+| Suggestions (A20) | 4 tuiles, une suggestion à chaque moment | 3 plats emblématiques expliqués, un seul choix après un plat, aucune au paiement |
 | Inactivité | 60 s | 120 s |
 | Montrable | Oui | Oui, par le panneau de debug ; la détection a la limite E1 |
 
@@ -101,6 +103,7 @@ KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypoth
 |---|---|---|
 | Besoin | Un repas | Commander à deux |
 | Offre | Habituelle | Duo à −10 % |
+| Suggestions (A20) | Populaires, une boisson | De quoi varier, une boisson pour chacun |
 | Formulation | — | Neutre, ignorable |
 | Montrable | Oui | Oui (bouton ou simulateur ; webcam non essayée en réel) |
 
