@@ -100,7 +100,10 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
 
   it('signale et confirme l’ajout puis le paiement d’un plat exclu repris du téléphone', async () => {
     const phone = openApp('/m/menu');
-    const dish = await screen.findByRole('button', { name: '+ La Classique' });
+    await screen.findByRole('button', { name: '+ La Classique' });
+    // « Pour vous » ne suggère jamais un plat exclu (D9) : il reste signalé dans sa rubrique
+    fireEvent.click(screen.getByRole('button', { name: 'Populaires' }));
+    const dish = screen.getByRole('button', { name: '+ La Classique' });
     avoidGluten();
     expect(screen.getAllByText('Contient un allergène évité').length).toBeGreaterThan(0);
     fireEvent.click(dish);

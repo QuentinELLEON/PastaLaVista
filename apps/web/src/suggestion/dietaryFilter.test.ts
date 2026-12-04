@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '../domain/catalog/catalog';
 import { PRODUCTS, CATEGORIES } from '../../test/catalogFixture';
+import { SUGGESTION_POLICY } from '../adaptation/rules/suggestions.data';
 import { dietarySuggestionFilter } from './dietaryFilter';
 import { suggestionEngine } from './engine';
 
@@ -24,6 +25,8 @@ describe('filtre obligatoire des suggestions du panier', () => {
     const cart = [{ id: 'a', productId: 'pasta-penne', quantity: 1, extraXl: false, options: [] }];
     for (const mode of ['generic', 'single', 'need-based'] as const) {
       const offers = suggestionEngine.suggest({
+        placement: 'checkout',
+        policy: SUGGESTION_POLICY,
         mode,
         catalog,
         cart,

@@ -2,24 +2,29 @@ import type { ReactNode } from 'react';
 import type { ProductDto } from '@pastalavista/shared';
 import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
-import { suggestAffinityProduct } from '../../suggestion/affinity';
 import { dietaryIssue, productLine } from '../../domain/catalog/dietary';
+import { useSuggestions } from '../hooks/useSuggestions';
 import { Button } from './Button';
 
+/**
+ * Bloc « Dans le même esprit » des autres rubriques. Son produit vient du moteur de suggestions
+ * (règle d'affinité de l'onglet « Pour vous ») ; sur l'onglet lui-même, il y figure déjà.
+ */
 export function AffinitySuggestions({
   renderProduct,
+  showProduct = true,
 }: {
   renderProduct: (product: ProductDto) => ReactNode;
+  showProduct?: boolean;
 }) {
   const { state, dispatch, t } = useSession();
   const catalog = useCatalog();
+  const forYou = useSuggestions('for-you', {
+    enabled: state.affinity !== null && showProduct,
+    reason: 'affinity',
+  });
   if (!state.affinity) return null;
-  const suggestion = suggestAffinityProduct(
-    state.affinity,
-    catalog,
-    state.cart,
-    state.dietaryFilters,
-  );
+  const suggestion = forYou[0]?.products[0];
   const offerProtein =
     state.affinity.protein &&
     !state.proteinMode &&

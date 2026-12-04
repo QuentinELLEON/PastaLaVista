@@ -19,6 +19,8 @@ import { useCartActions } from '../../hooks/useCartActions';
 import { dietaryIssue, productLine } from '../../../domain/catalog/dietary';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { AffinitySuggestions } from '../../shared/AffinitySuggestions';
+import { AfterAddSuggestion } from '../../shared/AfterAddSuggestion';
+import { FOR_YOU_TAB_ID, useSuggestions } from '../../hooks/useSuggestions';
 import { useAffinityStepBoundary } from '../../hooks/AffinityObservation';
 import { sortByProtein } from '../../../suggestion/affinity';
 import { ProductPhoto } from '../../shared/ProductPhoto';
@@ -203,10 +205,15 @@ export function PhoneMenu() {
   const { state, t } = useSession();
   const catalog = useCatalog();
   const navigate = useNavigate();
-  const [active, setActive] = useState(POPULAR_CATEGORY_ID);
+  // Même onglet d'arrivée que sur la borne : « Pour vous » (L34)
+  const [active, setActive] = useState(FOR_YOU_TAB_ID);
+  const forYouActive = active === FOR_YOU_TAB_ID;
+  const forYou = useSuggestions('for-you', { enabled: forYouActive });
   const count = cartItemCount(state.cart);
   const categories = menuCategories(catalog);
-  const choices = productsOfCategory(catalog, active);
+  const choices = forYouActive
+    ? forYou.flatMap((suggestion) => suggestion.products)
+    : productsOfCategory(catalog, active);
   const products = state.proteinMode ? sortByProtein(choices, catalog) : choices;
   const sectionRef = useSectionSensing(`menu:${active}`);
   useAffinityStepBoundary(`menu:${active}`);
@@ -231,6 +238,14 @@ export function PhoneMenu() {
       }
     >
       <div className="chips" style={{ padding: 0 }} role="group" aria-label={t('menu.categories')}>
+        <button
+          type="button"
+          className="chip"
+          aria-pressed={forYouActive}
+          onClick={() => setActive(FOR_YOU_TAB_ID)}
+        >
+          {t('forYou.title')}
+        </button>
         {categories.map((category) =>
           // Comme sur la borne, « Composer » ouvre la composition au lieu d'une liste
           category.id === COMPOSE_CATEGORY_ID ? (
@@ -255,7 +270,11 @@ export function PhoneMenu() {
           ),
         )}
       </div>
-      <AffinitySuggestions renderProduct={(product) => <ProductRow product={product} />} />
+      <AfterAddSuggestion variant="phone" />
+      <AffinitySuggestions
+        renderProduct={(product) => <ProductRow product={product} />}
+        showProduct={!forYouActive}
+      />
       <div className="p-list" ref={sectionRef}>
         {products.map((product) => (
           <ProductRow key={product.id} product={product} />

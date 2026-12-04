@@ -1,31 +1,24 @@
-import type { OrderLine, ProductDto } from '@pastalavista/shared';
+import type { ProductDto } from '@pastalavista/shared';
 import { cartTotals } from '../domain/cart/cart';
 import type { Catalog } from '../domain/catalog/catalog';
-import { dietaryIssue, productLine } from '../domain/catalog/dietary';
 import type { ProductAffinity } from '../shared/affinities';
-import type { DietaryFilters } from '../shared/dietary';
 import { foodTendency } from '../usermodel/detectors/affinity';
 
-export function suggestAffinityProduct(
-  affinity: ProductAffinity,
-  catalog: Catalog,
-  cart: readonly OrderLine[],
-  filters: DietaryFilters,
-): ProductDto | undefined {
-  const chosen = new Set(cart.map((line) => line.productId));
-  const eligible = catalog.products.filter(
+/**
+ * Produits dans l'esprit d'une affinité observée, du plus proche au moins proche. Les filtres
+ * alimentaires et le panier sont appliqués ensuite par le moteur, avant tout classement.
+ */
+export function affinityMatches(affinity: ProductAffinity, catalog: Catalog): ProductDto[] {
+  const matching = catalog.products.filter(
     (product) =>
       (product.kind === 'composition' || product.kind === 'drink' || product.kind === 'dessert') &&
       product.id !== affinity.targetId &&
-      !chosen.has(product.id) &&
-      !dietaryIssue(productLine(product.id), catalog.byId, filters),
+      (affinity.tendency
+        ? product.kind === 'composition' &&
+          foodTendency(product, catalog.byId) === affinity.tendency
+        : affinity.categoryId !== null && product.categoryId === affinity.categoryId),
   );
-  const matching = eligible.filter((product) =>
-    affinity.tendency
-      ? product.kind === 'composition' && foodTendency(product, catalog.byId) === affinity.tendency
-      : affinity.categoryId !== null && product.categoryId === affinity.categoryId,
-  );
-  return affinity.protein ? sortByProtein(matching, catalog)[0] : matching[0];
+  return affinity.protein ? sortByProtein(matching, catalog) : matching;
 }
 
 export function sortByProtein(

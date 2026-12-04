@@ -72,6 +72,12 @@ export const THRESHOLDS = {
    * de nouveau inconnu quand il n'en reste qu'un. Seuils distincts pour pouvoir élargir l'écart.
    */
   partyFromCart: { enterDishes: 2, exitDishes: 1 },
+  /**
+   * Suggestions (L34) : l'onglet « Pour vous » tient une rangée de tuiles (3 populaires et une
+   * découverte, ou une affinité à la place d'un doublon) ; les autres emplacements suivent les
+   * guides de bornes : au plus 3 cartes.
+   */
+  suggestions: { forYouMax: 4, afterAddMax: 3, checkoutMax: 3 },
   transitionMs: 300,
 } as const;
 

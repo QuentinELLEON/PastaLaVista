@@ -1,21 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PaymentMethod } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartTotals, describeLine, isLineAvailable } from '../../../domain/cart/cart';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
-import { formatPrice, formatSurcharge } from '../../../shared/format';
+import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
-import { engineForProteinMode } from '../../../suggestion/protein';
-import { dietarySuggestionFilter } from '../../../suggestion/dietaryFilter';
 import { offerStep } from '../../../suggestion/offer';
-import { useCartActions } from '../../hooks/useCartActions';
+import { useSuggestions } from '../../hooks/useSuggestions';
 import { useOrderTotals } from '../../hooks/useOrderTotals';
 import { DuoOfferCard } from '../DuoOfferCard';
 import { EmptyPayCart, RestartOrder } from '../PayStates';
 import { RevealedAlert } from '../../shared/RevealedAlert';
+import { SuggestionOffer, isStepSuggestion } from '../../shared/SuggestionOffer';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
 import { DietaryNotice } from '../../shared/DietaryNotice';
@@ -53,7 +52,6 @@ export function PayScreen() {
   const navigate = useNavigate();
   const location = useLocation();
   const origin = readReturnState(location.state);
-  const { addProduct } = useCartActions();
   const checkout = useCheckout();
   const [method, setMethod] = useState<PaymentMethod>('card');
   const [useOtherMethod, setUseOtherMethod] = useState(false);
@@ -73,13 +71,16 @@ export function PayScreen() {
     cart: state.cart,
     filters: state.dietaryFilters,
   });
-  const [offer] = engineForProteinMode(state.proteinMode, catalog).suggest({
+  // L'offre duo encore à proposer passe par le moteur, qui la fait passer avant tout le reste
+  const duoProposed = duo.view.status === 'proposed';
+  const [offer] = useSuggestions('checkout', {
     mode: state.proteinMode ? 'need-based' : express ? 'single' : config.content.upsell,
-    catalog,
-    cart: state.cart,
-    mandatoryFilters: [dietarySuggestionFilter(catalog, state.cart, state.dietaryFilters)],
-    stepClosed: duo.replacesSuggestion || (express && state.expressSuggestionUsed),
+    groupOffer: duoProposed ? config.content.groupOffer : null,
+    stepClosed:
+      (duo.replacesSuggestion && !duoProposed) || (express && state.expressSuggestionUsed),
   });
+  // Le récapitulatif prend le relais des compléments proposés au menu
+  useEffect(() => dispatch({ type: 'closeAfterAdd' }), [dispatch]);
   const retrieved = config.content.showRetrievedBanner && state.retrievedFromPhone && state.draft;
   const hasUnavailable = state.cart.some((line) => !isLineAvailable(line, catalog));
   // Rien à payer : ni suggestion ni moyen de paiement, seulement le chemin du retour
@@ -233,7 +234,7 @@ export function PayScreen() {
         label={t('nutrition.totalOrder')}
       />
 
-      {!emptyCart && duo.view.status !== 'hidden' ? (
+      {!emptyCart && duo.view.status !== 'hidden' && (!duoProposed || offer?.kind === 'offer') ? (
         <DuoOfferCard
           view={duo.view}
           discountCents={totals.discountCents ?? 0}
@@ -241,47 +242,14 @@ export function PayScreen() {
         />
       ) : null}
 
-      {!emptyCart && offer ? (
-        <section
-          aria-label={offer.kind === 'drink' ? t('pay.drinkTitle') : t('pay.needTitle')}
-          className="k-stack"
-        >
-          <h2 className="k-title" style={{ fontSize: 30 }}>
-            {offer.kind === 'drink' ? t('pay.drinkTitle') : t('pay.needTitle')}
-          </h2>
-          <div
-            className="k-grid"
-            style={{
-              gridTemplateColumns: `repeat(${Math.min(offer.products.length, 3)}, minmax(0, 1fr))`,
-            }}
-          >
-            {offer.products.map((product) => (
-              <button
-                key={product.id}
-                type="button"
-                className="k-mini"
-                onClick={() => {
-                  const consume = () => {
-                    if (express) dispatch({ type: 'consumeExpressSuggestion' });
-                  };
-                  if (offer.kind === 'drink') addProduct(product, consume);
-                  else {
-                    dispatch({
-                      type: 'addOption',
-                      lineId: offer.targetLineId,
-                      productId: product.id,
-                    });
-                    consume();
-                  }
-                }}
-              >
-                {product.name}
-                <small>{formatSurcharge(product.priceCents, state.language)}</small>
-                <NutritionBadge kcal={product.kcal} proteinG={product.proteinG} />
-              </button>
-            ))}
-          </div>
-        </section>
+      {!emptyCart && isStepSuggestion(offer) ? (
+        <SuggestionOffer
+          suggestion={offer}
+          variant="kiosk"
+          onPicked={() => {
+            if (express) dispatch({ type: 'consumeExpressSuggestion' });
+          }}
+        />
       ) : null}
 
       {emptyCart ? null : savedMode && savedCard ? (

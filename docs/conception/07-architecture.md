@@ -165,9 +165,12 @@ interface SuggestionEngine {
 
 interface Suggestion {
   id: string;
-  kind: 'drink' | 'protein' | 'duo' | 'favourite' | 'affinity';
-  productIds: string[];
-  reason: SuggestionReason; // traduit et affiché au client
+  placement: 'for-you' | 'after-add' | 'checkout';
+  kind: 'product' | 'drink' | 'dessert' | 'protein' | 'offer';
+  products: ProductDto[];
+  offerId: OfferId | null; // offre duo
+  reason: SuggestionReason; // popular, discovery, affinity, complementary-drink…
+  ruleId: string; // règle de suggestion source (SG-…), affichée dans le panneau de développement
 }
 ```
 
@@ -178,11 +181,14 @@ Le dispositif, l'état de la commande et l'accessibilité restent des entrées d
 ```mermaid
 flowchart TD
     C["1 · Candidats"] --> F1["2 · Filtres obligatoires<br/>allergènes et régime"]
-    F1 --> F2["3 · Filtres de bon sens<br/>déjà au panier, indisponible, ignoré"]
-    F2 --> R["4 · Classement selon les dimensions"]
-    R --> P["5 · Politique<br/>une par étape, aucune relance après refus"]
-    P --> A["6 · Affichage avec la raison"]
+    F1 --> F2["3 · Filtres de bon sens<br/>déjà au panier, indisponible, refusé"]
+    F2 --> L["4 · Plafond de chaque règle"]
+    L --> R["5 · Classement interchangeable"]
+    R --> P["6 · Politique de l'emplacement<br/>tuiles ou un seul bloc, offre en premier"]
+    P --> A["7 · Affichage avec la raison"]
 ```
+
+Depuis L34, le moteur est **unique** : chaque emplacement (`for-you`, `after-add`, `checkout`) lui demande ses suggestions par `ui/hooks/useSuggestions`, sur la borne comme sur le smartphone. Les candidats viennent des règles de suggestion, exprimées en données dans `adaptation/rules/suggestions.data.ts` (emplacement, source, nombre maximal, mode, type déjà au panier) ; les plafonds par emplacement sont dans `thresholds.config.ts`. L'affinité et l'offre duo sont des sources comme les autres.
 
 | Contexte | Candidat privilégié |
 |---|---|

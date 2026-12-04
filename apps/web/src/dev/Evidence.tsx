@@ -3,6 +3,8 @@ import { detectDevice, readDeviceSignals } from '../adaptation/context/deviceDet
 import { toFacts, type Context } from '../adaptation/context/types';
 import { useAdaptation } from '../adaptation/provider/AdaptationProvider';
 import { RULES } from '../adaptation/rules/rules.data';
+import { SUGGESTION_POLICY } from '../adaptation/rules/suggestions.data';
+import { useDisplayedSuggestions } from '../ui/hooks/suggestionLog';
 import { THRESHOLDS } from '../adaptation/rules/thresholds.config';
 import { computeGuidanceScore } from '../adaptation/context/guidance';
 import { medianActionRatio, type ActionDelay } from '../usermodel/detectors/actionTiming';
@@ -109,6 +111,39 @@ function ProfileControls({ context, firedRuleIds }: { context: Context; firedRul
   );
 }
 
+const PLACEMENT_LABELS = {
+  'for-you': 'Onglet « Pour vous »',
+  'after-add': 'Après l’ajout d’un plat',
+  checkout: 'Avant de payer',
+} as const;
+
+/** Suggestions à l'écran (L34) : où, quoi, et la règle de suggestion qui les a produites. */
+function DisplayedSuggestions() {
+  const displayed = useDisplayedSuggestions();
+  return (
+    <details>
+      <summary>Suggestions affichées ({displayed.length})</summary>
+      <ul>
+        {displayed.map((suggestion) => {
+          const rule = SUGGESTION_POLICY.rules.find(({ id }) => id === suggestion.ruleId);
+          return (
+            <li key={suggestion.id}>
+              <b>{PLACEMENT_LABELS[suggestion.placement]}</b> :{' '}
+              {suggestion.offerId
+                ? `offre ${suggestion.offerId}`
+                : suggestion.products.map(({ name }) => name).join(', ')}
+              <small>
+                raison {suggestion.reason} · {suggestion.ruleId}
+                {rule ? ` : ${rule.summary}` : ''}
+              </small>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
 function Ratios({ title, samples, windowSize, limit }: RatiosProps) {
@@ -182,6 +217,7 @@ export function Evidence() {
         <p>Rapport = délai observé / référence KLM et lecture de l’écran (hypothèses).</p>
       </details>
       <ProfileControls context={context} firedRuleIds={firedRuleIds} />
+      <DisplayedSuggestions />
       <details>
         <summary>Règles déclenchées ({fired.length})</summary>
         {standardPreview ? <p>Aperçu standard : règles « utilisateur » retirées.</p> : null}

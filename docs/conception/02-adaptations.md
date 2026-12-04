@@ -72,6 +72,7 @@ flowchart TD
 | A16 | Contraste élevé | Lire | Accessibilité | Présentation | Fait |
 | A17 | Assistant conversationnel | Choisir selon un besoin | Accompagnement, dispositif | Dialogue | Fait sur smartphone (à règles) |
 | A18 | Commandes nutrition et filtres selon le profil | Ne voir que ce qui sert | Nutrition, contraintes | Contenu, présentation | Fait (L32) |
+| A19 | Onglet « Pour vous » et suggestions à chaque moment | Voir tout de suite ce qui lui va | Toutes (via le moteur de suggestions) | Contenu, dialogue | Fait (L34) ; stratégies par profil en L35 |
 
 ## 4. Fiches
 
@@ -156,7 +157,7 @@ Voir [05](05-alimentation.md).
 ### A11 — Suggestions selon les affinités
 
 - **Déclencheur :** au moins deux signaux concordants dans la session (voir [03](03-detection.md)).
-- **Adaptation :** mise en avant discrète de produits proches, ou de plats végétariens ou à base de viande selon la tendance observée (D4), avec un bouton « Ignorer ».
+- **Adaptation :** mise en avant discrète de produits proches, ou de plats végétariens ou à base de viande selon la tendance observée (D4) : première tuile de l'onglet « Pour vous » (A19) et bloc « Dans le même esprit » dans les autres rubriques, avec un bouton « Ignorer ». Le produit vient du moteur de suggestions (règle `SG-for-you-affinity`).
 - **Limites :** jamais halal, allergies, gluten ni lactose ; aucun produit masqué ; aucune étiquette sur la personne ; effacé en fin de session.
 - **Pourquoi :** aider à trouver sans interroger, tout en laissant le menu entier.
 
@@ -211,6 +212,24 @@ Retour du 02/12/2026 : des commandes montrées à tous sont des fonctionnalités
 - **Preuve :** le panneau de développement (section « Commandes nutrition et filtres ») dit pour chacune si elle est visible et quelle règle en décide.
 - **Pourquoi :** la machine s'adapte à son client au lieu de montrer à chacun toutes ses options.
 
+### A19 — Onglet « Pour vous » et suggestions à chaque moment (L34)
+
+Retour du 02/12/2026 : « Aucune suggestion, le tab n'est même pas présent. » Les suggestions sont le lieu principal de l'adaptation ; elles doivent se voir dès le premier écran de choix.
+
+| Emplacement | Où | IHM standard (aucun signal) | Plafond |
+|---|---|---|---|
+| `for-you` | Premier onglet du rail de la borne et des rubriques du smartphone, ouvert à l'arrivée sur le menu | 3 compositions populaires et une découverte (dessert, sinon formule) ; l'affinité observée passe en tête | 4 tuiles |
+| `after-add` | Sous le titre du menu, juste après l'ajout d'un plat (« Pour accompagner : … ») | Une boisson si le panier n'en a pas, sinon un dessert ; une garniture protéinée pour le client en mode protéines ou guidé | 3 cartes |
+| `checkout` | Récapitulatif avant paiement (borne) ou avant le QR code (smartphone) | Boisson, sinon dessert ; l'offre duo (borne) remplace toute autre suggestion | 3 cartes |
+
+- **Un seul moteur :** les trois emplacements, l'affinité (A11) et l'offre duo (A12) passent par `suggestion/` : candidats des règles de l'emplacement, filtres obligatoires (D9), produits déjà au panier et refus de la session, plafond de chaque règle, classement interchangeable, politique de l'emplacement. Règles et plafonds sont des données (`adaptation/rules/suggestions.data.ts`, `thresholds.config.ts`).
+- **Présentation :** dans le flux, jamais de fenêtre bloquante ; un appui pour ajouter, « Non merci » de même taille pour refuser ; apparition en 300 ms, sans animation si le client réduit les mouvements. Aucune mention du profil déduit (D4).
+- **Refus :** « Non merci » vaut pour toute la session : ce type de suggestion (boisson, dessert, garniture) ne revient ni après un autre plat ni avant de payer. L'onglet « Pour vous » reste une rubrique ; un refus ne le vide pas.
+- **Retour au standard :** les autres rubriques restent à un appui ; sans signal, l'onglet montre les populaires, comme un menu sans adaptation.
+- **Preuve :** le panneau de développement (section « Suggestions affichées ») liste chaque suggestion à l'écran, son emplacement, sa raison et la règle qui l'a produite.
+- **Limites :** l'axe Environnement (heure, météo, affluence) est hors périmètre ; les stratégies propres à chaque profil arrivent avec L35 ; le parcours pressé (#23) n'est pas modifié, sauf qu'un plat ajouté depuis « Pour vous » y mène au paiement comme depuis « Populaires ».
+- **Pourquoi :** le client voit immédiatement des propositions qui lui correspondent, et le jury voit à quoi chacune tient.
+
 ## 5. Matrice d'adaptation résumée
 
 | Variable de contexte | Contenu | Présentation | Dialogue | Transition |
@@ -223,7 +242,8 @@ Retour du 02/12/2026 : des commandes montrées à tous sont des fonctionnalités
 | Contrainte alimentaire | Allergènes, produits signalés | Badge texte et icône | Confirmation si conflit | Immédiate, sur choix |
 | Intérêt nutritionnel (affinité protéines, guidé hors français, choix dans l'aide) | Interrupteur kcal et mode protéines en tête | Message « Affiché d'après vos choix » | « Masquer » | 300 ms, annoncée |
 | Filtres déjà utilisés ou pâtes sans gluten choisies | Panneau des filtres en tête (sinon accès « Allergènes ») | Panneau au lieu d'un lien | Aucun filtre coché à la place du client | Immédiate |
-| Affinité détectée | Produits proches | Section « Pour vous » | « Ignorer » | À la frontière d'étape |
+| Affinité détectée | Produits proches | Première tuile de « Pour vous », bloc « Dans le même esprit » ailleurs | « Ignorer » | À la frontière d'étape |
+| Plat ajouté | Boisson, sinon dessert (garniture en mode protéines) | Bandeau sous le titre du menu | « Non merci », valable toute la session | Immédiate, 300 ms |
 | Groupe = accompagné | Offre duo à −10 % | Bandeau discret | Une seule proposition | Après 3 s stables (hypothèse), à la frontière d'étape |
 | Dispositif = smartphone | Récapitulatif court, QR | Une colonne | Pas de paiement | À l'ouverture |
 | Commande à reprendre | Commande en cours | Bandeau | Valider ou modifier | À la réception du jeton |
@@ -236,7 +256,8 @@ Retour du 02/12/2026 : des commandes montrées à tous sont des fonctionnalités
 | Habitué + pressé | Habituelle en un geste |
 | Invité + pressé | Parcours court avec les populaires |
 | Pressé + accompagné | La règle « une seule suggestion » s'applique : l'offre duo la remplace, elle ne s'ajoute pas |
-| Allergène évité + toute suggestion | Le produit exclu n'apparaît dans aucune suggestion ni offre |
+| Allergène évité + toute suggestion | Le produit exclu n'apparaît dans aucune suggestion ni offre, ni dans « Pour vous » ; il reste signalé dans sa rubrique |
+| Boisson refusée après un plat + paiement | Aucune boisson proposée avant de payer ; un dessert à la place |
 | Guidé + russe + protéines | Parcours d'Alexovitch |
 | Russe, lent, sans erreur | Pas d'offre d'aide (score 0,5) ; bouton « ? » disponible |
 | Russe, lent, 1 retour ou tap raté | Offre d'aide (score 0,6) |

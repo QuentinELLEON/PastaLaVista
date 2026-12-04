@@ -58,8 +58,10 @@ describe('offre duo à la borne', () => {
     await press(/La Classique/);
     await press(/La Veggie/);
     if (drinks) {
+      // La première boisson vient de la suggestion « après l'ajout » du plat (L34)
+      const afterAdd = await screen.findByRole('region', { name: 'Une boisson avec ça ?' });
+      fireEvent.click(within(afterAdd).getByRole('button', { name: /^Eau/ }));
       await press('Boissons');
-      await press(/^Eau/);
       await press(/Jus d’orange/);
     }
     await press('Payer');

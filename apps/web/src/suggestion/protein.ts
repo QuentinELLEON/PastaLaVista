@@ -1,19 +1,18 @@
 import type { Catalog } from '../domain/catalog/catalog';
 import { createSuggestionEngine, suggestionEngine } from './engine';
-import type { SuggestionEngine } from './types';
+import type { SuggestionCandidate, SuggestionEngine } from './types';
+
+// L'offre décidée par les règles garde sa place ; les protéines passent devant le reste.
+const KIND_ORDER = (candidate: SuggestionCandidate) =>
+  candidate.kind === 'offer' ? 0 : candidate.kind === 'protein' ? 1 : 2;
 
 export function engineForProteinMode(enabled: boolean, catalog: Catalog): SuggestionEngine {
+  const grams = (candidate: SuggestionCandidate) =>
+    candidate.kind === 'protein' ? (catalog.byId.get(candidate.productId)?.proteinG ?? 0) : 0;
   return enabled
     ? createSuggestionEngine((eligible) =>
         eligible
-          .toSorted((a, b) => {
-            if (a.kind !== b.kind) return a.kind === 'protein' ? -1 : 1;
-            if (a.kind === 'drink') return 0;
-            return (
-              (catalog.byId.get(b.productId)?.proteinG ?? 0) -
-              (catalog.byId.get(a.productId)?.proteinG ?? 0)
-            );
-          })
+          .toSorted((a, b) => KIND_ORDER(a) - KIND_ORDER(b) || grams(b) - grams(a))
           .map((candidate) => candidate.productId),
       )
     : suggestionEngine;
