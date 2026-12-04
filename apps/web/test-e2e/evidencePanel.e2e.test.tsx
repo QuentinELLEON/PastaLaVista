@@ -77,8 +77,6 @@ describe('panneau de preuves et comparaisons', () => {
 
   async function menuWithOneDish() {
     await openPanel('/kiosk');
-    await press('Français');
-    await press('Continuer');
     await press('Sur place');
     await press(/La Classique/);
     await screen.findByText('Ma commande · 1 article');
@@ -137,6 +135,6 @@ describe('panneau de preuves et comparaisons', () => {
     expect(screen.getAllByText(/La Classique/).length).toBeGreaterThan(0);
 
     await play('3.7 Borne seule / smartphone vers borne', 'Avant');
-    await screen.findByRole('heading', { name: 'Choisissez votre langue' });
+    await screen.findByRole('heading', { name: 'Où mangez-vous ?' });
   });
 });

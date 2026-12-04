@@ -95,7 +95,7 @@ flowchart LR
 |---|---|
 | Modèle utilisateur | Dimensions indépendantes avec source, confiance et indices, en mémoire pour la session |
 | Adaptation | Moteur à règles statiques (19 règles), seuils en configuration, panneau de preuves et avant / après |
-| Habitué | Reconnaissance dès l'écran de langue, « Votre habituelle », favoris choisis et commandes passées, carte enregistrée |
+| Habitué | Reconnaissance dès l'écran d'attente, « Votre habituelle », favoris choisis et commandes passées, carte enregistrée |
 | Guidage | Score à partir de la lenteur, des retours, des taps ratés et de la langue ; offre d'aide ; mode guidé ; aide ciblée sur les erreurs |
 | Rythme | Proposition « Vous êtes pressé ? » et parcours raccourci, partiel ([#23](https://github.com/QuentinELLEON/PastaLaVista/issues/23)) |
 | Alimentation | kcal et protéines à la demande, mode protéines, allergènes, filtres, pâte sans gluten |

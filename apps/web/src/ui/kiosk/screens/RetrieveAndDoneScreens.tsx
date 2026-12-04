@@ -37,7 +37,7 @@ export function RetrieveScreen() {
 
   const restart = () => endSession();
   // Ouvert par erreur, l'écran doit pouvoir se quitter ; sans écran précédent : l'accueil
-  const goBack = () => (location.key === 'default' ? navigate(KIOSK_PATHS.home) : navigate(-1));
+  const goBack = () => (location.key === 'default' ? navigate(KIOSK_PATHS.start) : navigate(-1));
 
   return (
     <KioskLayout

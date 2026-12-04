@@ -43,8 +43,7 @@ function KioskRoutes() {
   return (
     <HelpTutorialProvider>
       <Routes>
-        <Route index element={gated(<LanguageScreen />)} />
-        <Route path="home" element={gated(<HomeScreen />)} />
+        <Route index element={gated(<HomeScreen />)} />
         <Route path="favorites" element={gated(<FavoritesScreen />)} />
         <Route path="language" element={gated(<LanguageScreen />)} />
         <Route path="concept" element={gated(<ConceptScreen />)} />

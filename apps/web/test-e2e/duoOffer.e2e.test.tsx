@@ -54,8 +54,6 @@ describe('offre duo à la borne', () => {
         <App />
       </BrowserRouter>,
     );
-    await press('Français');
-    await press('Continuer');
     await press('Vous êtes plusieurs ?');
     await press('Oui, plusieurs');
     await press('Sur place');

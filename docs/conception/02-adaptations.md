@@ -81,7 +81,7 @@ Chaque fiche donne la phrase **« Pourquoi »** à reprendre à l'oral.
 - **Déclencheur :** connexion au compte, puis au moins 3 commandes (hypothèse, règle RU1).
 - **Adaptation :** « Bonjour Jérémy », habituelle mise en avant, accès aux favoris.
 - **Retour :** le catalogue complet reste accessible ; la fin de session efface tout.
-- **Statut :** fait. Le QR de connexion est proposé dès l'écran de langue et reprend la langue du compte.
+- **Statut :** fait. Le QR de connexion est proposé dès l'écran d'attente et reprend la langue du compte.
 - **Pourquoi :** un habitué a déjà fait ses choix ; les lui redemander lui fait perdre du temps.
 
 ### A02 — Favoris et « commander à nouveau »

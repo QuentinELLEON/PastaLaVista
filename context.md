@@ -672,7 +672,7 @@ E1 and E2 are kept on purpose (D11: slowness alone never triggers help; waiting 
 
 ### 19.5 Corrections to earlier sections
 
-Sections 11.5 and 11.7 partly describe the design artefacts. In the application: `/kiosk` opens on the language choice and the home is `/kiosk/home`; favorites exist on both devices (`/kiosk/favorites`, `/m/favorites`), with dishes chosen by the customer and past orders; the kiosk "?" opens contextual help topics; product art is `ProductPhoto` with 22 licensed WebP photos. Screens were checked in headless Chrome on 2026-12-01 and 2026-12-02 (`docs/verification-visuelle.md`), not on a real kiosk or phone.
+Sections 11.5 and 11.7 partly describe the design artefacts. In the application: `/kiosk` is the attract and home screen (L28): FR/EN/RU flags that switch the language at once, the eat-in or takeaway choice and QR login; the concept follows the eat-in choice when the language is not French (RU3); `/kiosk/language` is only the mid-order language change from the top bar, and `/kiosk/home` no longer exists; favorites exist on both devices (`/kiosk/favorites`, `/m/favorites`), with dishes chosen by the customer and past orders; the kiosk "?" opens contextual help topics; product art is `ProductPhoto` with 22 licensed WebP photos. Screens were checked in headless Chrome on 2026-12-01 and 2026-12-02 (`docs/verification-visuelle.md`), not on a real kiosk or phone.
 
 ### 19.6 Team decisions (2026-11-30)
 

@@ -3,15 +3,9 @@ import type { Difficulty, DifficultyKind } from '../../usermodel/detectors/diffi
 
 /** Conditions qu'un élément inactif peut déclarer pour que l'aide les explique. */
 export type DisabledCondition =
-  | 'choose-pasta'
-  | 'choose-sauce'
-  | 'choose-language'
-  | 'language-unavailable'
-  | 'empty-cart'
-  | 'max-quantity';
+  'choose-pasta' | 'choose-sauce' | 'language-unavailable' | 'empty-cart' | 'max-quantity';
 
 export const EMPTY_CART = 'empty-cart' satisfies DisabledCondition;
-export const CHOOSE_LANGUAGE = 'choose-language' satisfies DisabledCondition;
 export const LANGUAGE_UNAVAILABLE = 'language-unavailable' satisfies DisabledCondition;
 
 /** Geste proposé avec le message ; toutes les aides se referment. */
@@ -48,7 +42,6 @@ export const TARGETED_HELP_RULES: readonly TargetedHelpRule[] = [
   },
   blocked('choose-pasta', 'targetedHelp.choosePasta'),
   blocked('choose-sauce', 'targetedHelp.chooseSauce'),
-  blocked('choose-language', 'targetedHelp.chooseLanguage'),
   blocked('language-unavailable', 'targetedHelp.languageUnavailable'),
   blocked('empty-cart', 'targetedHelp.emptyCart'),
   blocked('max-quantity', 'targetedHelp.maxQuantity'),

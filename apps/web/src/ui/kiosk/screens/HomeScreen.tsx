@@ -1,7 +1,8 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { describeLine } from '../../../domain/cart/cart';
 import { cartTotals } from '../../../domain/cart/cart';
+import { QUERY_PARAMS } from '../../../shared/constants';
 import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
 import { useSession } from '../../../state/SessionProvider';
@@ -19,9 +20,14 @@ import { PartyChoice } from '../PartyChoice';
 import { KioskLoginPanel } from '../KioskLoginPanel';
 import { useKioskLogin } from '../kioskHooks';
 import { KIOSK_PATHS } from '../kioskPaths';
+import { LanguageFlags } from '../LanguageFlags';
 import { returnStateFrom } from '../navigationState';
 
-/** Accueil. Même ossature pour tous : le bloc du haut devient « Votre habituelle » pour un habitué (RU1). */
+/**
+ * Premier écran de chaque commande : écran d'attente, langues en drapeaux, puis sur place ou à
+ * emporter (comme les bornes étudiées, sans écran de langue imposé). Même ossature pour tous :
+ * le bloc du haut devient « Votre habituelle » pour un habitué (RU1).
+ */
 export function HomeScreen() {
   useStepBoundary('home');
   const { state, dispatch, t } = useSession();
@@ -30,14 +36,21 @@ export function HomeScreen() {
   const navigate = useNavigate();
   const location = useLocation();
   const { addUsualOrder, startPlateFrom } = useCartActions();
-  const login = useKioskLogin(!state.customer);
+  // Ticket du téléphone scanné : la commande préparée est reprise directement
+  const hasTicket = new URLSearchParams(location.search).has(QUERY_PARAMS.token);
+  const login = useKioskLogin(!state.customer && !hasTicket);
   const usual = state.customer?.usualOrder;
   const inProgress = useInProgressOrder();
   const showUsual = config.content.showUsualFirst && usual;
 
   function chooseMode(mode: 'dine-in' | 'takeaway') {
     dispatch({ type: 'setMode', mode });
-    navigate('/kiosk/menu');
+    // Après le choix d'une langue non française, la borne présente le concept (règle RU3)
+    navigate(config.content.conceptIntro ? KIOSK_PATHS.concept : KIOSK_PATHS.menu);
+  }
+
+  if (hasTicket) {
+    return <Navigate to={KIOSK_PATHS.retrieve + location.search} replace />;
   }
 
   const usualLine = usual?.lines[0];
@@ -102,6 +115,7 @@ export function HomeScreen() {
       )}
 
       <section className="k-home" aria-label={t('mode.question')}>
+        <LanguageFlags />
         <h2 className="k-title" style={{ fontSize: 36 }}>
           {t('mode.question')}
         </h2>
