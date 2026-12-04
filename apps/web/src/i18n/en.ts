@@ -67,7 +67,6 @@ export const en: Dictionary = {
   'step.pay': 'Pay',
 
   'menu.categories': 'Categories',
-  'menu.empty': 'Coming soon',
   'menu.composeTile': 'Build my plate',
   'menu.composeHint': 'Pasta, sauce, toppings, extras',
 
@@ -268,7 +267,6 @@ export const en: Dictionary = {
   'favorites.orderCountOne': '{count} order',
   'favorites.orderCount': '{count} orders',
   'favorites.goHistory': 'See my past orders',
-  'menu.showPopular': 'See popular dishes',
   'chat.thinking': 'The assistant is looking for an answer…',
   'retrieve.searching': 'Looking for your order…',
   'home.loginLoading': 'Preparing the QR code…',
