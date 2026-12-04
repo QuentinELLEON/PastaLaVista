@@ -129,7 +129,22 @@ Comme les bornes étudiées ([benchmark](../benchmark-bornes.md)), la commande n
 - La langue choisie alimente le modèle utilisateur comme avant (source « explicite ») et le bonus de guidage D5.
 - En fin de session, la borne revient à l'écran d'attente, en français. Un client qui a seulement changé de langue puis est parti est aussi attendu par le délai d'inactivité.
 
-## 7. Cas limites
+## 7. Barre de commande pendant le choix (L29)
+
+Comme les bornes étudiées ([benchmark](../benchmark-bornes.md), section 3.2), la borne n'affiche plus le détail de la commande à tout instant.
+
+| Écran | Barre du bas |
+|---|---|
+| Menu | Barre compacte : « Ma commande · n articles », total, « Annuler », « Payer » |
+| Composition | Barre compacte : « Mon assiette », total de l'assiette, « Retour », « Suivant » |
+| Récapitulatif (`/kiosk/pay`) | Total à payer, « Retour », « Payer » ; au-dessus, la liste complète avec les quantités modifiables, le retrait et les suggestions de dernière minute (boisson, offre duo) |
+
+- La barre a la même hauteur sur tous ces écrans (`--k-dock`, 232 px au lieu de 392 px) : « Payer » reste au même endroit et la place libérée revient aux produits.
+- Un ajout se voit et s'entend : le compteur grossit brièvement (300 ms, rien avec la réduction des animations) et la zone `status` annonce le nouveau nombre d'articles.
+- La remise duo acceptée reste comprise dans le total de la barre ; son détail est au récapitulatif.
+- L'aide ciblée « Voir ma commande » affiche toujours le récapitulatif dans son encart.
+
+## 8. Cas limites
 
 | Cas | Comportement |
 |---|---|

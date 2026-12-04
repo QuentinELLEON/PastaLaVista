@@ -51,7 +51,7 @@ Documents liés : [axe-utilisateurs.md](axe-utilisateurs.md), [axe-dispositifs.m
 | Étapes | Choisir › Commander › Payer |
 | Rail à gauche | Catégories du menu (Composer, Populaires, Boissons, Desserts, Menus) ou étapes de composition (Pâtes, Sauce, Garnitures, Extras) |
 | Contenu | Grille de produits ou de choix |
-| Panier permanent | Lignes, total, « Annuler » et « Payer », toujours au même endroit |
+| Barre de commande | Nombre d'articles, total, « Annuler » et « Payer », toujours au même endroit ; le détail des lignes n'apparaît qu'au récapitulatif avant paiement |
 | Bande terminal | Rappel du lecteur de carte physique |
 
 Écrans standard : **Accueil** (où mangez-vous, QR code de connexion, langues), **Menu** (populaires + « Composer mon assiette »), **Composer** (choix pas à pas), **Paiement** (récapitulatif, suggestion de boisson, moyen de paiement).
@@ -203,7 +203,7 @@ Solution hybride : le client prépare sa commande sur son **smartphone** (en mob
 | Spécificités du dispositif | Personnel, mobile, petit écran, utilisé à une main, connexion variable | Public, fixe, grand écran tactile, lecteur de carte physique, caméra ou lecteur de QR |
 | Lieu et moment | N'importe où, avant l'arrivée | Dans le restaurant, au moment de finaliser |
 | Identification | Compte déjà connecté | QR code ou code de commande |
-| Disposition | Une colonne, un sujet par écran, bouton principal en bas | Ossature multi-zones : barre, étapes, rail, contenu, panier permanent, terminal |
+| Disposition | Une colonne, un sujet par écran, bouton principal en bas | Ossature multi-zones : barre, étapes, rail, contenu, barre de commande, terminal |
 | Zones tactiles | Au moins 44 px, adaptées au pouce | Au moins 72 px, jusqu'à 110 px pour les boutons principaux |
 | Densité d'information | Faible | Plus élevée mais structurée |
 | Saisie | Clavier, chatbot | Tactile, scan, saisie du code en secours |
@@ -221,7 +221,7 @@ Solution hybride : le client prépare sa commande sur son **smartphone** (en mob
 | Menu | Fort : pas de rail ni de grille à 2 colonnes | Liste en une colonne |
 | Composer | Moyen : rail d'étapes remplacé | Étapes une par une, une colonne |
 | Paiement | **Supprimé** sur smartphone | Écran « Votre commande est prête » avec QR code et code PL-4821 |
-| Panier permanent | Remplacé | Récapitulatif court, bouton principal en bas |
+| Barre de commande | Remplacée | Récapitulatif court, bouton principal en bas |
 | (nouveau) | Chatbot | Écran de chat avec carte de suggestion |
 | (nouveau, borne) | Commande retrouvée | Écran de la borne après scan du QR code |
 

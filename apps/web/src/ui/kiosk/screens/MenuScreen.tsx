@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { OFFERS, type ProductDto } from '@pastalavista/shared';
+import type { ProductDto } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
-import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
+import { cartItemCount, cartTotals } from '../../../domain/cart/cart';
 import {
   COMPOSE_CATEGORY_ID,
   DRINKS_CATEGORY_ID,
@@ -41,49 +41,22 @@ const ICON_BY_CATEGORY = {
   'cat-menus': 'menus',
 } as const;
 
-/** Barre de panier commune au menu (permanente, mêmes boutons au même endroit). */
+/**
+ * Barre compacte du menu : nombre d'articles et total, remise acceptée comprise. Le détail des
+ * lignes n'est montré qu'au récapitulatif avant paiement (L29).
+ */
 export function useCartDockProps() {
   const { state, t } = useSession();
-  const catalog = useCatalog();
   const { totals } = useOrderTotals();
-  // La remise acceptée reste visible dans le panier permanent, pas seulement au paiement
-  const discountLine = totals.discountCents
-    ? [
-        {
-          id: 'duo-offer',
-          label: t('duo.title', { percent: OFFERS.duo.discountPercent }),
-          priceLabel: `−${formatPrice(totals.discountCents, state.language)}`,
-          nutrition: null,
-        },
-      ]
-    : [];
   return {
     title: `${t('cart.title')} · ${itemCountLabel(cartItemCount(state.cart), state.language, t)}`,
     subtitle: (
-      <>
-        <span style={{ fontSize: 24, color: 'var(--muted)' }}>
-          {state.mode === 'dine-in' ? t('mode.dineIn') : t('mode.takeaway')}
-        </span>
-        <NutritionBadge
-          kcal={totals.kcal}
-          proteinG={totals.proteinG}
-          label={t('nutrition.totalOrder')}
-        />
-      </>
+      <NutritionBadge
+        kcal={totals.kcal}
+        proteinG={totals.proteinG}
+        label={t('nutrition.totalOrder')}
+      />
     ),
-    lines: [
-      ...state.cart.map((line) => {
-        const label = describeLine(line, catalog);
-        const lineTotals = cartTotals([line], catalog);
-        return {
-          id: line.id,
-          label: [label.title, label.details].filter(Boolean).join(' · '),
-          priceLabel: formatPrice(lineTotals.totalCents, state.language),
-          nutrition: <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />,
-        };
-      }),
-      ...discountLine,
-    ],
     totalLabel: t('cart.total'),
     totalValue: formatPrice(totals.totalCents, state.language),
   };
@@ -174,8 +147,8 @@ export function MenuScreen() {
         <CartDock
           variant="cart"
           title={dock.title}
+          announceTitle
           subtitle={dock.subtitle}
-          lines={dock.lines}
           totalLabel={dock.totalLabel}
           totalValue={dock.totalValue}
         >

@@ -430,7 +430,7 @@ Contrast (manual estimates, to confirm with a tool): red on white ≈ 5,3:1; gre
 | Step indicator | 72 px | 1 Choose › 2 Order › 3 Pay (done steps green, active red) |
 | Rail | 196 px wide | categories (Composer, Populaires, Boissons, Desserts, Menus) or composition steps; each item 144 px high |
 | Content | remaining | 2-column grid of tiles (300 px high) or option rows |
-| Cart dock | 392 px (232 px in checkout) | lines, total, `Annuler`/`Retour`, `Payer`/`Suivant`; border-top 5 px |
+| Cart dock | 232 px on every screen (`--k-dock`) | compact bar: item count (live `status`, brief bump on change), total, `Annuler`/`Retour`, `Payer`/`Suivant`; no order lines while choosing, the full list is on the pay screen (L29); border-top 5 px |
 | Terminal strip | 84 px | card-reader slot + text; **green** on payment screens |
 
 Touch targets on the kiosk: tools 72 px; main buttons 100 to 110 px; quantity buttons 62 to 72 px; language buttons 64 to 172 px.
@@ -478,7 +478,7 @@ UI strings are written in Russian by the assistant and **should be reviewed by a
 | `CategoryRail`, `RailItem` | categories **and** composition steps (`items`, `activeId`, `doneIds`) | kiosk |
 | `ProductTile` | visual, name, description, price, + button; `selected`, dashed variant | kiosk |
 | `OptionRow`, `QtyStepper`, `NutritionBadge` | guided choice with quantity and kcal/protein | kiosk (Alexovitch) |
-| `CartDock` | permanent cart; `checkout` variant | kiosk |
+| `CartDock` | compact action bar (count + total + critical buttons); `checkout` variant | kiosk |
 | `TerminalStrip` | card-reader reminder; `active` variant | kiosk |
 | `LanguageGrid` | language buttons with codes | kiosk + phone |
 | `HelpPrompt` | adaptive help offer (accept / call staff / decline) | kiosk |
