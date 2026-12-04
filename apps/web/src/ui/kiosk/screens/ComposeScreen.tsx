@@ -92,12 +92,8 @@ export function ComposeScreen() {
           variant="cart"
           title={t('cart.plate')}
           subtitle={
-            <>
-              <span style={{ fontSize: 24, color: 'var(--muted)' }}>{stepProgress}</span>
-              <NutritionBadge kcal={composer.totals.kcal} proteinG={composer.totals.proteinG} />
-            </>
+            <NutritionBadge kcal={composer.totals.kcal} proteinG={composer.totals.proteinG} />
           }
-          lines={lines}
           totalLabel={t('cart.plateTotal')}
           totalValue={formatPrice(composer.totals.totalCents, state.language)}
         >

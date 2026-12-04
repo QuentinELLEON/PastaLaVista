@@ -15,8 +15,8 @@
   --k-top: 112px;
   --k-steps: 72px;
   --k-rail: 196px;
-  --k-dock: 392px;
-  --k-dock-checkout: 232px;
+  /* Barre d'action compacte, même hauteur au choix et au paiement : « Payer » ne bouge pas (L29) */
+  --k-dock: 232px;
   --k-terminal: 84px;
   position: absolute;
   left: 50%;
@@ -228,34 +228,52 @@
   flex: none;
   background: var(--surface);
   border-top: 5px solid var(--ink);
-  padding: 16px 24px 20px;
+  padding: 20px 28px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: var(--adapt-transition);
-}
-.k-dock--checkout {
-  height: var(--k-dock-checkout);
-  flex-direction: row;
   align-items: center;
   gap: 16px;
-  padding: 20px 28px;
+  transition: var(--adapt-transition);
+}
+/* Pendant le choix : le titre (nombre d'articles) au-dessus, total et boutons en dessous */
+.k-dock--compact {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  padding-block: 12px;
 }
 .k-dock__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  column-gap: 16px;
-  font-size: 28px;
-  font-weight: 800;
+  gap: 16px;
 }
-.k-dock__lines {
-  flex: 1;
-  min-height: 0;
+.k-dock__row {
   display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  align-items: center;
+  gap: 16px;
+}
+.k-dock__title {
+  font-size: 26px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.k-dock__title > span {
+  display: inline-block;
+}
+/* Un article ajouté : le compteur grossit un instant, sans rien déplacer autour */
+.k-dock__bump {
+  animation: k-dock-bump var(--adapt-ms) var(--adapt-ease);
+}
+@keyframes k-dock-bump {
+  50% {
+    transform: scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-dock__bump {
+    animation: none;
+  }
 }
 .k-dock__line {
   display: flex;
@@ -270,9 +288,6 @@
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.k-dock__head > span {
   white-space: nowrap;
 }
 /* La vérification sert à tout relire : rien n'y est tronqué */
@@ -299,11 +314,6 @@
   display: inline-flex;
   margin-inline-start: 8px;
 }
-.k-dock__row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
 .k-total {
   font-size: 26px;
   font-weight: 700;
@@ -319,12 +329,13 @@
 .k-dock--checkout .k-total b {
   font-size: 50px;
 }
+
 .k-dock .btn--grow,
 .k-dock__cta {
   flex: none;
   width: 340px;
 }
-.k-dock--checkout .btn {
+.k-dock .btn {
   --btn-h: 110px;
 }
 

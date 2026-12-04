@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Locale } from '@pastalavista/shared';
 import { useSession } from '../../state/SessionProvider';
@@ -179,29 +179,43 @@ export function TerminalStrip({ active }: { active: boolean }) {
   );
 }
 
-export interface DockLine {
-  id: string;
-  label: string;
-  priceLabel: string;
-  nutrition: ReactNode;
-}
-
 interface DockProps {
   variant: 'cart' | 'checkout';
   title?: string;
+  /** Le titre porte le nombre d'articles : il est annoncé et s'anime quand il change. */
+  announceTitle?: boolean;
   subtitle?: ReactNode;
-  lines?: DockLine[];
   totalLabel: string;
   totalValue: string;
   children: ReactNode;
 }
 
-/** Panier permanent : toujours au même endroit, avec les boutons critiques (retour, annuler, payer). */
+/**
+ * Titre de la barre : un ajout se voit (le compteur grossit brièvement) et s'entend (zone
+ * `status`). Rien ne s'anime à l'arrivée sur l'écran, seulement quand le contenu change.
+ */
+function DockTitle({ title, announce }: { title: string; announce: boolean }) {
+  const initial = useRef(title);
+  if (!announce) return <span className="k-dock__title">{title}</span>;
+  return (
+    <span className="k-dock__title" role="status">
+      <span key={title} className={title === initial.current ? undefined : 'k-dock__bump'}>
+        {title}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Barre d'action, toujours au même endroit avec les boutons critiques (retour, annuler, payer).
+ * Pendant le choix, elle reste compacte : nombre d'articles et total, sans le détail des lignes,
+ * qui n'apparaît qu'au récapitulatif avant paiement (L29).
+ */
 export function CartDock({
   variant,
   title,
+  announceTitle = false,
   subtitle,
-  lines = [],
   totalLabel,
   totalValue,
   children,
@@ -218,21 +232,10 @@ export function CartDock({
     );
   }
   return (
-    <section className="k-dock" aria-label={title}>
+    <section className="k-dock k-dock--compact" aria-label={title}>
       <div className="k-dock__head">
-        <span>{title}</span>
+        {title ? <DockTitle title={title} announce={announceTitle} /> : null}
         {subtitle}
-      </div>
-      <div className="k-dock__lines">
-        {lines.map((line) => (
-          <div key={line.id} className="k-dock__line">
-            <span>
-              {line.label}
-              {line.nutrition}
-            </span>
-            <b>{line.priceLabel}</b>
-          </div>
-        ))}
       </div>
       <div className="k-dock__row">
         <div className="k-total">
