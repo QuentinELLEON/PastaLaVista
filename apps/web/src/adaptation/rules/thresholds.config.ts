@@ -67,6 +67,11 @@ export const THRESHOLDS = {
   },
   /** Hypothèses de maquette pour le groupe : entrée à 3 s, sortie du groupe à 10 s. */
   presence: { enterMs: 3_000, exitMs: 10_000 },
+  /**
+   * Groupe déduit du panier (L33) : accompagné dès 2 plats (un plat en quantité 2 compte double),
+   * de nouveau inconnu quand il n'en reste qu'un. Seuils distincts pour pouvoir élargir l'écart.
+   */
+  partyFromCart: { enterDishes: 2, exitDishes: 1 },
   transitionMs: 300,
 } as const;
 

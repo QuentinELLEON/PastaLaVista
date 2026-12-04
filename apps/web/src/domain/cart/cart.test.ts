@@ -7,6 +7,7 @@ import {
   addOptionToLine,
   cartItemCount,
   cartTotals,
+  countDishes,
   describeLine,
   setLineQuantity,
 } from './cart';
@@ -68,6 +69,16 @@ describe('panier', () => {
       catalog,
     );
     expect(label).toEqual({ title: 'Penne XL', details: 'Poulet grillé × 2' });
+  });
+
+  it('compte les plats, quantités comprises, sans les boissons', () => {
+    const cart = [
+      line('a', { quantity: 2 }),
+      line('b', { productId: 'comp-classique', options: [] }),
+      line('c', { productId: 'drink-eau', options: [], quantity: 3 }),
+    ];
+    expect(countDishes(cart, catalog)).toBe(3);
+    expect(countDishes([line('c', { productId: 'drink-eau', options: [] })], catalog)).toBe(0);
   });
 
   it('décrit une formule par son contenu', () => {

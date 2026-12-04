@@ -21,8 +21,12 @@ export interface UserObservations extends GuidanceObservation {
   dietaryFilters?: DietaryFilters;
   proteinMode?: boolean;
   affinity?: ProductAffinity | null;
+  /** Groupe vu par la caméra (ou son simulateur), après stabilisation. */
   inferredParty?: Party;
-  explicitParty?: Exclude<Party, 'unknown'> | null;
+  /** Groupe déduit du panier et nombre de plats. */
+  cartParty?: { party: Party; dishes: number };
+  /** Démonstration seulement (panneau de développement). */
+  simulatedParty?: Exclude<Party, 'unknown'> | null;
 }
 
 /** Seuils fournis par la couche d'adaptation, qui les centralise en configuration. */
@@ -52,16 +56,27 @@ function detectNutrition(
   );
 }
 
-function resolveParty({ device, inferredParty, explicitParty }: UserObservations): Facet<Party> {
-  const fallback = defaultFacet<Party>('unknown');
-  if (device !== 'kiosk') return fallback;
-  return arbitrate(
-    fallback,
-    inferredParty && inferredParty !== 'unknown'
-      ? facet<Party>(inferredParty, 'inferred', ['presence:stable'])
-      : null,
-    explicitParty ? facet<Party>(explicitParty, 'explicit', ['presence:choice']) : null,
-  );
+/**
+ * Groupe, jamais demandé au client (L33) : panier sur les deux appareils, caméra sur la borne si
+ * le client l'a activée. Un groupe vu par l'un l'emporte sur « seul » vu par l'autre : deux plats
+ * commandés par une personne seule devant la caméra sont sans doute pour deux.
+ */
+function resolveParty({
+  device,
+  inferredParty,
+  cartParty,
+  simulatedParty,
+}: UserObservations): Facet<Party> {
+  if (simulatedParty) return facet<Party>(simulatedParty, 'inferred', ['presence:simulated']);
+  const camera = device === 'kiosk' && inferredParty !== 'unknown' ? inferredParty : undefined;
+  const cartEvidence =
+    cartParty?.party === 'accompanied' ? [`cart:${cartParty.dishes}-dishes`] : [];
+  const cameraEvidence = camera ? ['presence:stable'] : [];
+  if (cartEvidence.length > 0 || camera === 'accompanied') {
+    const evidence = [...cartEvidence, ...(camera === 'accompanied' ? cameraEvidence : [])];
+    return facet<Party>('accompanied', 'inferred', evidence);
+  }
+  return camera ? facet<Party>(camera, 'inferred', cameraEvidence) : defaultFacet<Party>('unknown');
 }
 
 /** Conserve la date d'une dimension tant que sa valeur et sa source ne changent pas. */

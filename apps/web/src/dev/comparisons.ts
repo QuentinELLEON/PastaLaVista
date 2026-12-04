@@ -72,7 +72,7 @@ export const COMPARISONS: readonly Comparison[] = [
   {
     id: 'party',
     title: '3.6 Seul / accompagné',
-    where: 'Paiement : offre duo à la place de la boisson (D3 à confirmer).',
+    where: 'Paiement : offre duo à la place de la boisson. En vrai, deux plats suffisent (L33).',
     party: 'accompanied',
   },
 ];

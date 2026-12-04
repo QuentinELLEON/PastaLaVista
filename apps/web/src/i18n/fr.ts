@@ -54,9 +54,6 @@ export const fr = {
   'duo.decline': 'Non merci',
   'duo.complete': 'Compléter au menu',
   'duo.withdraw': 'Retirer l’offre',
-  'presence.question': 'Vous êtes plusieurs ?',
-  'presence.alone': 'Non, une personne',
-  'presence.accompanied': 'Oui, plusieurs',
 
   'tool.language': 'Changer de langue',
   'tool.accessibility': 'Accessibilité : contraste élevé',

@@ -5,12 +5,20 @@ import {
   type PresenceSensor,
 } from '../../sensing/presence/PresenceSensor';
 import type { CameraStatus } from '../../sensing/presence/WebcamPresenceSensor';
+import { detectPartyFromCart, type CartPartyThresholds } from '../detectors/cartParty';
 import {
   INITIAL_PRESENCE,
   observePresence,
   settlePresence,
   type PresenceThresholds,
 } from '../detectors/presence';
+
+/** Groupe déduit du panier et nombre de plats qui l'expliquent. */
+export interface CartParty {
+  party: Party;
+  dishes: number;
+}
+const NO_CART_PARTY: CartParty = { party: 'unknown', dishes: 0 };
 
 export type CameraSensorFactory = (onStatus: (status: CameraStatus) => void) => PresenceSensor;
 
@@ -23,6 +31,7 @@ export interface CameraControls {
 
 export function usePartyPresence(
   thresholds: PresenceThresholds,
+  cartThresholds: CartPartyThresholds,
   now: () => number,
   createCamera: CameraSensorFactory,
 ) {
@@ -33,7 +42,10 @@ export function usePartyPresence(
   const [cameraStatus, setCameraStatus] = useState<'off' | CameraStatus>('off');
   const activeSensor = camera ?? sensor;
   const [inferred, setInferred] = useState<Party>('unknown');
-  const [explicit, setExplicit] = useState<Exclude<Party, 'unknown'> | null>(null);
+  // Le panier est une donnée sûre, sans bruit : il est lu à chaque changement, sans délai
+  const [fromCart, setFromCart] = useState<CartParty>(NO_CART_PARTY);
+  // Démonstration seulement (comparaisons du panneau de développement)
+  const [simulated, setSimulated] = useState<Exclude<Party, 'unknown'> | null>(null);
 
   useEffect(
     () =>
@@ -47,6 +59,17 @@ export function usePartyPresence(
     observed.current = settlePresence(observed.current, now(), thresholds);
     setInferred(observed.current.stable);
   }, [now, thresholds]);
+
+  const observeCartDishes = useCallback(
+    (dishes: number) =>
+      setFromCart((previous) => {
+        const party = detectPartyFromCart(dishes, previous.party, cartThresholds);
+        return party === previous.party && dishes === previous.dishes
+          ? previous
+          : { party, dishes };
+      }),
+    [cartThresholds],
+  );
 
   /** Oublie ce que le capteur a vu : la déduction disparaît avec lui. */
   const forgetObservations = useCallback(() => {
@@ -67,7 +90,8 @@ export function usePartyPresence(
 
   const reset = useCallback(() => {
     stopCamera();
-    setExplicit(null);
+    setFromCart(NO_CART_PARTY);
+    setSimulated(null);
   }, [stopCamera]);
 
   const controls = useMemo<CameraControls>(
@@ -77,8 +101,10 @@ export function usePartyPresence(
 
   return {
     inferred,
-    explicit,
-    setExplicit,
+    fromCart,
+    observeCartDishes,
+    simulated,
+    setSimulated,
     setSensor,
     applyAtBoundary,
     reset,

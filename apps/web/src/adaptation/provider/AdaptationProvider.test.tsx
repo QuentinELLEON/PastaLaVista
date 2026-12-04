@@ -285,33 +285,53 @@ describe('AdaptationProvider : continuité de l’expérience', () => {
     expect(api.context.user.party.value).toBe('unknown');
   });
 
-  it('donne la priorité au choix explicite et efface les deux sources à la fin de session', () => {
+  it('combine panier et caméra : un groupe vu par l’un l’emporte, tout s’efface en fin de session', () => {
     renderProvider(baseInputs);
     const sensor = new SimulatedPresenceSensor();
     act(() => api.setPresenceSensor(sensor));
-    act(() => api.setPartyChoice('alone'));
-    expect(api.context.user.party).toMatchObject({ value: 'alone', source: 'explicit' });
-    act(() => sensor.emit('accompanied'));
+    act(() => sensor.emit('alone'));
     now += THRESHOLDS.presence.enterMs;
     act(() => api.markStepBoundary('menu'));
-    expect(api.context.user.party).toMatchObject({ value: 'alone', source: 'explicit' });
-    act(() => api.setPartyChoice('accompanied'));
-    expect(api.context.user.party).toMatchObject({ value: 'accompanied', source: 'explicit' });
-    act(() => api.resetGuidance());
-    now += THRESHOLDS.presence.exitMs;
-    act(() => api.markStepBoundary('language'));
-    expect(api.context.user.party).toMatchObject({ value: 'unknown', source: 'default' });
-  });
+    expect(api.context.user.party).toMatchObject({ value: 'alone', source: 'inferred' });
 
-  it('fonctionne avec le capteur désactivé et conserve le choix explicite', () => {
-    renderProvider(baseInputs);
+    act(() => api.observeCartDishes(THRESHOLDS.partyFromCart.enterDishes));
+    expect(api.context.user.party).toMatchObject({
+      value: 'accompanied',
+      source: 'inferred',
+      evidence: [`cart:${THRESHOLDS.partyFromCart.enterDishes}-dishes`],
+    });
+
+    act(() => api.resetGuidance());
     now += THRESHOLDS.presence.exitMs;
     act(() => api.markStepBoundary('home'));
     expect(api.context.user.party).toMatchObject({ value: 'unknown', source: 'default' });
-    expect(api.config).toMatchObject({ profile: 'standard' });
-    act(() => api.setPartyChoice('accompanied'));
+  });
+
+  it('sans caméra, le panier suffit : deux plats proposent l’offre duo, un plat la retire', () => {
+    renderProvider(baseInputs);
+    act(() => api.markStepBoundary('home'));
+    expect(api.context.user.party).toMatchObject({ value: 'unknown', source: 'default' });
+    expect(api.config.content.groupOffer).toBeNull();
+
+    act(() => api.observeCartDishes(2));
+    expect(api.context.user.party.value).toBe('accompanied');
+    expect(api.config.content.groupOffer).toBe('duo');
+
+    act(() => api.observeCartDishes(1));
+    expect(api.context.user.party.value).toBe('unknown');
+    expect(api.config.content.groupOffer).toBeNull();
+  });
+
+  it('le panier sert aussi sur le smartphone, la caméra seulement sur la borne', () => {
+    renderProvider({ ...baseInputs, device: 'smartphone' });
+    const sensor = new SimulatedPresenceSensor();
+    act(() => api.setPresenceSensor(sensor));
+    act(() => sensor.emit('accompanied'));
+    now += THRESHOLDS.presence.enterMs;
     act(() => api.markStepBoundary('menu'));
-    expect(api.context.user.party).toMatchObject({ value: 'accompanied', source: 'explicit' });
+    expect(api.context.user.party.value).toBe('unknown');
+    act(() => api.observeCartDishes(2));
+    expect(api.context.user.party.value).toBe('accompanied');
   });
 
   it('préserve l’état saisi quand la configuration change (aucun remontage)', () => {

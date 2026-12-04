@@ -2,6 +2,7 @@ import {
   MAX_LINE_QUANTITY,
   computeOrderTotals,
   findUnavailableProducts,
+  isBundleKind,
   lineProductIds,
   type OfferId,
   type OrderLine,
@@ -76,6 +77,15 @@ export function isLineAvailable(line: OrderLine, catalog: Catalog): boolean {
 
 export function cartItemCount(cart: OrderLine[]): number {
   return cart.reduce((sum, line) => sum + line.quantity, 0);
+}
+
+/** Plats du panier (assiettes, compositions, formules), quantités comprises ; ni boisson ni dessert. */
+export function countDishes(cart: readonly OrderLine[], catalog: Catalog): number {
+  return cart.reduce((sum, line) => {
+    const kind = catalog.byId.get(line.productId)?.kind;
+    const isDish = kind === 'pasta' || (kind !== undefined && isBundleKind(kind));
+    return isDish ? sum + line.quantity : sum;
+  }, 0);
 }
 
 export interface LineLabel {

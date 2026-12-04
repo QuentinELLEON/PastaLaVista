@@ -74,13 +74,15 @@ export function AdaptationProvider({
   const [appliedMode, setAppliedMode] = useState<GuidanceMode>('standard');
   const {
     inferred: inferredParty,
-    explicit: explicitParty,
-    setExplicit: setPartyChoice,
+    fromCart: cartParty,
+    observeCartDishes,
+    simulated: simulatedParty,
+    setSimulated: simulateParty,
     setSensor: setPresenceSensor,
     applyAtBoundary: applyPresence,
     reset: resetPresence,
     camera,
-  } = usePartyPresence(THRESHOLDS.presence, now, createCameraSensor);
+  } = usePartyPresence(THRESHOLDS.presence, THRESHOLDS.partyFromCart, now, createCameraSensor);
   const [standardPreview, setStandardPreview] = useState(false);
   const hysteresis = useRef(INITIAL_HYSTERESIS);
   const inferredRef = useRef(inferred);
@@ -141,7 +143,8 @@ export function AdaptationProvider({
       affinity: inputs.affinity,
       proteinMode: inputs.proteinMode,
       inferredParty,
-      explicitParty,
+      cartParty,
+      simulatedParty,
     },
     USER_MODEL_CONFIG,
     now,
@@ -197,7 +200,8 @@ export function AdaptationProvider({
       markStepBoundary,
       commitNow,
       resetGuidance,
-      setPartyChoice,
+      observeCartDishes,
+      simulateParty,
       setPresenceSensor,
       camera,
       standardPreview,
@@ -213,7 +217,8 @@ export function AdaptationProvider({
       markStepBoundary,
       commitNow,
       resetGuidance,
-      setPartyChoice,
+      observeCartDishes,
+      simulateParty,
       setPresenceSensor,
     ],
   );

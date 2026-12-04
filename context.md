@@ -679,8 +679,8 @@ Sections 11.5 and 11.7 partly describe the design artefacts. In the application:
 | ID | Decision |
 |---|---|
 | D1 | No face analysis to recommend meals |
-| D2 | Presence: simulator first, then on-device webcam head-count, announced and optional, with an "Are you several?" button fallback |
-| D3 | Present the accompanied customer under the Users axis; **to be confirmed by the instructors**, drop it if refused |
+| D2 | Presence: **revised 2026-12-03 (L33)**: inferred from the cart (2 dishes or more, hysteresis `partyFromCart`), on both devices; on the kiosk, the on-device webcam head-count stays optional, announced and **off by default** (team decision 2026-12-03). Cart and camera combine (a group seen by either wins over "alone"). No "Are you several?" question any more |
+| D3 | Present the accompanied customer under the Users axis; the 2026-12-02 feedback points that way (party inferred from the cart), explicit confirmation by the instructors still pending |
 | D4 | Infer product affinities and a veggie or meat tendency: suggestions only, never a filter, nothing hidden, no label on screen, session only. Never halal, allergies, gluten, lactose or veganism |
 | D5 | Non-French language adds a small bonus to the guidance score (0.1, hypothesis). It must stay below 0.2 to respect D11. Supersedes the 2026-11-26 decision. Implemented |
 | D6 | Fast gestures make the kiosk **offer** the hurried mode; it applies only after acceptance. Regulars are no longer put in express automatically |

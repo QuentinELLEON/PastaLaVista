@@ -44,8 +44,8 @@ Tranchées par l'équipe le 30/11/2026. Les valeurs chiffrées restent des **hyp
 | ID | Question | Décision | Conséquence | Lots |
 |---|---|---|---|---|
 | D1 | Analyser le visage pour recommander des plats ? | **Non** | Présenté à l'oral comme un refus argumenté ; aucun lot | — |
-| D2 | Comment savoir si le client est accompagné ? | **Simulateur, puis webcam** | Comptage local, annoncé, facultatif ; bouton « Vous êtes plusieurs ? » en repli | L10, L11, L12 |
-| D3 | Dans quel axe présenter le client accompagné ? | **Axe Utilisateurs, à confirmer** par les enseignants | Développement possible ; question à poser | L10 à L12 |
+| D2 | Comment savoir si le client est accompagné ? | **Panier, puis webcam si le client l'active** (révisé le 03/12/2026, L33) | Deux plats suffisent ; caméra désactivée par défaut, comptage local, annoncé, facultatif ; plus de question « Vous êtes plusieurs ? » | L10, L11, L12 |
+| D3 | Dans quel axe présenter le client accompagné ? | **Axe Utilisateurs** ; le retour du 02/12/2026 va dans ce sens (groupe déduit du panier), confirmation explicite toujours à obtenir | Développement possible ; question à poser | L10 à L12 |
 | D4 | Que déduire des préférences alimentaires ? | **Affinités produit, et tendance végé ou viande** | Pour les suggestions de la session seulement ; jamais halal, allergies, gluten ni lactose ([garde-fous](03-detection.md#6-découvrir-sans-demander)) | L09 |
 | D5 | La langue compte-t-elle dans le score ? | **Oui, un peu** (remplace la décision du 26/11) | Bonus de **0,1** hors français (hypothèse), insuffisant seul | L04 |
 | D6 | Comment savoir qu'un client est pressé ? | **Vitesse puis confirmation** | Des gestes rapides font proposer le mode ; rien sans accord ; plus d'express automatique pour l'habitué | L02, L04, L17 |

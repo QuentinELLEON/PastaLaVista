@@ -56,9 +56,6 @@ export const en: Dictionary = {
   'duo.decline': 'No, thanks',
   'duo.complete': 'Add from the menu',
   'duo.withdraw': 'Remove the deal',
-  'presence.question': 'Ordering as a group?',
-  'presence.alone': 'No, one person',
-  'presence.accompanied': 'Yes, as a group',
 
   'tool.language': 'Change language',
   'tool.accessibility': 'Accessibility: high contrast',
