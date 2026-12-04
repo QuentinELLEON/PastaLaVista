@@ -70,6 +70,9 @@ export function useComposer() {
     if (line)
       guard([line], () => {
         dispatch({ type: 'finishPlate', lineId: line.id, catalog });
+        // Une assiette modifiée n'est pas un nouvel ajout : rien à compléter
+        if (!state.editingLineId)
+          dispatch({ type: 'showAfterAdd', lineId: line.id, productId: line.productId });
         onAdded();
       });
   }

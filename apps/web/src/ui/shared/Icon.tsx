@@ -33,6 +33,7 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M24 15v18M15 24h18" />
     </>
   ),
+  heart: <path d="M24 40S8 30 8 18a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 12-16 22-16 22z" />,
   star: <path d="M24 6l5.5 11.5L42 19l-9 8.8L35.2 41 24 35l-11.2 6L15 27.8 6 19l12.5-1.5z" />,
   drink: (
     <>

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { OrderLine } from '@pastalavista/shared';
 import { catalog } from '../../test/catalogFixture';
+import { SUGGESTION_POLICY } from '../adaptation/rules/suggestions.data';
 import { createSuggestionEngine, suggestionEngine } from './engine';
-import type { Suggestion } from './types';
+import type { Suggestion, SuggestionInput } from './types';
 
 const plate: OrderLine = {
   id: 'plate',
@@ -14,18 +15,31 @@ const plate: OrderLine = {
 const water: OrderLine = { ...plate, id: 'water', productId: 'drink-eau', options: [] };
 const productIds = (offers: Suggestion[]) =>
   offers.flatMap((offer) => offer.products.map((product) => product.id));
+/** Emplacement « avant de payer », avec la politique de suggestion du projet. */
+const checkout = (input: Omit<SuggestionInput, 'placement' | 'policy'>): SuggestionInput => ({
+  placement: 'checkout',
+  policy: SUGGESTION_POLICY,
+  ...input,
+});
 
 describe('suggestions au paiement (RU2 / RU7)', () => {
   it('garde toutes les boissons dans le même bloc en mode générique', () => {
-    const offers = suggestionEngine.suggest({ mode: 'generic', catalog, cart: [plate] });
+    const offers = suggestionEngine.suggest(checkout({ mode: 'generic', catalog, cart: [plate] }));
     expect(offers).toHaveLength(1);
-    expect(offers[0]).toMatchObject({ kind: 'drink', reason: 'complementary-drink' });
+    expect(offers[0]).toMatchObject({
+      kind: 'drink',
+      reason: 'complementary-drink',
+      ruleId: 'SG-checkout-drink',
+    });
     expect(productIds(offers)).toEqual(['drink-eau', 'drink-jus']);
   });
 
-  it('propose une seule boisson qui ne figure pas déjà dans le panier en mode habitué', () => {
-    const offers = suggestionEngine.suggest({ mode: 'single', catalog, cart: [plate, water] });
-    expect(productIds(offers)).toEqual(['drink-jus']);
+  it('propose une seule boisson en mode habitué, aucune si le panier en contient déjà', () => {
+    const offers = suggestionEngine.suggest(checkout({ mode: 'single', catalog, cart: [plate] }));
+    expect(productIds(offers)).toEqual(['drink-eau']);
+    expect(
+      suggestionEngine.suggest(checkout({ mode: 'single', catalog, cart: [plate, water] })),
+    ).toEqual([]);
   });
 
   it('propose une protéine selon la priorité historique sur la dernière assiette', () => {
@@ -34,11 +48,9 @@ describe('suggestions au paiement (RU2 / RU7)', () => {
       id: 'last',
       options: [...plate.options, { productId: 'top-oeuf', quantity: 1 }],
     };
-    const offers = suggestionEngine.suggest({
-      mode: 'need-based',
-      catalog,
-      cart: [plate, last, water],
-    });
+    const offers = suggestionEngine.suggest(
+      checkout({ mode: 'need-based', catalog, cart: [plate, last, water] }),
+    );
     expect(offers[0]).toMatchObject({
       kind: 'protein',
       reason: 'additional-protein',
@@ -48,50 +60,59 @@ describe('suggestions au paiement (RU2 / RU7)', () => {
   });
 
   it('revient à une boisson quand aucun supplément ne convient', () => {
-    expect(productIds(suggestionEngine.suggest({ mode: 'need-based', catalog, cart: [] }))).toEqual(
-      ['drink-eau'],
+    expect(
+      productIds(suggestionEngine.suggest(checkout({ mode: 'need-based', catalog, cart: [] }))),
+    ).toEqual(['drink-eau']);
+    const offers = suggestionEngine.suggest(
+      checkout({
+        mode: 'need-based',
+        catalog,
+        cart: [plate],
+        mandatoryFilters: [(candidate) => candidate.kind === 'drink'],
+      }),
     );
-    const offers = suggestionEngine.suggest({
-      mode: 'need-based',
-      catalog,
-      cart: [plate],
-      mandatoryFilters: [(candidate) => candidate.kind === 'drink'],
-    });
     expect(productIds(offers)).toEqual(['drink-eau']);
   });
 
   it('applique les filtres obligatoires puis ceux du panier avant tout classement', () => {
     const filterCalls: string[] = [];
+    const withTuna = {
+      ...plate,
+      options: [...plate.options, { productId: 'top-thon', quantity: 1 }],
+    };
     const engine = createSuggestionEngine((eligible) => {
       expect(filterCalls).toEqual(['top-oeuf', 'top-thon', 'top-poulet', 'drink-eau', 'drink-jus']);
+      // Le thon est déjà sur l'assiette : écarté par le panier avant que le classeur ne le voie
       expect(eligible.map((candidate) => candidate.productId)).toEqual([
-        'top-thon',
         'top-poulet',
+        'drink-eau',
         'drink-jus',
       ]);
-      return ['top-oeuf', 'drink-eau', 'top-poulet', 'top-thon'];
+      return ['top-oeuf', 'top-thon', 'top-poulet', 'drink-eau'];
     });
-    const offers = engine.suggest({
-      mode: 'need-based',
-      catalog,
-      cart: [plate, water],
-      mandatoryFilters: [
-        ({ productId }) => {
-          filterCalls.push(productId);
-          return productId !== 'top-oeuf';
-        },
-      ],
-    });
+    const offers = engine.suggest(
+      checkout({
+        mode: 'need-based',
+        catalog,
+        cart: [withTuna],
+        mandatoryFilters: [
+          ({ productId }) => {
+            filterCalls.push(productId);
+            return productId !== 'top-oeuf';
+          },
+        ],
+      }),
+    );
     expect(productIds(offers)).toEqual(['top-poulet']);
   });
 
   it('respecte le refus dans la session et une étape déjà close', () => {
-    const base = { mode: 'need-based' as const, catalog, cart: [plate] };
+    const base = checkout({ mode: 'need-based', catalog, cart: [plate] });
     expect(suggestionEngine.suggest({ ...base, stepClosed: true })).toEqual([]);
-    const later = suggestionEngine.suggest({ ...base, declinedOffers: new Set(['protein']) });
+    const later = suggestionEngine.suggest({ ...base, declined: new Set(['protein']) });
     expect(productIds(later)).toEqual(['drink-eau']);
-    expect(
-      suggestionEngine.suggest({ ...base, declinedOffers: new Set(['drink', 'protein']) }),
-    ).toEqual([]);
+    expect(suggestionEngine.suggest({ ...base, declined: new Set(['drink', 'protein']) })).toEqual(
+      [],
+    );
   });
 });

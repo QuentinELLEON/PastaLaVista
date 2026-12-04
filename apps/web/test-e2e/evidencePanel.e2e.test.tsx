@@ -82,6 +82,8 @@ describe('panneau de preuves et comparaisons', () => {
     await press('Sur place');
     await press(/La Classique/);
     await screen.findByText('Ma commande · 1 article');
+    // Les plats exclus restent signalés dans leur rubrique ; « Pour vous » ne les suggère pas (D9)
+    await press('Populaires');
   }
 
   it('joue les comparaisons 3.1 à 3.6 sans perdre la commande', async () => {

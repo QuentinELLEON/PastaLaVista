@@ -138,7 +138,7 @@ describe('états d’erreur et états vides', () => {
   it('rubrique sans produit : masquée sur la borne comme sur le smartphone (L30)', async () => {
     hiddenCategoryId = 'cat-desserts';
     await menu();
-    await screen.findByRole('button', { name: /La Classique/ });
+    await screen.findByRole('button', { name: 'Boissons' });
     expect(screen.queryByRole('button', { name: 'Desserts' })).toBeNull();
     cleanup();
 

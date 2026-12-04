@@ -19,6 +19,8 @@ import { useOrderTotals } from '../../hooks/useOrderTotals';
 import { dietaryIssue, productLine } from '../../../domain/catalog/dietary';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { AffinitySuggestions } from '../../shared/AffinitySuggestions';
+import { AfterAddSuggestion } from '../../shared/AfterAddSuggestion';
+import { FOR_YOU_TAB_ID, useSuggestions } from '../../hooks/useSuggestions';
 import { useAffinityStepBoundary } from '../../hooks/AffinityObservation';
 import { sortByProtein } from '../../../suggestion/affinity';
 import { useEndSession } from '../../hooks/useEndSession';
@@ -75,9 +77,13 @@ export function MenuScreen() {
   const showFavorites =
     state.kioskLogin !== null ||
     (config.content.showUsualFirst && Boolean(state.customer?.recentOrders.length));
-  const [active, setActive] = useState<string>(POPULAR_CATEGORY_ID);
+  // L'onglet « Pour vous » est ouvert à l'arrivée : les suggestions se voient d'emblée (L34)
+  const [active, setActive] = useState<string>(FOR_YOU_TAB_ID);
+  const forYouActive = active === FOR_YOU_TAB_ID;
+  const forYou = useSuggestions('for-you', { enabled: forYouActive });
 
   const entries: RailEntry[] = [
+    { id: FOR_YOU_TAB_ID, label: t('forYou.title'), icon: 'heart' },
     ...(showFavorites
       ? [{ id: FAVORITES_ID, label: t('favorites.title'), icon: 'star' as const }]
       : []),
@@ -118,7 +124,8 @@ export function MenuScreen() {
         onClick={() =>
           addProduct(
             product,
-            config.dialogue.journey === 'express' && active === POPULAR_CATEGORY_ID
+            config.dialogue.journey === 'express' &&
+              (active === POPULAR_CATEGORY_ID || forYouActive)
               ? () => navigate(KIOSK_PATHS.pay)
               : undefined,
           )
@@ -129,9 +136,13 @@ export function MenuScreen() {
 
   const sectionRef = useSectionSensing(`menu:${active}`);
   useAffinityStepBoundary(`menu:${active}`);
-  const choices = productsOfCategory(catalog, active);
+  const choices = forYouActive
+    ? forYou.flatMap((suggestion) => suggestion.products)
+    : productsOfCategory(catalog, active);
   const products = state.proteinMode ? sortByProtein(choices, catalog) : choices;
-  const activeName = catalog.categories.find((category) => category.id === active)?.name;
+  const activeName = forYouActive
+    ? t('forYou.title')
+    : catalog.categories.find((category) => category.id === active)?.name;
 
   return (
     <KioskLayout
@@ -170,10 +181,11 @@ export function MenuScreen() {
       }
     >
       <h1 className="k-title">{activeName}</h1>
-      <AffinitySuggestions renderProduct={tile} />
+      <AfterAddSuggestion variant="kiosk" />
+      <AffinitySuggestions renderProduct={tile} showProduct={!forYouActive} />
       <div className="k-grid" ref={sectionRef}>
         {products.map(tile)}
-        {active === POPULAR_CATEGORY_ID ? (
+        {active === POPULAR_CATEGORY_ID || forYouActive ? (
           <ProductTile
             name={t('menu.composeTile')}
             description={t('menu.composeHint')}

@@ -88,7 +88,14 @@ describe('parité du catalogue entre la borne et le smartphone', () => {
     cleanup();
     const phone = await phoneOffer();
 
-    expect(Object.keys(kiosk)).toEqual(['Composer', 'Populaires', 'Boissons', 'Desserts', 'Menus']);
+    expect(Object.keys(kiosk)).toEqual([
+      'Pour vous',
+      'Composer',
+      'Populaires',
+      'Boissons',
+      'Desserts',
+      'Menus',
+    ]);
     expect(phone).toEqual(kiosk);
     expect(kiosk.Desserts?.length).toBeGreaterThan(0);
   });

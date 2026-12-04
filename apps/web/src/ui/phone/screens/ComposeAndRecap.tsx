@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { hasPlateSelections } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
@@ -14,8 +15,8 @@ import { RevealedAlert } from '../../shared/RevealedAlert';
 import { Button } from '../../shared/Button';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { useDietaryGuard } from '../../shared/DietaryConfirmation';
-import { dietarySuggestionFilter } from '../../../suggestion/dietaryFilter';
-import { engineForProteinMode } from '../../../suggestion/protein';
+import { useSuggestions } from '../../hooks/useSuggestions';
+import { SuggestionOffer, isStepSuggestion } from '../../shared/SuggestionOffer';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { PlateStepChoices } from '../../shared/PlateStepChoices';
 import { QtyStepper } from '../../shared/QtyStepper';
@@ -118,14 +119,9 @@ export function PhoneRecap() {
   const navigate = useNavigate();
   const draft = usePhoneDraft();
   const totals = cartTotals(state.cart, catalog);
-  const [offer] = state.proteinMode
-    ? engineForProteinMode(true, catalog).suggest({
-        mode: 'need-based',
-        catalog,
-        cart: state.cart,
-        mandatoryFilters: [dietarySuggestionFilter(catalog, state.cart, state.dietaryFilters)],
-      })
-    : [];
+  // Même emplacement « avant de payer » que la borne, sans l'offre duo réservée à la borne
+  const [offer] = useSuggestions('checkout');
+  useEffect(() => dispatch({ type: 'closeAfterAdd' }), [dispatch]);
   const hasPlate = hasPlateSelections(state.plate);
 
   return (
@@ -214,25 +210,8 @@ export function PhoneRecap() {
         proteinG={totals.proteinG}
         label={t('nutrition.totalOrder')}
       />
-      {offer?.kind === 'protein' ? (
-        <section className="p-card" aria-label={t('pay.needTitle')}>
-          <h2>{t('pay.needTitle')}</h2>
-          {offer.products.map((product) => (
-            <Button
-              key={product.id}
-              block
-              onClick={() =>
-                dispatch({
-                  type: 'addOption',
-                  lineId: offer.targetLineId,
-                  productId: product.id,
-                })
-              }
-            >
-              {product.name} <NutritionBadge kcal={product.kcal} proteinG={product.proteinG} />
-            </Button>
-          ))}
-        </section>
+      {state.cart.length > 0 && isStepSuggestion(offer) ? (
+        <SuggestionOffer suggestion={offer} variant="phone" />
       ) : null}
       <p className="p-sub">{t('phone.payAtKiosk')}</p>
       <RevealedAlert message={draft.error} className="p-error" />

@@ -66,7 +66,8 @@ export const COMPARISONS: readonly Comparison[] = [
   {
     id: 'filters',
     title: '3.5 Standard / filtres',
-    where: 'Menu : produits signalés (exemple : gluten évité), jamais suggérés.',
+    where:
+      'Menu : produits signalés dans leur rubrique (exemple : gluten évité), absents de « Pour vous » et des suggestions.',
     session: { dietaryFilters: { avoidedAllergens: ['gluten'], diets: [] } },
   },
   {

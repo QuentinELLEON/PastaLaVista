@@ -64,3 +64,10 @@
   background: var(--surface);
   font-weight: 800;
 }
+/* Rubrique ouverte (« Pour vous » à l'arrivée) : visible autrement que par la couleur seule */
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

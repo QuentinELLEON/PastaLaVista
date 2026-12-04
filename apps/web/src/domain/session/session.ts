@@ -73,6 +73,10 @@ export interface SessionState {
   dietaryFiltersUsed: boolean;
   affinity: ProductAffinity | null;
   affinityDismissed: boolean;
+  /** Types de suggestion refusés (« Non merci ») : ils ne reviennent pas dans la session. */
+  declinedSuggestions: string[];
+  /** Plat qui vient d'être ajouté : les compléments sont proposés juste en dessous (L34). */
+  afterAddLineId: string | null;
   highContrast: boolean;
   staffCalled: boolean;
 }
@@ -109,6 +113,8 @@ export const INITIAL_SESSION: SessionState = {
   dietaryFiltersUsed: false,
   affinity: null,
   affinityDismissed: false,
+  declinedSuggestions: [],
+  afterAddLineId: null,
   highContrast: false,
   staffCalled: false,
 };
@@ -157,6 +163,9 @@ export type SessionAction =
   | { type: 'setProteinMode'; enabled: boolean }
   | { type: 'setAffinity'; affinity: ProductAffinity }
   | { type: 'dismissAffinity' }
+  | { type: 'declineSuggestion'; kind: string }
+  | { type: 'showAfterAdd'; lineId: string; productId: string }
+  | { type: 'closeAfterAdd' }
   | { type: 'setHighContrast'; enabled: boolean }
   | { type: 'callStaff'; called: boolean }
   | { type: 'dismissNutritionControls' }
@@ -195,6 +204,23 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         : { ...state, affinity: action.affinity };
     case 'dismissAffinity':
       return { ...state, affinity: null, affinityDismissed: true };
+    case 'declineSuggestion':
+      return {
+        ...state,
+        afterAddLineId: null,
+        declinedSuggestions: state.declinedSuggestions.includes(action.kind)
+          ? state.declinedSuggestions
+          : [...state.declinedSuggestions, action.kind],
+      };
+    case 'showAfterAdd': {
+      // Un plat identique à une ligne existante s'y ajoute : c'est elle qu'on complète
+      const line =
+        state.cart.find(({ id }) => id === action.lineId) ??
+        state.cart.findLast(({ productId }) => productId === action.productId);
+      return { ...state, afterAddLineId: line?.id ?? null };
+    }
+    case 'closeAfterAdd':
+      return state.afterAddLineId === null ? state : { ...state, afterAddLineId: null };
     case 'setLanguage':
       return { ...state, language: action.language };
     case 'setMode':
