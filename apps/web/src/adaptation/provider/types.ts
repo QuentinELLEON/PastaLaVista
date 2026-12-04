@@ -26,6 +26,8 @@ export interface AdaptationInputs {
   dietaryFilters?: DietaryFilters;
   affinity?: ProductAffinity | null;
   proteinMode?: boolean;
+  nutritionControlsDismissed?: boolean;
+  dietaryFiltersUsed?: boolean;
   highContrast: boolean;
   handoverReceived: boolean;
   draftProblem: DraftProblem;
@@ -52,6 +54,8 @@ export interface AdaptationValue {
   resetGuidance: () => void;
   /** Nombre de plats du panier, d'où le groupe est déduit (L33). */
   observeCartDishes: (dishes: number) => void;
+  /** Un produit sans gluten a été choisi : de quoi montrer les filtres, rien de plus (L32). */
+  observeGlutenFreeChoice: (chosen: boolean) => void;
   /** Démonstration seulement : impose un groupe, effacé par `resetGuidance`. */
   simulateParty: (party: Exclude<Party, 'unknown'>) => void;
   setPresenceSensor: (sensor: PresenceSensor) => void;

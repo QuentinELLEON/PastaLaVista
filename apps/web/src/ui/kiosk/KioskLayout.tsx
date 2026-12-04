@@ -11,7 +11,7 @@ import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
 import { Button } from '../shared/Button';
 import { DietaryControls } from '../shared/DietaryControls';
 import { useDietaryConfirmationOpen } from '../shared/DietaryConfirmation';
-import { NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
+import { NutritionControls, NutritionDefault } from '../shared/NutritionToggle';
 import { TargetedHelp } from '../shared/TargetedHelp';
 import { CameraIndicator } from './CameraPresence';
 import { HelpGuide } from './help/HelpGuide';
@@ -178,7 +178,7 @@ export function KioskLayout({
                 className={`k-content${variant === 'default' ? '' : ` k-content--${variant}`}`}
                 lang={state.language}
               >
-                {nutrition ? <NutritionToggle /> : null}
+                {nutrition ? <NutritionControls /> : null}
                 {nutrition ? <DietaryControls /> : null}
                 {!languageEntry &&
                 pathname !== '/kiosk/done' &&

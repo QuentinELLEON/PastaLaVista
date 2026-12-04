@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { detectDevice, readDeviceSignals } from '../adaptation/context/deviceDetection';
-import type { Context } from '../adaptation/context/types';
+import { toFacts, type Context } from '../adaptation/context/types';
 import { useAdaptation } from '../adaptation/provider/AdaptationProvider';
 import { RULES } from '../adaptation/rules/rules.data';
 import { THRESHOLDS } from '../adaptation/rules/thresholds.config';
@@ -65,6 +65,48 @@ function useContextDimensions(context: Context): [string, Facet<unknown>][] {
         : defaultFacet('standard'),
     ],
   ];
+}
+
+/** Commandes absentes de l'IHM standard, proposées d'après le profil (L32). */
+const PROFILE_CONTROLS = [
+  ['nutritionControls', 'Kcal, protéines et mode protéines'],
+  ['dietaryControls', 'Filtres alimentaires en tête'],
+] as const;
+
+const yesNo = (value: unknown) => (value === true ? 'oui' : 'non');
+
+/** Pourquoi chaque commande est visible ou non : la règle la plus forte qui l'écrit, sinon le standard. */
+function ProfileControls({ context, firedRuleIds }: { context: Context; firedRuleIds: string[] }) {
+  const { config } = useAdaptation();
+  const facts = toFacts(context);
+  return (
+    <details>
+      <summary>Commandes nutrition et filtres</summary>
+      <ul>
+        {PROFILE_CONTROLS.map(([key, label]) => {
+          const decider = RULES.filter(
+            (rule) => firedRuleIds.includes(rule.id) && rule.patch.content?.[key] !== undefined,
+          ).sort((a, b) => b.priority - a.priority)[0];
+          return (
+            <li key={key}>
+              <b>{label}</b> : {config.content[key] ? 'visibles' : 'absentes'}
+              <small>
+                {decider
+                  ? `${decider.id} : ${decider.summary}`
+                  : 'aucune règle : IHM standard (aide « ? » et accès « Allergènes »)'}
+              </small>
+            </li>
+          );
+        })}
+      </ul>
+      <p>
+        Affinité protéines {yesNo(facts.proteinAffinity)} · kcal choisies{' '}
+        {yesNo(facts.nutritionExplicit)} · masquées {yesNo(facts.nutritionControlsDismissed)} ·
+        filtres utilisés {yesNo(facts.dietaryFiltersUsed)} · sans gluten choisi{' '}
+        {yesNo(facts.glutenFreeChosen)}
+      </p>
+    </details>
+  );
 }
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
@@ -139,6 +181,7 @@ export function Evidence() {
         />
         <p>Rapport = délai observé / référence KLM et lecture de l’écran (hypothèses).</p>
       </details>
+      <ProfileControls context={context} firedRuleIds={firedRuleIds} />
       <details>
         <summary>Règles déclenchées ({fired.length})</summary>
         {standardPreview ? <p>Aperçu standard : règles « utilisateur » retirées.</p> : null}

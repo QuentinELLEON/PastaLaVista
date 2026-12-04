@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ProductDto } from '@pastalavista/shared';
 import { PRODUCTS } from '../../../test/catalogFixture';
-import { dietaryIssue, productLine } from './dietary';
+import { choosesGlutenFreeRecipe, dietaryIssue, isGlutenFreeRecipe, productLine } from './dietary';
 
 const products = new Map(PRODUCTS.map((product) => [product.id, product]));
 const withoutGluten = { avoidedAllergens: ['gluten'], diets: [] } as const;
@@ -119,5 +119,30 @@ describe('filtres alimentaires sur les formules (Menus)', () => {
 
   it('n’est végétarienne que si chacun de ses éléments l’est', () => {
     expect(dietaryIssue(productLine(formula.id), catalog, vegetarian)).toBe('diet');
+  });
+});
+
+describe('pâtes sans gluten choisies (L32)', () => {
+  const penne: ProductDto = {
+    ...PRODUCTS.find((product) => product.id === 'pasta-penne')!,
+    allergens: [{ code: 'gluten', presence: 'contains' }],
+  };
+  const glutenFree: ProductDto = {
+    ...penne,
+    id: 'pasta-gluten-free',
+    allergens: [{ code: 'gluten', presence: 'may-contain' }],
+  };
+  const products = new Map([penne, glutenFree].map((product) => [product.id, product]));
+
+  it('reconnaît des pâtes sans ingrédient contenant du gluten, traces comprises', () => {
+    expect(isGlutenFreeRecipe(glutenFree)).toBe(true);
+    expect(isGlutenFreeRecipe(products.get('pasta-penne'))).toBe(false);
+    expect(isGlutenFreeRecipe(undefined)).toBe(false);
+  });
+
+  it('cherche dans l’assiette en cours et le panier', () => {
+    expect(choosesGlutenFreeRecipe([null, 'pasta-penne'], products)).toBe(false);
+    expect(choosesGlutenFreeRecipe([null, 'pasta-gluten-free'], products)).toBe(true);
+    expect(choosesGlutenFreeRecipe(['pasta-gluten-free'], products)).toBe(true);
   });
 });

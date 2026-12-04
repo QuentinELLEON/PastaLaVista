@@ -12,8 +12,10 @@ import { setFetcher } from '../src/services/apiClient';
 const MARKERS: Record<(typeof COMPARISONS)[number]['id'], () => boolean> = {
   connected: () => firedRules().includes('RU1'),
   hurried: () => screen.queryByRole('button', { name: 'Désactiver le mode pressé' }) !== null,
+  // « Avant », sans les règles utilisateur, le mode protéines n'est pas en tête (L32)
   protein: () =>
-    screen.getByRole('button', { name: 'Mode protéines' }).getAttribute('aria-pressed') === 'true',
+    screen.queryByRole('button', { name: 'Mode protéines' })?.getAttribute('aria-pressed') ===
+    'true',
   guided: () => firedRules().includes('RU5'),
   filters: () => screen.queryAllByText('Contient un allergène évité').length > 0,
   party: () => firedRules().includes('RU-group-offer'),

@@ -67,6 +67,10 @@ export interface SessionState {
   nutritionChoice: boolean | null;
   dietaryFilters: DietaryFilters;
   proteinMode: boolean;
+  /** Le client a masqué les commandes kcal/protéines proposées d'après son profil. */
+  nutritionControlsDismissed: boolean;
+  /** Le client a touché aux filtres alimentaires : ils restent en tête jusqu'à la fin de la session. */
+  dietaryFiltersUsed: boolean;
   affinity: ProductAffinity | null;
   affinityDismissed: boolean;
   highContrast: boolean;
@@ -101,6 +105,8 @@ export const INITIAL_SESSION: SessionState = {
   nutritionChoice: null,
   dietaryFilters: EMPTY_DIETARY_FILTERS,
   proteinMode: false,
+  nutritionControlsDismissed: false,
+  dietaryFiltersUsed: false,
   affinity: null,
   affinityDismissed: false,
   highContrast: false,
@@ -153,6 +159,7 @@ export type SessionAction =
   | { type: 'dismissAffinity' }
   | { type: 'setHighContrast'; enabled: boolean }
   | { type: 'callStaff'; called: boolean }
+  | { type: 'dismissNutritionControls' }
   | { type: 'reset' }
   | { type: 'hydrate'; state: SessionState };
 
@@ -171,9 +178,17 @@ function receivedCart(state: SessionState, draft: OrderDraftDto, merge: boolean)
 export function sessionReducer(state: SessionState, action: SessionAction): SessionState {
   switch (action.type) {
     case 'setDietaryFilters':
-      return { ...state, dietaryFilters: action.filters };
+      return { ...state, dietaryFilters: action.filters, dietaryFiltersUsed: true };
     case 'setProteinMode':
-      return { ...state, proteinMode: action.enabled };
+      return { ...state, proteinMode: action.enabled, nutritionControlsDismissed: false };
+    case 'dismissNutritionControls':
+      // Masquer, c'est revenir à l'affichage standard : ni kcal choisies, ni mode protéines
+      return {
+        ...state,
+        nutritionControlsDismissed: true,
+        nutritionChoice: null,
+        proteinMode: false,
+      };
     case 'setAffinity':
       return state.affinityDismissed || state.affinity?.targetId === action.affinity.targetId
         ? state
@@ -310,6 +325,7 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         ...state,
         nutritionChoice: action.enabled,
         proteinMode: state.proteinMode && action.enabled,
+        nutritionControlsDismissed: false,
       };
     case 'setHighContrast':
       return { ...state, highContrast: action.enabled };

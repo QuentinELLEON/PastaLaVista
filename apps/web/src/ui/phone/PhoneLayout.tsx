@@ -5,7 +5,7 @@ import { useSession } from '../../state/SessionProvider';
 import { HelpPrompt } from '../shared/HelpPrompt';
 import { DietaryControls } from '../shared/DietaryControls';
 import { Icon, Logo } from '../shared/Icon';
-import { NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
+import { NutritionControls, NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
 import { TargetedHelp } from '../shared/TargetedHelp';
 import './phone.css';
 
@@ -101,7 +101,7 @@ export function PhoneLayout({ children, footer, fill, nutrition }: Props) {
           }
         >
           <PhoneHelp />
-          {nutrition && !state.helpRequested ? <NutritionToggle /> : null}
+          {nutrition && !state.helpRequested ? <NutritionControls /> : null}
           {nutrition ? <DietaryControls /> : null}
           {children}
         </main>

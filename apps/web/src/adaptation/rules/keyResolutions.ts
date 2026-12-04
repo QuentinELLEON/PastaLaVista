@@ -29,6 +29,28 @@ export const KEY_RESOLUTIONS: readonly KeyResolution[] = [
       'Accepter l’aide est un choix explicite : la suggestion liée au besoin prime sur celle du compte.',
   },
   {
+    key: 'content.nutritionControls',
+    weakestToStrongest: [
+      'RU-nutrition-affinity',
+      'RU-nutrition-concept',
+      'RU5',
+      'RU-nutrition-explicit',
+      'RU-nutrition-dismissed',
+    ],
+    reason:
+      'Les déclencheurs affichent tous les commandes ; seul le client peut les masquer, et son choix l’emporte.',
+  },
+  {
+    key: 'content.showNutrition',
+    weakestToStrongest: ['RU5', 'RU-nutrition-dismissed'],
+    reason: 'Masquer les commandes kcal est un choix explicite : il prime sur le mode guidé.',
+  },
+  {
+    key: 'content.dietaryControls',
+    weakestToStrongest: ['RU-dietary-gluten-free', 'RU-dietary-used'],
+    reason: 'Les deux règles affichent les filtres ; aucune ne les masque.',
+  },
+  {
     key: 'dialogue.helpPrompt',
     weakestToStrongest: ['RU4', 'RU8'],
     reason: 'Conditions exclusives (sans réponse ou refus) ; en cas d’erreur, le refus l’emporte.',

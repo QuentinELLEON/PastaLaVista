@@ -7,6 +7,7 @@ import { createContainer } from '../../api/src/composition-root';
 import { buildApp } from '../../api/src/http/app';
 import { App } from '../src/App';
 import { setFetcher } from '../src/services/apiClient';
+import { turnNutritionOnFromHelp } from './nutritionHelp';
 
 /** Reprise à la borne de la commande en cours : jamais de panier effacé sans accord. */
 describe('commande en cours : reprise à la borne et rappel sur smartphone', () => {
@@ -168,7 +169,7 @@ describe('commande en cours : reprise à la borne et rappel sur smartphone', () 
       0,
     );
     expect(within(inProgress).queryByText(/kcal · /)).toBeNull();
-    fireEvent.click(screen.getByRole('switch', { name: 'Afficher kcal et protéines' }));
+    await turnNutritionOnFromHelp();
     expect(within(inProgress).getByText(/Total de la commande · .*kcal/)).toBeTruthy();
     home.unmount();
 

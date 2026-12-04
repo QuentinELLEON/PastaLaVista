@@ -12,7 +12,7 @@
 
 ## 2. kcal et protéines (A08)
 
-- Interrupteur « Afficher kcal et protéines », accessible depuis **le bouton « ? »** et depuis les écrans de choix.
+- Interrupteur « Afficher kcal et protéines », accessible depuis **le bouton « ? »** pour tout client, et en tête des écrans de choix pour les profils concernés (A18, L32).
 - Valable sur **tous** les produits : pâtes (portion XL comprise), sauces, garnitures, extras, boissons, compositions, panier et totaux. Le catalogue fournit déjà ces deux valeurs par produit.
 - Borne **et** smartphone.
 - Effet immédiat, panier et étape conservés.
@@ -20,7 +20,8 @@
 
 | Situation | Valeur de départ | Le client peut changer |
 |---|---|---|
-| Standard | Masqué, sauf aux garnitures | Oui |
+| Standard | Masqué, garnitures comprises (L32) | Oui, depuis l'aide « ? » |
+| Commandes proposées d'après le profil (A18) | Masqué, sauf aux garnitures | Oui |
 | Mode guidé accepté | Affiché | Oui |
 | Mode protéines | Affiché, protéines en tête | Oui |
 
@@ -56,6 +57,7 @@ La réglementation européenne (règlement INCO n° 1169/2011) liste **14 allerg
 5. Une composition ou une assiette **cumule** les allergènes de ses éléments.
 6. Un produit exclu n'est **jamais** suggéré, ni dans une offre, ni par l'assistant.
 7. Prévoir « Demander à un employé ».
+8. Un accès « Allergènes » reste **visible pour tout client** sur les écrans de choix, même sans adaptation (L32, validé par l'équipe le 04/12/2026). Il devient le panneau « Filtres alimentaires » en tête quand le client a déjà utilisé les filtres ou choisi des pâtes sans gluten.
 
 ## 4. Régimes et « sans »
 

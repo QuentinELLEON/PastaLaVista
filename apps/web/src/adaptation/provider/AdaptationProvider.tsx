@@ -84,6 +84,11 @@ export function AdaptationProvider({
     camera,
   } = usePartyPresence(THRESHOLDS.presence, THRESHOLDS.partyFromCart, now, createCameraSensor);
   const [standardPreview, setStandardPreview] = useState(false);
+  // Retenu pour la session : retirer le produit ne cache pas de nouveau les filtres
+  const [glutenFreeChosen, setGlutenFreeChosen] = useState(false);
+  const observeGlutenFreeChoice = useCallback((chosen: boolean) => {
+    if (chosen) setGlutenFreeChosen(true);
+  }, []);
   const hysteresis = useRef(INITIAL_HYSTERESIS);
   const inferredRef = useRef(inferred);
   inferredRef.current = inferred;
@@ -159,6 +164,7 @@ export function AdaptationProvider({
     setInferred({ score: 0, mode: 'standard' });
     setAppliedMode('standard');
     setStandardPreview(false);
+    setGlutenFreeChosen(false);
   }, [ownCollector, ownRecorder, resetUserModel, resetPresence]);
 
   const context = useMemo<Context>(
@@ -176,8 +182,11 @@ export function AdaptationProvider({
       highContrast: inputs.highContrast,
       handoverReceived: inputs.handoverReceived,
       draftProblem: inputs.draftProblem,
+      nutritionControlsDismissed: inputs.nutritionControlsDismissed ?? false,
+      dietaryFiltersUsed: inputs.dietaryFiltersUsed ?? false,
+      glutenFreeChosen,
     }),
-    [user, inputs, signals, inferred.score, appliedMode],
+    [user, inputs, signals, inferred.score, appliedMode, glutenFreeChosen],
   );
 
   const decision = useMemo(() => {
@@ -201,6 +210,7 @@ export function AdaptationProvider({
       commitNow,
       resetGuidance,
       observeCartDishes,
+      observeGlutenFreeChoice,
       simulateParty,
       setPresenceSensor,
       camera,
@@ -218,6 +228,7 @@ export function AdaptationProvider({
       commitNow,
       resetGuidance,
       observeCartDishes,
+      observeGlutenFreeChoice,
       simulateParty,
       setPresenceSensor,
     ],

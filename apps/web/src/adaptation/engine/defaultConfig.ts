@@ -20,6 +20,8 @@ export function standardUiConfig(language: Locale = 'fr'): UiConfig {
       restartOffer: false,
       showWherePayGuide: false,
       groupOffer: null,
+      nutritionControls: false,
+      dietaryControls: false,
     },
     presentation: { density: 'standard', optionStyle: 'tiles', highContrast: false },
     dialogue: {
