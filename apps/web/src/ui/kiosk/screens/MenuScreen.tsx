@@ -6,8 +6,8 @@ import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals } from '../../../domain/cart/cart';
 import {
   COMPOSE_CATEGORY_ID,
-  DRINKS_CATEGORY_ID,
   POPULAR_CATEGORY_ID,
+  menuCategories,
   productsOfCategory,
 } from '../../../domain/catalog/catalog';
 import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
@@ -71,15 +71,17 @@ export function MenuScreen() {
   const { addProduct } = useCartActions();
   const dock = useCartDockProps();
   const endSession = useEndSession();
+  // Même condition que sur l'accueil : un client connecté retrouve ses favoris (L30)
   const showFavorites =
-    config.content.showUsualFirst && Boolean(state.customer?.recentOrders.length);
+    state.kioskLogin !== null ||
+    (config.content.showUsualFirst && Boolean(state.customer?.recentOrders.length));
   const [active, setActive] = useState<string>(POPULAR_CATEGORY_ID);
 
   const entries: RailEntry[] = [
     ...(showFavorites
       ? [{ id: FAVORITES_ID, label: t('favorites.title'), icon: 'star' as const }]
       : []),
-    ...catalog.categories.map((category) => ({
+    ...menuCategories(catalog).map((category) => ({
       id: category.id,
       label: category.name,
       icon: ICON_BY_CATEGORY[category.id as keyof typeof ICON_BY_CATEGORY] ?? ('menus' as const),
@@ -181,14 +183,6 @@ export function MenuScreen() {
           />
         ) : null}
       </div>
-      {products.length === 0 && active !== POPULAR_CATEGORY_ID && active !== DRINKS_CATEGORY_ID ? (
-        <section className="card k-stack k-empty">
-          <p role="status">{t('menu.empty')}</p>
-          <Button variant="primary" onClick={() => setActive(POPULAR_CATEGORY_ID)}>
-            {t('menu.showPopular')}
-          </Button>
-        </section>
-      ) : null}
     </KioskLayout>
   );
 }

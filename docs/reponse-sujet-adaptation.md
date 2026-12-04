@@ -187,7 +187,7 @@ Solution hybride : le client prépare sa commande sur son **smartphone** (en mob
 | Retrouver favoris et habituelle | Oui | Oui (si connecté) |
 | Choisir sur place ou à emporter | Oui | Oui |
 | Choisir la langue | Oui | Oui |
-| Chatbot d'aide à la commande | **Oui** | Option (voir point 6) |
+| Chatbot d'aide à la commande | **Oui** | Non (décision du 04/12/2026, voir point 6) |
 | Générer le QR code de commande | **Oui** | Non |
 | Scanner le QR code et retrouver la commande | Non | **Oui** |
 | Vérifier le récapitulatif | Oui (court) | **Oui** (final) |
@@ -195,6 +195,29 @@ Solution hybride : le client prépare sa commande sur son **smartphone** (en mob
 | **Payer** | **Non** (hypothèse) | **Oui** |
 | Lancer la préparation en cuisine | Non | **Oui** |
 | Obtenir le numéro de commande | Non | **Oui** |
+
+#### Parité de l'offre (L30, 04/12/2026)
+
+Retour du 02/12/2026 : « plus de choix sur smartphone que sur la borne ? ». Les deux appareils lisent le même catalogue ; ils l'exposent maintenant de la même façon. Un test (`catalogParity.e2e`) vérifie que la borne et le smartphone montrent les mêmes rubriques, dans le même ordre, avec les mêmes plats.
+
+| Sujet | Borne | Smartphone | Écart | Justification ou correction |
+|---|---|---|---|---|
+| Rubriques du menu | Rail : Composer, Populaires, Boissons, Desserts, Menus | Pastilles : les mêmes, dans le même ordre | Aucun | Corrigé : une seule fonction (`menuCategories`) ; « Composer » manquait au menu du smartphone |
+| Rubrique sans plat | Masquée | Masquée | Aucun | Corrigé : elle était montrée vide sur les deux (« Bientôt disponible ») |
+| Plats d'une rubrique | Tuiles | Lignes | Présentation seulement | Grand écran contre une colonne ; même liste (`productsOfCategory`) |
+| Composition (pâtes, sauces, garnitures, extras, XL, quantités) | Pas à pas | Pas à pas | Aucun | Même composant partagé (`PlateStepChoices`) |
+| Informations produit (description, kcal, protéines, allergènes) | Oui | Oui | Aucun | Mêmes composants et mêmes règles (A18) |
+| Favoris | Après connexion par QR, sur l'accueil et dans le rail du menu | Après connexion | Aucun | Corrigé : le rail de la borne les réservait à l'habitué |
+| Habituelle en un appui | Habitué reconnu | Habitué reconnu | Aucun | Même règle (RU1) |
+| Connexion | QR code affiché par la borne | Comptes de démonstration | Voulu | La borne est publique : on n'y saisit rien, le téléphone confirme |
+| Langue | Drapeaux sur l'écran d'attente, bouton de la barre du haut | Liste en bas de l'accueil | Présentation seulement | Mêmes langues |
+| Suggestion de boisson | Au récapitulatif | Non | Non tranché | Relève de la refonte des suggestions (L34, L35) |
+| Suggestion de protéines | Au récapitulatif, en mode protéines | Au récapitulatif, en mode protéines | Aucun | Même moteur |
+| Offre duo | Au paiement | Non | Voulu | L'offre se valide au paiement, qui n'existe qu'à la borne ; la commande du téléphone y est proposée |
+| Assistant (chatbot) | Non | Oui | Voulu | Décision du 04/12/2026 : le téléphone est personnel et se prête à l'écrit ; la borne propose l'aide « ? » et l'appel d'un employé |
+| Paiement, cuisine, numéro de commande | Oui | Non | Voulu | Décision D8 : rien ne se fait à distance |
+| QR de transfert | Lecture | Génération | Voulu | Passage du téléphone à la borne (point 5) |
+| Caméra (groupe) | Option, désactivée par défaut | Non | Voulu | Le téléphone est tenu par une personne ; le groupe se déduit du panier sur les deux (L33) |
 
 ### Point 2 — Tableau comparatif des parcours d'IHM
 
@@ -273,7 +296,7 @@ Règles de passage :
 
 | Question | Réponse |
 |---|---|
-| Où | Smartphone (priorité) ; borne en option, bouton d'aide |
+| Où | Smartphone seulement (décision du 04/12/2026) ; la borne propose l'aide « ? » et l'appel d'un employé |
 | Pour qui | Alexovitch (traduction, choix selon un besoin : sucres lents, protéines) ; Jérémy n'en a pas besoin |
 | Fonctions | Proposer un plat selon un besoin, afficher kcal et protéines, répondre sur les ingrédients, ajouter au panier, **appeler un employé** |
 | Limites | Pas de paiement dans le chat ; ne propose que des produits réels du menu ; ne donne pas de conseil médical |

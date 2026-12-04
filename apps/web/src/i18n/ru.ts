@@ -68,7 +68,6 @@ export const ru: Dictionary = {
   'step.pay': 'Оплата',
 
   'menu.categories': 'Категории',
-  'menu.empty': 'Скоро появится',
   'menu.composeTile': 'Составить своё блюдо',
   'menu.composeHint': 'Паста, соус, добавки, дополнения',
 
@@ -268,7 +267,6 @@ export const ru: Dictionary = {
   'favorites.orderCountOne': 'Заказов: {count}',
   'favorites.orderCount': 'Заказов: {count}',
   'favorites.goHistory': 'Показать прошлые заказы',
-  'menu.showPopular': 'Показать популярные блюда',
   'chat.thinking': 'Помощник подбирает ответ…',
   'retrieve.searching': 'Ищем ваш заказ…',
   'home.loginLoading': 'Готовим QR-код…',

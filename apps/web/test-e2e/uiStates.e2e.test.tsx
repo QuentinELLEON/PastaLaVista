@@ -135,12 +135,16 @@ describe('états d’erreur et états vides', () => {
     await screen.findByText('Ma commande · 0 article');
   });
 
-  it('catégorie sans produit : un bouton ramène aux plats populaires', async () => {
+  it('rubrique sans produit : masquée sur la borne comme sur le smartphone (L30)', async () => {
     hiddenCategoryId = 'cat-desserts';
     await menu();
-    await press('Desserts');
-    await press('Voir les plats populaires');
     await screen.findByRole('button', { name: /La Classique/ });
+    expect(screen.queryByRole('button', { name: 'Desserts' })).toBeNull();
+    cleanup();
+
+    openApp('/m/menu');
+    await screen.findByRole('button', { name: 'Boissons' });
+    expect(screen.queryByRole('button', { name: 'Desserts' })).toBeNull();
   });
 
   it('desserts proposés sur la borne et sur le smartphone (L31)', async () => {

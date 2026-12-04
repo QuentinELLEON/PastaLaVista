@@ -43,3 +43,15 @@ function isMenuItem(product: ProductDto): boolean {
 export const POPULAR_CATEGORY_ID = 'cat-populaires';
 export const DRINKS_CATEGORY_ID = 'cat-boissons';
 export const COMPOSE_CATEGORY_ID = 'cat-composer';
+
+/**
+ * Rubriques du menu, dans l'ordre du catalogue : la même liste sur la borne et le smartphone
+ * (L30). « Composer » ouvre la composition de l'assiette ; une rubrique sans plat à commander
+ * n'est montrée sur aucun des deux appareils.
+ */
+export function menuCategories(catalog: Catalog): CategoryDto[] {
+  return catalog.categories.filter(
+    (category) =>
+      category.id === COMPOSE_CATEGORY_ID || productsOfCategory(catalog, category.id).length > 0,
+  );
+}

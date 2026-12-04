@@ -4,7 +4,12 @@ import { isBundleKind, type ProductDto } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
-import { POPULAR_CATEGORY_ID, productsOfCategory } from '../../../domain/catalog/catalog';
+import {
+  COMPOSE_CATEGORY_ID,
+  POPULAR_CATEGORY_ID,
+  menuCategories,
+  productsOfCategory,
+} from '../../../domain/catalog/catalog';
 import { DEMO_ACCOUNTS } from '../../../mock/demoAccounts';
 import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
 import { formatPrice } from '../../../shared/format';
@@ -200,7 +205,7 @@ export function PhoneMenu() {
   const navigate = useNavigate();
   const [active, setActive] = useState(POPULAR_CATEGORY_ID);
   const count = cartItemCount(state.cart);
-  const categories = catalog.categories.filter((category) => category.id !== 'cat-composer');
+  const categories = menuCategories(catalog);
   const choices = productsOfCategory(catalog, active);
   const products = state.proteinMode ? sortByProtein(choices, catalog) : choices;
   const sectionRef = useSectionSensing(`menu:${active}`);
@@ -226,33 +231,36 @@ export function PhoneMenu() {
       }
     >
       <div className="chips" style={{ padding: 0 }} role="group" aria-label={t('menu.categories')}>
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            className="chip"
-            aria-pressed={active === category.id}
-            onClick={() => setActive(category.id)}
-          >
-            {category.name}
-          </button>
-        ))}
+        {categories.map((category) =>
+          // Comme sur la borne, « Composer » ouvre la composition au lieu d'une liste
+          category.id === COMPOSE_CATEGORY_ID ? (
+            <button
+              key={category.id}
+              type="button"
+              className="chip"
+              onClick={() => navigate('/m/compose')}
+            >
+              {category.name}
+            </button>
+          ) : (
+            <button
+              key={category.id}
+              type="button"
+              className="chip"
+              aria-pressed={active === category.id}
+              onClick={() => setActive(category.id)}
+            >
+              {category.name}
+            </button>
+          ),
+        )}
       </div>
       <AffinitySuggestions renderProduct={(product) => <ProductRow product={product} />} />
-      {products.length === 0 ? (
-        <section className="p-card">
-          <p role="status">{t('menu.empty')}</p>
-          <Button block onClick={() => setActive(POPULAR_CATEGORY_ID)}>
-            {t('menu.showPopular')}
-          </Button>
-        </section>
-      ) : (
-        <div className="p-list" ref={sectionRef}>
-          {products.map((product) => (
-            <ProductRow key={product.id} product={product} />
-          ))}
-        </div>
-      )}
+      <div className="p-list" ref={sectionRef}>
+        {products.map((product) => (
+          <ProductRow key={product.id} product={product} />
+        ))}
+      </div>
     </PhoneLayout>
   );
 }

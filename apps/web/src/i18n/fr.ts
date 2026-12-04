@@ -65,7 +65,6 @@ export const fr = {
   'step.pay': 'Payer',
 
   'menu.categories': 'Catégories',
-  'menu.empty': 'Bientôt disponible',
   'menu.composeTile': 'Composer mon assiette',
   'menu.composeHint': 'Pâtes, sauce, garnitures, extras',
 
@@ -270,7 +269,6 @@ export const fr = {
   'favorites.orderCountOne': '{count} commande',
   'favorites.orderCount': '{count} commandes',
   'favorites.goHistory': 'Voir mes commandes passées',
-  'menu.showPopular': 'Voir les plats populaires',
   'chat.thinking': 'L’assistant cherche une réponse…',
   'retrieve.searching': 'Recherche de votre commande…',
   'home.loginLoading': 'Préparation du QR code…',

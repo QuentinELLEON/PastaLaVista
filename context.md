@@ -268,7 +268,7 @@ Criteria are tied to the three tasks and the three adaptation levels. Full table
 | Favourites and usual | yes | yes (if logged in) |
 | On site vs takeaway | yes | yes |
 | Language | yes | yes |
-| Chatbot | **yes** | optional |
+| Chatbot | **yes** | no (team decision of 2026-12-04) |
 | Generate order QR code | **yes** | no |
 | Scan QR code, retrieve order | no | **yes** |
 | Review recap | yes (short) | **yes** (final) |
@@ -346,7 +346,7 @@ Rules: nothing goes to the kitchen before payment; the draft carries items, opti
 
 | Question | Answer |
 |---|---|
-| Where | smartphone first; kiosk optional behind the help button |
+| Where | smartphone only (team decision of 2026-12-04); the kiosk offers the "?" help and "call staff" instead |
 | For whom | Alexovitch (translation, choice by need: slow carbs, protein); Jérémy does not need it |
 | Functions | suggest a dish from a need, show kcal and protein, answer ingredient questions, add to cart, **call staff** |
 | Limits | no payment in chat; only real catalogue products; no medical advice |
@@ -613,7 +613,7 @@ The standalone HTML started as a canvas export and includes local interaction de
 - (Resolved 2026-11-23: TypeScript, plain CSS tokens, Vitest.)
 - Final split of tasks between smartphone and kiosk (assumed: no payment on phone).
 - Handover mechanism details (QR, code, account, NFC) and token lifetime.
-- Chatbot on the kiosk too? For which persona(s)?
+- (Resolved 2026-12-04: the chatbot stays on the smartphone only.)
 - Native review of the Russian strings added after issue #29 was closed.
 - Group name and Slack channel.
 - Stage 2: validate the plan, and ask the instructors whether logistic regression and optimisation-based UI generation count as AI.
@@ -699,6 +699,8 @@ Where they conflict, these decisions **supersede** sections 7.4 and 7.5 (guidanc
 A human reviewer (probably an instructor) tested the app on 2026-12-02 (raw notes: `../Feedbacks_2_12.txt`, outside the repo). The key message: **the course is about the machine adapting to its user, so suggestions must carry most of the adaptations.** A control shown to everyone (nutrition toggles, dietary filter panel, "Vous êtes plusieurs ?" button, language-first screen) is a feature, not an adaptation. When in doubt, prefer: detect silently, then change what is suggested or shown; keep a discreet explicit entry point for safety-critical information (allergens).
 
 Work packages created from it (issue number = lot number + 26): L25 #51 kiosk dialogs contained in the scaled frame; L26 #52 inactivity 60 s and countdown reset; L27 #53 benchmark (this section); L28 #54 attract screen with language flags; L29 #55 compact cart bar, full order only at review; L30 #56 kiosk/phone parity; L31 #57 desserts; L32 #58 nutrition/protein/dietary controls shown by profile; L33 #59 party detected from the cart, no question; L34 #60 "Pour vous" tab and single suggestion engine; L35 #61 one suggestion strategy per user-model facet. Suggested order: #51 #52 #57, then #54 #59 #55 #58 #56, then #60 #61. Do not touch #23 (L17).
+
+**Kiosk/phone parity (L30, 2026-12-04):** both devices list menu categories through `menuCategories(catalog)` (`domain/catalog`): catalogue order, "Composer" opens the plate composer (rail entry on the kiosk, chip on the phone menu), a category without orderable item is hidden on both (the empty-category message is gone). The kiosk menu rail shows "Mes favoris" under the same condition as the kiosk home (QR login, or regular with history). `catalogParity.e2e` checks that both expose the same categories and products. Remaining device differences and their justification: `docs/reponse-sujet-adaptation.md`, section 4, point 1.
 
 **Profile-driven controls (L32, team decision of 2026-12-04):** the standard UI shows neither the kcal/protein switch, nor protein mode, nor the dietary filter panel at the top of choice screens. `UiConfig.content.nutritionControls` is set by rules on an inferred protein affinity, a guided non-French customer, accepted help (RU5) or an explicit kcal/protein choice (from the "?" help, which always keeps the switch); "Masquer" (`nutritionControlsDismissed`) wins over all of them and also clears `showNutrition`. `content.dietaryControls` turns the discreet, always-visible "Allergènes" access into the "Filtres alimentaires" panel when the customer has already used the filters in the session or chose gluten-free pasta; no rule ever ticks a filter or infers an allergy or diet. Toppings show kcal by default only when nutrition controls are on. Account preferences do not exist yet (no API field), so the "account" triggers of the issue are not implemented. The debug panel explains each control.
 
