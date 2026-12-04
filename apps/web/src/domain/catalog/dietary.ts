@@ -1,4 +1,9 @@
-import { computeAllergens, type OrderLineInput, type ProductDto } from '@pastalavista/shared';
+import {
+  computeAllergens,
+  isBundleKind,
+  type OrderLineInput,
+  type ProductDto,
+} from '@pastalavista/shared';
 import { hasDietaryFilters, type DietaryFilters } from '../../shared/dietary';
 import type { Catalog } from './catalog';
 
@@ -21,7 +26,7 @@ function matchesDiet(
     (tag) => tag.code === diet && (tag.code !== 'halal' || tag.certification.trim() !== ''),
   );
   if (declared) return true;
-  if (diet === 'halal' || product.kind !== 'composition' || !product.compositionItems.length)
+  if (diet === 'halal' || !isBundleKind(product.kind) || !product.compositionItems.length)
     return false;
   const path = new Set([...ancestors, product.id]);
   return product.compositionItems.every(({ productId }) =>

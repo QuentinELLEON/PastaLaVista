@@ -43,6 +43,18 @@ const products = indexProducts([
       { productId: 'tomate', quantity: 1 },
     ],
   }),
+  product({ id: 'jus', kind: 'drink', priceCents: 200, kcal: 110, proteinG: 2 }),
+  product({ id: 'yaourt', kind: 'dessert', priceCents: 350, kcal: 270, proteinG: 19 }),
+  product({
+    id: 'menu',
+    kind: 'formula',
+    priceCents: 1300,
+    compositionItems: [
+      { productId: 'classique', quantity: 1 },
+      { productId: 'jus', quantity: 1 },
+      { productId: 'yaourt', quantity: 1 },
+    ],
+  }),
 ]);
 
 const alexeiPlate: OrderLineInput = {
@@ -89,6 +101,15 @@ describe('computeTotals', () => {
       options: [],
     };
     expect(computeTotals([line], products)).toEqual({ totalCents: 950, kcal: 420, proteinG: 14 });
+  });
+
+  it("utilise le prix fixe d'une formule et somme la nutrition de ses éléments", () => {
+    const line: OrderLineInput = { productId: 'menu', quantity: 2, extraXl: false, options: [] };
+    expect(computeTotals([line], products)).toEqual({
+      totalCents: 2600,
+      kcal: 2 * (420 + 110 + 270),
+      proteinG: 2 * (14 + 2 + 19),
+    });
   });
 
   it('refuse un produit inconnu', () => {

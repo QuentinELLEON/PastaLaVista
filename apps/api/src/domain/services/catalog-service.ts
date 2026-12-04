@@ -2,6 +2,7 @@ import {
   computeAllergens,
   DEFAULT_LOCALE,
   indexProducts,
+  isBundleKind,
   type CategoryDto,
   type Locale,
   type ProductDto,
@@ -73,7 +74,7 @@ export class CatalogService {
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((product) =>
         toProductDto(
-          product.kind === 'composition'
+          isBundleKind(product.kind)
             ? { ...product, ...computeAllergens({ productId: product.id, options: [] }, byId) }
             : product,
           locale,

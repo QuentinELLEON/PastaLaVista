@@ -103,6 +103,7 @@ function contains(...codes: ProductAllergen['code'][]): ProductAllergen[] {
 
 const COMPOSER = 'cat-composer';
 const DESSERTS = 'cat-desserts';
+const MENUS = 'cat-menus';
 const seeds: ProductSeedInput[] = [
   {
     id: 'pasta-penne',
@@ -506,6 +507,62 @@ const seeds: ProductSeedInput[] = [
       ['Yaourt grec, miel et noix', 'Yaourt grec épais, miel, cerneaux de noix'],
       ['Greek yogurt, honey and walnuts', 'Thick Greek yogurt, honey, walnut halves'],
       ['Греческий йогурт с мёдом и орехами', 'Густой греческий йогурт, мёд, грецкие орехи'],
+    ],
+  },
+  // Formules : un plat populaire, une boisson et un dessert, 1,50 € de moins qu'à l'unité.
+  // Nutrition, allergènes et régimes se déduisent des éléments, comme pour les compositions.
+  {
+    id: 'menu-classique',
+    kind: 'formula',
+    categoryId: MENUS,
+    priceCents: 1300,
+    kcal: 0,
+    proteinG: 0,
+    items: [
+      { productId: 'comp-classique', quantity: 1 },
+      { productId: 'drink-limonade', quantity: 1 },
+      { productId: 'dessert-panna-cotta', quantity: 1 },
+    ],
+    text: [
+      ['Menu Classique', 'La Classique, limonade, panna cotta'],
+      ['Classic meal', 'The Classic, lemonade, panna cotta'],
+      ['Меню «Классика»', 'Классика, лимонад, панна-котта'],
+    ],
+  },
+  {
+    id: 'menu-veggie',
+    kind: 'formula',
+    categoryId: MENUS,
+    priceCents: 1450,
+    kcal: 0,
+    proteinG: 0,
+    items: [
+      { productId: 'comp-veggie', quantity: 1 },
+      { productId: 'drink-jus', quantity: 1 },
+      { productId: 'dessert-tiramisu', quantity: 1 },
+    ],
+    text: [
+      ['Menu Veggie', 'La Veggie, jus d’orange, tiramisu'],
+      ['Veggie meal', 'The Veggie, orange juice, tiramisu'],
+      ['Меню «Вегги»', 'Вегги, апельсиновый сок, тирамису'],
+    ],
+  },
+  {
+    id: 'menu-proteine',
+    kind: 'formula',
+    categoryId: MENUS,
+    priceCents: 1650,
+    kcal: 0,
+    proteinG: 0,
+    items: [
+      { productId: 'comp-proteinee', quantity: 1 },
+      { productId: 'drink-eau', quantity: 1 },
+      { productId: 'dessert-yaourt-grec', quantity: 1 },
+    ],
+    text: [
+      ['Menu Protéiné', 'La Protéinée, eau, yaourt grec'],
+      ['Protein meal', 'The Protein, water, Greek yogurt'],
+      ['Меню «Протеиновое»', 'Протеиновая, вода, греческий йогурт'],
     ],
   },
 ];

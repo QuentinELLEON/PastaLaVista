@@ -1,4 +1,11 @@
-import { OFFERS, type Offer, type OfferId, type OfferSlot, type PricingProduct } from './catalog';
+import {
+  OFFERS,
+  isBundleKind,
+  type Offer,
+  type OfferId,
+  type OfferSlot,
+  type PricingProduct,
+} from './catalog';
 import type { OrderLineInput, Totals } from './order';
 
 /** Supplément de la portion XL (centimes). */
@@ -58,7 +65,7 @@ function productNutrition(
   extraXl: boolean,
   products: ProductIndex,
 ): Nutrition {
-  if (product.kind === 'composition') {
+  if (isBundleKind(product.kind)) {
     return product.compositionItems.reduce<Nutrition>(
       (acc, item) => {
         const part = productNutrition(requireProduct(products, item.productId), false, products);

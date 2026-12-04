@@ -1,5 +1,6 @@
 import {
   indexProducts,
+  isBundleKind,
   type CategoryDto,
   type ProductDto,
   type ProductIndex,
@@ -36,7 +37,7 @@ export function productsOfCategory(catalog: Catalog, categoryId: string): Produc
 
 /** Seuls les plats prêts à commander apparaissent dans les rubriques du menu (pas les ingrédients). */
 function isMenuItem(product: ProductDto): boolean {
-  return product.kind === 'composition' || product.kind === 'drink' || product.kind === 'dessert';
+  return isBundleKind(product.kind) || product.kind === 'drink' || product.kind === 'dessert';
 }
 
 export const POPULAR_CATEGORY_ID = 'cat-populaires';

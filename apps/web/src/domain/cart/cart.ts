@@ -93,6 +93,8 @@ export function describeLine(line: OrderLine, catalog: Catalog): LineLabel {
       return option.quantity > 1 ? `${name} × ${option.quantity}` : name;
     })
     .join(' · ');
+  // Une formule n'a pas d'options : son contenu (plat, boisson, dessert) tient dans sa description
+  if (base?.kind === 'formula' && !details) return { title, details: base.description };
   return { title, details };
 }
 

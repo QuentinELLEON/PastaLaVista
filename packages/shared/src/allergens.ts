@@ -1,5 +1,6 @@
 import {
   ALLERGEN_CODES,
+  isBundleKind,
   type AllergenDeclaration,
   type ProductAllergen,
   type ProductDto,
@@ -23,7 +24,7 @@ export function computeAllergens(
       allergenStatus = 'unknown';
       return;
     }
-    if (product.kind === 'composition') {
+    if (isBundleKind(product.kind)) {
       if (product.compositionItems.length === 0) allergenStatus = 'unknown';
       visiting.add(id);
       for (const item of product.compositionItems) visit(item.productId);

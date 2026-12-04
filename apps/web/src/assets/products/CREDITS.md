@@ -6,6 +6,8 @@ Pour les photos verticales (thon et boissons), les côtés sont complétés par 
 
 La photo `comp-proteinee.webp` a aussi été éclaircie. Aucune photo libre montrant à la fois des pâtes complètes, de la sauce bolognaise et du poulet n’a été trouvée le 01/12/2026 : elle reste une illustration approchante.
 
+Les photos des formules (`menu-*.webp`) sont des montages de trois photos du tableau : le plat, la boisson et le dessert. Leurs auteurs sont ceux de ces trois photos ; chaque montage est diffusé sous CC BY-SA 4.0, compatible avec les licences de ses éléments.
+
 Les photos sous licence CC BY-SA restent, une fois modifiées, sous la même licence.
 Les marques visibles appartiennent à leurs propriétaires ; les photos illustrent des produits fictifs.
 
@@ -37,3 +39,6 @@ Les marques visibles appartiennent à leurs propriétaires ; les photos illustre
 | `dessert-panna-cotta.webp` | [Panna Cotta with fresh berries.jpg](<https://commons.wikimedia.org/wiki/File:Panna_Cotta_with_fresh_berries.jpg>) | Kimberly Vardeman | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | `dessert-cannoli.webp` | [Cannoli siciliani (7472226896).jpg](<https://commons.wikimedia.org/wiki/File:Cannoli_siciliani_(7472226896).jpg>) | mat's eye | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | `dessert-yaourt-grec.webp` | [Flickr - cyclonebill - Græsk yoghurt med honning og valnødder.jpg](<https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Græsk_yoghurt_med_honning_og_valnødder.jpg>) | cyclonebill | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| `menu-classique.webp` | Montage de `comp-classique.webp`, `drink-limonade.webp` et `dessert-panna-cotta.webp` | Auteurs de ces trois photos | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `menu-veggie.webp` | Montage de `comp-veggie.webp`, `drink-jus.webp` et `dessert-tiramisu.webp` | Auteurs de ces trois photos | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `menu-proteine.webp` | Montage de `comp-proteinee.webp`, `drink-eau.webp` et `dessert-yaourt-grec.webp` | Auteurs de ces trois photos | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |

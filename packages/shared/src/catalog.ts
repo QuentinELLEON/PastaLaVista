@@ -8,8 +8,18 @@ export const PRODUCT_KINDS = [
   'drink',
   'dessert',
   'composition',
+  'formula',
 ] as const;
 export type ProductKind = (typeof PRODUCT_KINDS)[number];
+
+/**
+ * Produits faits d'autres produits : composition populaire (une assiette) et formule
+ * (une composition, une boisson et un dessert à prix réduit). Leur nutrition, leurs
+ * allergènes et leurs régimes se déduisent de leurs éléments.
+ */
+export function isBundleKind(kind: ProductKind): kind is 'composition' | 'formula' {
+  return kind === 'composition' || kind === 'formula';
+}
 
 export const OFFER_IDS = ['duo'] as const;
 export type OfferId = (typeof OFFER_IDS)[number];
@@ -82,7 +92,7 @@ export interface ProductDietaryData extends AllergenDeclaration {
   dietTags: DietTag[];
 }
 
-/** Ligne d'une composition populaire : produit de base et quantité. */
+/** Élément d'une composition populaire ou d'une formule : produit et quantité. */
 export interface CompositionItem {
   productId: string;
   quantity: number;
@@ -104,7 +114,7 @@ export interface ProductDto extends ProductDietaryData {
   /** « Sucres lents » : pâtes complètes. */
   isSlowCarb: boolean;
   sortOrder: number;
-  /** Renseigné uniquement pour les compositions populaires. */
+  /** Renseigné uniquement pour les compositions populaires et les formules. */
   compositionItems: CompositionItem[];
 }
 

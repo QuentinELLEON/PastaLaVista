@@ -144,3 +144,18 @@ Quatre desserts **fictifs** remplissent la catégorie « Desserts », sur la bor
 | `dessert-yaourt-grec` | Yaourt grec, miel et noix | 3,50 € | 270 | 19 g | lait, fruits à coque | végétarien, sans porc | Dessert riche en protéines (mode protéines) |
 
 La panna cotta contient de la gélatine : elle ne porte ni l'étiquette végétarienne ni « sans porc », et le filtre végétarien la signale. Les suggestions de dessert elles-mêmes relèvent des lots L34 et L35.
+
+## 9. Formules (catégorie « Menus »)
+
+Décision d'équipe du 03/12/2026 : la catégorie « Menus » propose des **formules** plutôt que d'être masquée. Une formule (type de produit `formula`) réunit un plat populaire, une boisson et un dessert, pour 1,50 € de moins qu'à l'unité.
+
+| Identifiant | Nom | Contenu | Prix | Prix à l'unité |
+|---|---|---|---|---|
+| `menu-classique` | Menu Classique | La Classique, limonade, panna cotta | 13,00 € | 14,50 € |
+| `menu-veggie` | Menu Veggie | La Veggie, jus d'orange, tiramisu | 14,50 € | 16,00 € |
+| `menu-proteine` | Menu Protéiné | La Protéinée, eau, yaourt grec | 16,50 € | 18,00 € |
+
+- Comme pour une composition, la nutrition, les allergènes et les régimes se déduisent des éléments : un filtre « sans lait » signale le Menu Classique à cause de la panna cotta.
+- Une formule n'est pas une assiette : elle ne se modifie pas dans l'écran de composition, ne compte pas dans l'offre duo et n'est proposée ni par l'assistant ni dans les plats populaires.
+- Le client ne peut pas encore changer la boisson ou le dessert d'une formule.
+- Dans le panier, la ligne d'une formule rappelle son contenu.

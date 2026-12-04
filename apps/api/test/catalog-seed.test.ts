@@ -1,5 +1,6 @@
 import { LOCALES } from '@pastalavista/shared';
 import { describe, expect, it } from 'vitest';
+import type { Product } from '../src/domain/entities';
 import { PRODUCT_SEED } from '../src/infrastructure/seed/catalog.seed';
 
 const DESSERT_PRICE_RANGE_CENTS = { min: 300, max: 450 };
@@ -39,5 +40,31 @@ describe('catalogue fictif : desserts (L31)', () => {
       'dessert-yaourt-grec',
     );
     expect(desserts.some((dessert) => dessert.id === 'dessert-cannoli')).toBe(true);
+  });
+});
+
+describe('catalogue fictif : formules (Menus)', () => {
+  const byId = new Map(PRODUCT_SEED.map((product) => [product.id, product]));
+  const formulas = PRODUCT_SEED.filter((product) => product.kind === 'formula');
+  const kindsOf = (formula: Product) =>
+    formula.compositionItems.map(({ productId }) => byId.get(productId)?.kind).sort();
+
+  it('remplit la catégorie Menus avec des formules nommées dans les trois langues', () => {
+    expect(formulas.length).toBeGreaterThanOrEqual(3);
+    for (const formula of formulas) {
+      expect(formula.categoryId).toBe('cat-menus');
+      expect(formula.translations.map(({ locale }) => locale).sort()).toEqual([...LOCALES].sort());
+    }
+  });
+
+  it('réunit un plat populaire, une boisson et un dessert, moins cher qu’à l’unité', () => {
+    for (const formula of formulas) {
+      expect(kindsOf(formula)).toEqual(['composition', 'dessert', 'drink']);
+      const separately = formula.compositionItems.reduce(
+        (sum, { productId, quantity }) => sum + (byId.get(productId)?.priceCents ?? 0) * quantity,
+        0,
+      );
+      expect(formula.priceCents).toBeLessThan(separately);
+    }
   });
 });
