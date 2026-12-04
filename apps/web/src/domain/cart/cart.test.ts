@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OrderLine } from '@pastalavista/shared';
 import { catalog } from '../../../test/catalogFixture';
+import { buildCatalog } from '../catalog/catalog';
 import {
   addLine,
   addOptionToLine,
@@ -67,6 +68,19 @@ describe('panier', () => {
       catalog,
     );
     expect(label).toEqual({ title: 'Penne XL', details: 'Poulet grillé × 2' });
+  });
+
+  it('décrit une formule par son contenu', () => {
+    const formula = {
+      ...catalog.byId.get('comp-classique')!,
+      id: 'menu-classique',
+      kind: 'formula' as const,
+      name: 'Menu Classique',
+      description: 'La Classique, eau, tiramisu',
+    };
+    const withFormula = buildCatalog([...catalog.products, formula], catalog.categories);
+    const label = describeLine(line('a', { productId: formula.id, options: [] }), withFormula);
+    expect(label).toEqual({ title: 'Menu Classique', details: 'La Classique, eau, tiramisu' });
   });
 });
 

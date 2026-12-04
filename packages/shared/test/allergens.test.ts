@@ -42,6 +42,27 @@ const products = new Map<string, Entry>([
       allergens: [],
     },
   ],
+  [
+    'dessert',
+    {
+      kind: 'dessert',
+      compositionItems: [],
+      allergenStatus: 'declared',
+      allergens: [{ code: 'milk', presence: 'contains' }],
+    },
+  ],
+  [
+    'formula',
+    {
+      kind: 'formula',
+      compositionItems: [
+        { productId: 'composition', quantity: 1 },
+        { productId: 'dessert', quantity: 1 },
+      ],
+      allergenStatus: 'unknown',
+      allergens: [],
+    },
+  ],
 ]);
 
 describe('cumul des allergènes', () => {
@@ -54,6 +75,17 @@ describe('cumul des allergènes', () => {
       allergens: [
         { code: 'gluten', presence: 'contains' },
         { code: 'eggs', presence: 'contains' },
+      ],
+    });
+  });
+
+  it('cumule le plat et le dessert d’une formule', () => {
+    expect(computeAllergens({ productId: 'formula', options: [] }, products)).toEqual({
+      allergenStatus: 'declared',
+      allergens: [
+        { code: 'gluten', presence: 'contains' },
+        { code: 'eggs', presence: 'contains' },
+        { code: 'milk', presence: 'contains' },
       ],
     });
   });

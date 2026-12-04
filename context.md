@@ -150,7 +150,9 @@ All data below is **fictitious mock data** used by the prototype. Replace it bef
 **Drinks:** Eau 1,50 €; Limonade 1,50 €; Jus d'orange 2,00 €.
 **Popular compositions:** La Classique 9,50 € (Penne, tomate basilic); La Veggie 10,00 € (Spaghetti, pesto, légumes); La Protéinée 13,00 € (Complètes, bolognaise, poulet).
 **Desserts (L31, #57):** Tiramisu 4,00 € (340 kcal / 6 g); Panna cotta fruits rouges 3,50 € (280 / 3; gelatine, so no vegetarian or pork-free tag); Cannoli à partager, three pieces, 4,50 € (660 / 15; the sharing dessert); Yaourt grec, miel et noix 3,50 € (270 / 19; the high-protein dessert). Allergens are declared for all four. Ids `dessert-*`.
-**Menu categories:** Composer, Populaires, Boissons, Desserts, Menus (Menus has no content yet; team decision of 2026-12-03: fill it with formulas, a separate work package).
+**Formulas (category Menus, team decision of 2026-12-03):** product kind `formula`, fixed bundles of one popular composition, one drink and one dessert, 1,50 € cheaper than separately: Menu Classique 13,00 € (La Classique, limonade, panna cotta); Menu Veggie 14,50 € (La Veggie, jus d'orange, tiramisu); Menu Protéiné 16,50 € (La Protéinée, eau, yaourt grec). Like compositions, their nutrition, allergens and diets come from their items (`isBundleKind`). They are not plates: not editable in the composer, not counted by the duo offer, not proposed by the chat or the popular list. The customer cannot swap the drink or dessert yet. Photos are montages of the item photos. Ids `menu-*`.
+
+**Menu categories:** Composer, Populaires, Boissons, Desserts, Menus.
 
 **Nutrition (per portion, mock):** Poulet grillé 165 kcal / 31 g protein; Thon 110 / 24; Œuf 78 / 6; Spaghetti complètes XL 720 kcal / 28 g; Sauce bolognaise 250 kcal / 14 g.
 

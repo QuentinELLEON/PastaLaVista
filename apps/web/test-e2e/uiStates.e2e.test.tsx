@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { BrowserRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
+import type { ProductDto } from '@pastalavista/shared';
 import { createContainer } from '../../api/src/composition-root';
 import { buildApp } from '../../api/src/http/app';
 import { App } from '../src/App';
@@ -14,9 +15,12 @@ const TECHNICAL = 'ECONNRESET at repository.update (line 42)';
 describe('états d’erreur et états vides', () => {
   let api: FastifyInstance;
   let failure: { path: RegExp; code: string } | null = null;
+  // Toutes les catégories ont des produits : le test de l'état vide en masque une
+  let hiddenCategoryId: string | null = null;
 
   beforeEach(async () => {
     failure = null;
+    hiddenCategoryId = null;
     window.sessionStorage.clear();
     const container = createContainer({
       policy: { ttlMinutes: 30, loginSessionTtlSeconds: 120, mockAuthEnabled: true },
@@ -36,12 +40,19 @@ describe('états d’erreur et états vides', () => {
         headers: (init?.headers ?? {}) as Record<string, string>,
         payload: typeof init?.body === 'string' ? init.body : undefined,
       });
-      return new Response(response.body, {
+      return new Response(withoutHiddenCategory(url.pathname, response.body), {
         status: response.statusCode,
         headers: { 'content-type': String(response.headers['content-type'] ?? 'application/json') },
       });
     });
   });
+
+  function withoutHiddenCategory(pathname: string, body: string): string {
+    if (hiddenCategoryId === null || !pathname.endsWith('/catalog/products')) return body;
+    const { products } = JSON.parse(body) as { products: ProductDto[] };
+    const visible = products.filter((product) => product.categoryId !== hiddenCategoryId);
+    return JSON.stringify({ products: visible });
+  }
 
   afterEach(async () => {
     cleanup();
@@ -127,9 +138,9 @@ describe('états d’erreur et états vides', () => {
   });
 
   it('catégorie sans produit : un bouton ramène aux plats populaires', async () => {
+    hiddenCategoryId = 'cat-desserts';
     await menu();
-    // Seule catégorie encore vide depuis l'ajout des desserts (L31)
-    await press('Menus');
+    await press('Desserts');
     await press('Voir les plats populaires');
     await screen.findByRole('button', { name: /La Classique/ });
   });
@@ -143,6 +154,19 @@ describe('états d’erreur et états vides', () => {
     openApp('/m/menu');
     await press('Desserts');
     await screen.findByText('Yaourt grec, miel et noix');
+  });
+
+  it('formules proposées dans Menus, sur la borne et sur le smartphone', async () => {
+    await menu();
+    await press('Menus');
+    await press(/Menu Protéiné/);
+    await screen.findByText('Ma commande · 1 article');
+    cleanup();
+
+    openApp('/m/menu');
+    await press('Menus');
+    await screen.findByText('Menu Classique');
+    await screen.findByText('La Classique, limonade, panna cotta');
   });
 
   it('habitué reconnu en bas de l’accueil : la salutation revient dans la vue', async () => {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { ProductDto } from '@pastalavista/shared';
+import { isBundleKind, type ProductDto } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
@@ -58,9 +58,7 @@ export function ProductRow({ product }: { product: ProductDto }) {
       <span className="p-row__text">
         <span className="p-row__name">{product.name}</span>
         <span className="p-row__desc">
-          {config.content.showDescriptions || product.kind === 'composition'
-            ? product.description
-            : ''}
+          {config.content.showDescriptions || isBundleKind(product.kind) ? product.description : ''}
         </span>
         <NutritionBadge kcal={totals.kcal} proteinG={totals.proteinG} />
         <DietaryNotice

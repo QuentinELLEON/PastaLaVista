@@ -87,3 +87,37 @@ describe('filtres alimentaires sur les desserts (L31)', () => {
     expect(dietaryIssue(productLine(pannaCotta.id), catalog, vegetarian)).toBe('diet');
   });
 });
+
+describe('filtres alimentaires sur les formules (Menus)', () => {
+  const penne = declare('pasta-penne', { allergens: [{ code: 'gluten', presence: 'contains' }] });
+  const sauce = declare('sauce-tomate', { allergens: [] });
+  const water = declare('drink-eau', { allergens: [] });
+  const pannaCotta = declare('drink-eau', {
+    id: 'dessert-panna-cotta',
+    kind: 'dessert',
+    allergens: [{ code: 'milk', presence: 'contains' }],
+  });
+  const formula = declare('comp-classique', {
+    id: 'menu-classique',
+    kind: 'formula',
+    compositionItems: [
+      { productId: 'comp-classique', quantity: 1 },
+      { productId: water.id, quantity: 1 },
+      { productId: pannaCotta.id, quantity: 1 },
+    ],
+  });
+  const catalog = new Map([
+    ...products,
+    ...[penne, sauce, water, pannaCotta, formula].map((p) => [p.id, p] as const),
+  ]);
+
+  it('signale un allergène du plat comme du dessert de la formule', () => {
+    const withoutMilk = { avoidedAllergens: ['milk'], diets: [] } as const;
+    expect(dietaryIssue(productLine(formula.id), catalog, withoutGluten)).toBe('contains');
+    expect(dietaryIssue(productLine(formula.id), catalog, withoutMilk)).toBe('contains');
+  });
+
+  it('n’est végétarienne que si chacun de ses éléments l’est', () => {
+    expect(dietaryIssue(productLine(formula.id), catalog, vegetarian)).toBe('diet');
+  });
+});
