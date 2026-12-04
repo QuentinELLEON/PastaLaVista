@@ -83,9 +83,6 @@
   width: 60px;
   height: 40px;
 }
-.k-party-choice .k-grid .btn {
-  --btn-h: var(--touch-min);
-}
 .k-choice {
   height: 190px;
   border-radius: 30px;

@@ -16,7 +16,6 @@ import { NutritionBadge } from '../../shared/NutritionBadge';
 import { CameraPresenceControl } from '../CameraPresence';
 import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
 import { KioskLayout } from '../KioskLayout';
-import { PartyChoice } from '../PartyChoice';
 import { KioskLoginPanel } from '../KioskLoginPanel';
 import { useKioskLogin } from '../kioskHooks';
 import { KIOSK_PATHS } from '../kioskPaths';
@@ -152,7 +151,6 @@ export function HomeScreen() {
             {t('home.retrieve')}
           </Button>
         ) : null}
-        <PartyChoice />
         <CameraPresenceControl />
         {state.customer ? null : (
           <div className="k-bottom-row">

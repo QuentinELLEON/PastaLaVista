@@ -29,7 +29,8 @@ export function useUserModel(
     affinity,
     proteinMode,
     inferredParty,
-    explicitParty,
+    cartParty,
+    simulatedParty,
   } = observations;
   const user = useMemo(() => {
     const model = deriveUserModel(
@@ -48,7 +49,8 @@ export function useUserModel(
         affinity,
         proteinMode,
         inferredParty,
-        explicitParty,
+        cartParty,
+        simulatedParty,
       },
       config,
       previous.current,
@@ -71,7 +73,8 @@ export function useUserModel(
     affinity,
     proteinMode,
     inferredParty,
-    explicitParty,
+    cartParty,
+    simulatedParty,
     config,
   ]);
 

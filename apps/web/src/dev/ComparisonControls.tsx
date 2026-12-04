@@ -13,7 +13,7 @@ type Side = 'before' | 'after';
 /** Joue un côté d'une comparaison sans toucher à la commande en cours. */
 function useComparison() {
   const { state, dispatch } = useSession();
-  const { collector, commitNow, resetGuidance, setPartyChoice, setStandardPreview } =
+  const { collector, commitNow, resetGuidance, simulateParty, setStandardPreview } =
     useAdaptation();
   // La connexion simulée est asynchrone : la commande lue doit être la plus récente
   const latest = useRef(state);
@@ -34,7 +34,7 @@ function useComparison() {
         }
       : {};
     dispatch({ type: 'hydrate', state: comparisonSession(latest.current, choices) });
-    if (after && comparison.party) setPartyChoice(comparison.party);
+    if (after && comparison.party) simulateParty(comparison.party);
     const guided = after && comparison.difficulties === true;
     if (guided) {
       collector.inject({

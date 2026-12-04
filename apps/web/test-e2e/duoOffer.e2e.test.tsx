@@ -46,7 +46,7 @@ describe('offre duo à la borne', () => {
   const payDock = () => screen.getByRole('region', { name: 'Total à payer' });
   const offerCard = () => screen.queryByRole('region', { name: 'Offre duo −10 %' });
 
-  /** Un client qui se dit accompagné prend deux plats et, si demandé, deux boissons. */
+  /** Deux plats suffisent à proposer l'offre : on ne demande jamais « Vous êtes plusieurs ? » (L33). */
   async function orderForTwo(drinks: boolean) {
     window.history.pushState({}, '', '/kiosk');
     render(
@@ -54,8 +54,6 @@ describe('offre duo à la borne', () => {
         <App />
       </BrowserRouter>,
     );
-    await press('Vous êtes plusieurs ?');
-    await press('Oui, plusieurs');
     await press('Sur place');
     await press(/La Classique/);
     await press(/La Veggie/);
@@ -93,6 +91,29 @@ describe('offre duo à la borne', () => {
 
     expect(within(payDock()).getByText(/21,50/)).not.toBeNull();
     expect(within(offerCard()!).getByRole('status').textContent).toMatch(/boissons : 1/);
+  });
+
+  it('aucune question sur le groupe ; un seul plat ne propose pas l’offre', async () => {
+    window.history.pushState({}, '', '/kiosk');
+    render(
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>,
+    );
+    await press('Sur place');
+    expect(screen.queryByRole('button', { name: /plusieurs/ })).toBeNull();
+    await press(/La Classique/);
+    await press('Payer');
+    await screen.findByRole('heading', { name: 'Votre commande' });
+    expect(offerCard()).toBeNull();
+  });
+
+  it('retirer le deuxième plat retire l’offre', async () => {
+    await orderForTwo(false);
+    expect(offerCard()).not.toBeNull();
+    const veggie = screen.getByRole('heading', { name: 'La Veggie' }).closest('section')!;
+    fireEvent.click(within(veggie).getByRole('button', { name: 'Retirer une portion' }));
+    expect(offerCard()).toBeNull();
   });
 
   it('ignorée, elle ne revient pas et le prix reste plein', async () => {

@@ -10,6 +10,7 @@ import { useDeviceOverride } from '../dev/DeviceOverride';
 import { CatalogProvider } from '../state/CatalogProvider';
 import { useSession } from '../state/SessionProvider';
 import { SelectionSensing } from './hooks/SelectionSensing';
+import { CartPartySensing } from './hooks/CartPartySensing';
 import { DietaryConfirmationProvider } from './shared/DietaryConfirmation';
 import { AffinityObservationProvider } from './hooks/AffinityObservation';
 
@@ -77,6 +78,7 @@ export function AdaptiveRoot({ children }: { children: ReactNode }) {
       <SelectionSensing />
       <DeviceRedirect device={device} />
       <CatalogProvider>
+        <CartPartySensing />
         <DietaryConfirmationProvider device={device}>
           <AffinityObservationProvider>{children}</AffinityObservationProvider>
         </DietaryConfirmationProvider>

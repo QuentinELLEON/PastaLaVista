@@ -15,7 +15,7 @@ Chaque dimension répond à **une question différente** et évolue indépendamm
 | **Nutrition** | Que veut-il voir ? | discrète, détaillée, axée protéines | Interrupteur, mode guidé |
 | **Contraintes alimentaires** | Que ne doit-il pas ou ne veut-il pas manger ? | allergènes évités, régime choisi | **Explicite uniquement** |
 | **Affinités** | Qu'est-ce qui semble l'intéresser ? | produits proches, tendance végé ou viande | Déduite, pour la session seulement |
-| **Groupe** | Commande-t-il pour plusieurs ? | inconnu, seul, accompagné | Question ou détection de présence |
+| **Groupe** | Commande-t-il pour plusieurs ? | inconnu, seul, accompagné | Panier (2 plats ou plus), caméra si le client l'active ; jamais de question (L33) |
 | **Dispositif** | Où est-il ? | borne, smartphone | Détection de l'appareil |
 | **Commande** | A-t-il quelque chose en cours ? | nouvelle, à reprendre | Jeton, code ou compte |
 | **Accessibilité** | Que lui faut-il pour lire et toucher ? | standard, contraste élevé | Choix du client |

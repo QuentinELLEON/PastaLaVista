@@ -39,9 +39,13 @@ La note demande de proposer l'offre sans dire que l'on sait que le client est ac
 - **la formulation de l'offre** : elle peut rester neutre (« Offre duo »), sans commenter qui est là ;
 - **l'usage de la caméra** : il **doit** être annoncé. Une captation cachée serait contraire au devoir d'information du RGPD.
 
-### Sans caméra
+### Sans caméra : le panier (L33)
 
-Un bouton **« Vous êtes plusieurs ? »**, ou l'offre duo visible par tous, répond au même besoin sans aucune captation. C'est la solution de **repli obligatoire** et le point de comparaison à présenter.
+Depuis le retour du 02/12/2026, la borne ne pose plus la question « Vous êtes plusieurs ? » : aucune enseigne étudiée ne la pose ([benchmark](../benchmark-bornes.md)). Le groupe se **déduit du panier** : à partir de **2 plats** (un plat en quantité 2 compte double), le client est jugé accompagné ; il ne l'est plus quand il ne reste qu'un plat (seuils `partyFromCart` dans `thresholds.config.ts`). Le panier ne dit jamais « seul ». Ce repli ne capte rien et fonctionne aussi sur le smartphone.
+
+**Décision de l'équipe (03/12/2026) :** la caméra reste **désactivée par défaut**. Le client peut l'activer depuis l'accueil (« Compter les personnes par caméra »), avec l'indicateur visible et le moyen de la couper. Sans elle, le panier suffit.
+
+Panier et caméra se combinent : un groupe vu par l'un l'emporte sur « seul » vu par l'autre (deux plats commandés par une personne seule devant la caméra sont sans doute pour deux). L'offre duo apparaît au récapitulatif, avec une formulation neutre, et disparaît si le deuxième plat est retiré.
 
 ## 4. Chaîne de traitement
 
@@ -55,7 +59,7 @@ flowchart LR
     end
     H --> M["Modèle utilisateur<br/>groupe : alone, accompanied, unknown"]
     M --> S["Moteur de suggestions<br/>offre duo"]
-    B["Bouton Vous êtes plusieurs"] --> M
+    B["Panier<br/>2 plats ou plus"] --> M
     N["Refus ou caméra absente"] --> M
 ```
 
@@ -109,7 +113,7 @@ L'application **empêche cet envoi** avec une [Content-Security-Policy](https://
 
 La page charge par ailleurs la police Manrope depuis Google Fonts à l'ouverture ; ce n'est pas lié à la caméra.
 
-L'offre duo reste développable et démontrable sans caméra, avec le simulateur ou le bouton « Vous êtes plusieurs ? ».
+L'offre duo reste développable et démontrable sans caméra, avec le panier (deux plats) ou le simulateur.
 
 ## 7. Périmètre du sujet
 

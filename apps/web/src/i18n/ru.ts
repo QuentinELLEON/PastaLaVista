@@ -57,9 +57,6 @@ export const ru: Dictionary = {
   'duo.decline': 'Нет, спасибо',
   'duo.complete': 'Добавить из меню',
   'duo.withdraw': 'Отменить предложение',
-  'presence.question': 'Вас несколько?',
-  'presence.alone': 'Нет, один человек',
-  'presence.accompanied': 'Да, несколько',
 
   'tool.language': 'Изменить язык',
   'tool.accessibility': 'Специальные возможности: высокий контраст',

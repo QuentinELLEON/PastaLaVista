@@ -50,7 +50,10 @@ export interface AdaptationValue {
   commitNow: (mode?: GuidanceMode) => void;
   /** Repart d'un profil neutre (fin de session, changement de persona en démonstration). */
   resetGuidance: () => void;
-  setPartyChoice: (party: Exclude<Party, 'unknown'>) => void;
+  /** Nombre de plats du panier, d'où le groupe est déduit (L33). */
+  observeCartDishes: (dishes: number) => void;
+  /** Démonstration seulement : impose un groupe, effacé par `resetGuidance`. */
+  simulateParty: (party: Exclude<Party, 'unknown'>) => void;
   setPresenceSensor: (sensor: PresenceSensor) => void;
   camera: CameraControls;
   /** Démonstration « avant / après » : affiche l'IHM sans les règles « utilisateur ». */
