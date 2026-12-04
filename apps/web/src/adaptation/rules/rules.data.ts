@@ -244,6 +244,75 @@ export const RULES: readonly Rule[] = [
     patch: { content: { dietaryControls: true } },
   },
   {
+    id: 'RU-suggest-usual',
+    summary:
+      'Habitué reconnu : ses plats déjà commandés et ses ajouts habituels en tête des suggestions.',
+    levels: ['content'],
+    axis: 'user',
+    priority: 300,
+    when: { fact: 'customerOrderCount', op: 'gte', value: { threshold: 'regularMinOrders' } },
+    patch: { content: { suggestUsual: true } },
+  },
+  {
+    id: 'RU-suggest-protein',
+    summary:
+      'Intérêt protéines (affinité déduite ou mode protéines) : compositions, garnitures et desserts les plus protéinés.',
+    levels: ['content'],
+    axis: 'user',
+    priority: 200,
+    when: {
+      all: [
+        {
+          any: [
+            { fact: 'proteinAffinity', op: 'eq', value: true },
+            { fact: 'nutritionDisplay', op: 'eq', value: 'protein' },
+          ],
+        },
+        { fact: 'nutritionControlsDismissed', op: 'eq', value: false },
+      ],
+    },
+    patch: { content: { suggestProtein: true } },
+  },
+  {
+    id: 'RU-suggest-guided',
+    summary:
+      'Client guidé ou dans une autre langue : 3 plats emblématiques expliqués, une seule suggestion ensuite, aucune au paiement.',
+    levels: ['content', 'dialogue'],
+    axis: 'user',
+    priority: 350,
+    when: {
+      any: [
+        {
+          all: [
+            { fact: 'guidanceMode', op: 'eq', value: 'guided' },
+            { fact: 'helpAnswer', op: 'eq', value: 'accepted' },
+          ],
+        },
+        { fact: 'language', op: 'neq', value: 'fr' },
+      ],
+    },
+    patch: { content: { suggestGuided: true } },
+  },
+  {
+    id: 'RU-suggest-group',
+    summary: 'Client accompagné : compositions variées et une boisson pour chacun.',
+    levels: ['content'],
+    axis: 'user',
+    priority: 210,
+    when: { fact: 'party', op: 'eq', value: 'accompanied' },
+    patch: { content: { suggestGroup: true } },
+  },
+  {
+    id: 'RU-suggest-tendency',
+    summary:
+      'Tendance végé ou viande observée (D4) : compositions et garnitures de la même tendance, sans étiquette.',
+    levels: ['content'],
+    axis: 'user',
+    priority: 200,
+    when: { fact: 'foodTendency', op: 'neq', value: 'none' },
+    patch: { content: { suggestTendency: true } },
+  },
+  {
     id: 'RD1',
     summary: 'Appareil tactile étroit hors mode borne : disposition smartphone',
     levels: ['presentation'],

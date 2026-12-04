@@ -126,6 +126,10 @@ function DisplayedSuggestions() {
       <ul>
         {displayed.map((suggestion) => {
           const rule = SUGGESTION_POLICY.rules.find(({ id }) => id === suggestion.ruleId);
+          const strategy = SUGGESTION_POLICY.strategies.find(
+            ({ id }) => id === suggestion.strategy,
+          );
+          const facet = FACET_LABELS[strategy?.facet as FacetName] ?? 'aucune (IHM standard)';
           return (
             <li key={suggestion.id}>
               <b>{PLACEMENT_LABELS[suggestion.placement]}</b> :{' '}
@@ -133,7 +137,8 @@ function DisplayedSuggestions() {
                 ? `offre ${suggestion.offerId}`
                 : suggestion.products.map(({ name }) => name).join(', ')}
               <small>
-                raison {suggestion.reason} · {suggestion.ruleId}
+                stratégie {suggestion.strategy} (facette {facet}) · raison {suggestion.reason} ·{' '}
+                {suggestion.ruleId}
                 {rule ? ` : ${rule.summary}` : ''}
               </small>
             </li>

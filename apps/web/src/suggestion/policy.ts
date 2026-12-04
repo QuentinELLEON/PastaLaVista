@@ -1,4 +1,5 @@
 import type { OfferId, ProductDto } from '@pastalavista/shared';
+import { activeStrategies } from './candidates';
 import type { Suggestion, SuggestionCandidate, SuggestionInput } from './types';
 
 function toSuggestion(
@@ -12,9 +13,10 @@ function toSuggestion(
     products,
     reason: first.reason,
     ruleId: first.ruleId,
+    strategy: first.strategy,
   };
-  if (first.kind === 'protein')
-    return { ...common, kind: 'protein', targetLineId: first.targetLineId, offerId: null };
+  if (first.kind === 'topping')
+    return { ...common, kind: 'topping', targetLineId: first.targetLineId, offerId: null };
   if (first.kind === 'offer')
     return { ...common, kind: 'offer', targetLineId: null, offerId: first.productId as OfferId };
   return { ...common, kind: first.kind, targetLineId: null, offerId: null };
@@ -22,6 +24,20 @@ function toSuggestion(
 
 const maxOfRule = (input: SuggestionInput, ruleId: string) =>
   input.policy.rules.find((rule) => rule.id === ruleId)?.maxItems ?? 1;
+
+/**
+ * Nombre maximal de suggestions de l'emplacement : celui de la configuration, réduit par la
+ * stratégie active la plus restrictive (un client guidé ou pressé en voit moins).
+ */
+export function placementLimit(input: SuggestionInput): number {
+  const active = activeStrategies(input);
+  return Math.min(
+    input.policy.limits[input.placement],
+    ...input.policy.strategies
+      .filter(({ id }) => active.has(id))
+      .map(({ limits }) => limits?.[input.placement] ?? Infinity),
+  );
+}
 
 /**
  * Chaque règle apporte au plus `maxItems` candidats admis, avant le classement : un doublon entre
@@ -42,7 +58,7 @@ export function applyRuleLimits(
 
 /** Onglet « Pour vous » : une tuile par produit, chacune avec sa raison, plafonnées en tout. */
 function selectTiles(ranked: readonly SuggestionCandidate[], input: SuggestionInput): Suggestion[] {
-  return ranked.slice(0, input.policy.limits[input.placement]).flatMap((candidate) => {
+  return ranked.slice(0, placementLimit(input)).flatMap((candidate) => {
     const product = input.catalog.byId.get(candidate.productId);
     return product ? [toSuggestion(candidate, [product], input)] : [];
   });
@@ -57,10 +73,11 @@ function selectStepOffer(
   input: SuggestionInput,
 ): Suggestion[] {
   const first = ranked[0];
-  if (!first) return [];
+  const placementMax = placementLimit(input);
+  if (!first || placementMax === 0) return [];
   if (first.kind === 'offer') return [toSuggestion(first, [], input)];
 
-  const limit = Math.min(input.policy.limits[input.placement], maxOfRule(input, first.ruleId));
+  const limit = Math.min(placementMax, maxOfRule(input, first.ruleId));
   const choices =
     input.mode === 'generic'
       ? ranked.filter((candidate) => candidate.ruleId === first.ruleId).slice(0, limit)

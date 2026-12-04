@@ -11,7 +11,28 @@ const TITLE_BY_REASON = {
   'additional-protein': 'pay.needTitle',
   'complementary-drink': 'pay.drinkTitle',
   'complementary-dessert': 'suggest.dessertTitle',
+  'usual-addon': 'suggest.usualTitle',
+  'drink-for-each': 'suggest.drinkEachTitle',
+  'matching-topping': 'suggest.toppingTitle',
 } as const;
+
+/** Explication d'une tuile « Pour vous » : elle décrit le plat, jamais le client (D4). */
+const WHY_BY_REASON = {
+  popular: 'suggest.why.popular',
+  discovery: 'suggest.why.discovery',
+  affinity: 'suggest.why.sameSpirit',
+  tendency: 'suggest.why.sameSpirit',
+  reorder: 'suggest.why.reorder',
+  'protein-rich': 'suggest.why.proteinRich',
+  signature: 'suggest.why.signature',
+  variety: 'suggest.why.variety',
+} as const satisfies Partial<Record<Suggestion['reason'], string>>;
+
+export function suggestionWhyKey(suggestion: Suggestion) {
+  return suggestion.reason in WHY_BY_REASON
+    ? WHY_BY_REASON[suggestion.reason as keyof typeof WHY_BY_REASON]
+    : null;
+}
 
 type StepSuggestion = Suggestion & { reason: keyof typeof TITLE_BY_REASON };
 
@@ -37,7 +58,7 @@ export function SuggestionOffer({ suggestion, variant, lead, onPicked }: Props) 
   const title = t(TITLE_BY_REASON[suggestion.reason]);
 
   function pick(product: ProductDto) {
-    if (suggestion.kind === 'protein') {
+    if (suggestion.kind === 'topping') {
       dispatch({ type: 'addOption', lineId: suggestion.targetLineId, productId: product.id });
       onPicked?.();
     } else addProduct(product, onPicked);

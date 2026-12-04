@@ -13,7 +13,7 @@ export function dietarySuggestionFilter(
   return (candidate: SuggestionCandidate): boolean => {
     // L'offre duo vérifie elle-même qu'elle reste atteignable avec les filtres
     if (candidate.kind === 'offer') return true;
-    if (candidate.kind !== 'protein')
+    if (candidate.kind !== 'topping')
       return !dietaryIssue(productLine(candidate.productId), catalog.byId, filters);
     const line = cart.find(({ id }) => id === candidate.targetLineId);
     return (

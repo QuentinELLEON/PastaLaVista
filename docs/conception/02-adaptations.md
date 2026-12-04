@@ -72,7 +72,8 @@ flowchart TD
 | A16 | Contraste élevé | Lire | Accessibilité | Présentation | Fait |
 | A17 | Assistant conversationnel | Choisir selon un besoin | Accompagnement, dispositif | Dialogue | Fait sur smartphone (à règles) |
 | A18 | Commandes nutrition et filtres selon le profil | Ne voir que ce qui sert | Nutrition, contraintes | Contenu, présentation | Fait (L32) |
-| A19 | Onglet « Pour vous » et suggestions à chaque moment | Voir tout de suite ce qui lui va | Toutes (via le moteur de suggestions) | Contenu, dialogue | Fait (L34) ; stratégies par profil en L35 |
+| A19 | Onglet « Pour vous » et suggestions à chaque moment | Voir tout de suite ce qui lui va | Toutes (via le moteur de suggestions) | Contenu, dialogue | Fait (L34) |
+| A20 | Suggestions adaptées au profil, une stratégie par facette | Se voir proposer ce qui correspond à sa façon de commander | Identité, accompagnement, groupe, nutrition, affinités (rythme réservé) | Contenu | Fait (L35) ; « pressé » attend #23 |
 
 ## 4. Fiches
 
@@ -226,9 +227,34 @@ Retour du 02/12/2026 : « Aucune suggestion, le tab n'est même pas présent. »
 - **Présentation :** dans le flux, jamais de fenêtre bloquante ; un appui pour ajouter, « Non merci » de même taille pour refuser ; apparition en 300 ms, sans animation si le client réduit les mouvements. Aucune mention du profil déduit (D4).
 - **Refus :** « Non merci » vaut pour toute la session : ce type de suggestion (boisson, dessert, garniture) ne revient ni après un autre plat ni avant de payer. L'onglet « Pour vous » reste une rubrique ; un refus ne le vide pas.
 - **Retour au standard :** les autres rubriques restent à un appui ; sans signal, l'onglet montre les populaires, comme un menu sans adaptation.
-- **Preuve :** le panneau de développement (section « Suggestions affichées ») liste chaque suggestion à l'écran, son emplacement, sa raison et la règle qui l'a produite.
-- **Limites :** l'axe Environnement (heure, météo, affluence) est hors périmètre ; les stratégies propres à chaque profil arrivent avec L35 ; le parcours pressé (#23) n'est pas modifié, sauf qu'un plat ajouté depuis « Pour vous » y mène au paiement comme depuis « Populaires ».
+- **Preuve :** le panneau de développement (section « Suggestions affichées ») liste chaque suggestion à l'écran, son emplacement, sa stratégie et sa facette (A20), sa raison et la règle qui l'a produite.
+- **Limites :** l'axe Environnement (heure, météo, affluence) est hors périmètre ; les stratégies propres à chaque profil sont décrites en A20 ; le parcours pressé (#23) n'est pas modifié, sauf qu'un plat ajouté depuis « Pour vous » y mène au paiement comme depuis « Populaires ».
 - **Pourquoi :** le client voit immédiatement des propositions qui lui correspondent, et le jury voit à quoi chacune tient.
+
+### A20 — Suggestions adaptées au profil (L35)
+
+Retour du 02/12/2026 : les suggestions doivent dépendre du profil. Chaque facette du modèle utilisateur active une **stratégie** de suggestion par une règle d'adaptation (`RU-suggest-*`) ; la stratégie standard s'applique toujours, sous les autres. Stratégies, règles et plafonds sont des données (`adaptation/rules/suggestions.data.ts`).
+
+**Matrice suggestions × profil**
+
+| Stratégie (facette) | Activée quand (règle) | « Pour vous » | Après un plat | Avant de payer |
+|---|---|---|---|---|
+| Standard (aucune) | Toujours | 3 populaires et une découverte ; l'affinité en tête | Boisson, sinon dessert | Boisson, sinon dessert |
+| Habitué (identité) | Compte avec assez de commandes (`RU-suggest-usual`) | Ses plats déjà commandés en tête, du plus au moins fréquent | « Comme d'habitude ? » : son extra, sa boisson ou son dessert habituel | Une suggestion au plus (cohérent avec RU2) |
+| Guidé (accompagnement) | Aide acceptée, ou autre langue que le français (`RU-suggest-guided`) | 3 plats emblématiques, chacun avec une explication | Un seul choix | Aucune suggestion |
+| Accompagné (groupe) | Groupe détecté, par le panier ou la caméra (`RU-suggest-group`) | Des compositions d'une autre tendance que celles du panier, pour varier | Une boisson pour chacun tant qu'il en manque | Offre duo en premier, sinon une boisson pour chacun |
+| Protéines (nutrition) | Affinité protéines ou mode protéines, commandes non masquées (`RU-suggest-protein`) | Compositions les plus protéinées | Garniture la plus protéinée | Dessert le plus protéiné (yaourt grec) |
+| Tendance (affinités) | Tendance végé ou viande observée (`RU-suggest-tendency`, D4) | Compositions de la même tendance | Garniture de la même tendance | Comme le standard |
+| Pressé (rythme) | Aucune règle : réservée au parcours pressé (#23) | Une seule suggestion | Aucune | Aucune |
+
+- **Combinaison :** les stratégies actives se cumulent dans l'ordre pressé > guidé > habitué > groupe > protéines > tendance > standard. La plus prioritaire place ses candidats en premier et l'emporte en cas de doublon ; le plafond de chaque emplacement est le plus bas des stratégies actives (un client guidé et protéines voit une seule garniture, la plus protéinée, et rien au paiement).
+- **Filtres d'abord :** les filtres alimentaires (D9), les produits déjà au panier et les refus de la session passent avant toute stratégie.
+- **Présentation :** sur « Pour vous », chaque tuile dit pourquoi elle est là (« Déjà commandé », « Riche en protéines », « Recette de la maison : tout est déjà choisi »...), en parlant du plat, jamais du client (D4).
+- **Transition :** les stratégies suivent la UiConfig appliquée : un nouveau signal change les suggestions à la frontière d'étape, comme le reste de l'adaptation.
+- **Retour au standard :** la stratégie standard reste toujours active, et les autres rubriques sont à un appui ; l'aperçu « avant » (sans règles utilisateur) ne montre que la stratégie standard.
+- **Écarts au retour :** « plats à partager » n'est pas possible, le catalogue n'en a pas ; le groupe a « de quoi varier » et « une boisson pour chacun ». L'habitué garde une suggestion au paiement plutôt qu'aucune, comme le prévoit RU2.
+- **Preuve :** le panneau de développement montre, pour chaque suggestion affichée, sa stratégie et la facette qui la porte.
+- **Pourquoi :** Jérémy et Alexei ne voient plus les mêmes propositions ; chacune s'explique par une facette de leur profil.
 
 ## 5. Matrice d'adaptation résumée
 
@@ -244,6 +270,9 @@ Retour du 02/12/2026 : « Aucune suggestion, le tab n'est même pas présent. »
 | Filtres déjà utilisés ou pâtes sans gluten choisies | Panneau des filtres en tête (sinon accès « Allergènes ») | Panneau au lieu d'un lien | Aucun filtre coché à la place du client | Immédiate |
 | Affinité détectée | Produits proches | Première tuile de « Pour vous », bloc « Dans le même esprit » ailleurs | « Ignorer » | À la frontière d'étape |
 | Plat ajouté | Boisson, sinon dessert (garniture en mode protéines) | Bandeau sous le titre du menu | « Non merci », valable toute la session | Immédiate, 300 ms |
+| Identité = habitué (suggestions) | Plats déjà commandés en tête, ajout habituel après un plat | « Déjà commandé » sur la tuile | Une suggestion au plus au paiement | À la frontière d'étape |
+| Accompagnement = guidé (suggestions) | 3 plats emblématiques expliqués, un choix après un plat | Explication sur la tuile | Aucune suggestion au paiement | À la frontière d'étape |
+| Groupe = accompagné (suggestions) | De quoi varier, une boisson pour chacun | « Pour varier » sur la tuile | Offre duo en premier | À la frontière d'étape |
 | Groupe = accompagné | Offre duo à −10 % | Bandeau discret | Une seule proposition | Après 3 s stables (hypothèse), à la frontière d'étape |
 | Dispositif = smartphone | Récapitulatif court, QR | Une colonne | Pas de paiement | À l'ouverture |
 | Commande à reprendre | Commande en cours | Bandeau | Valider ou modifier | À la réception du jeton |
@@ -258,7 +287,9 @@ Retour du 02/12/2026 : « Aucune suggestion, le tab n'est même pas présent. »
 | Pressé + accompagné | La règle « une seule suggestion » s'applique : l'offre duo la remplace, elle ne s'ajoute pas |
 | Allergène évité + toute suggestion | Le produit exclu n'apparaît dans aucune suggestion ni offre, ni dans « Pour vous » ; il reste signalé dans sa rubrique |
 | Boisson refusée après un plat + paiement | Aucune boisson proposée avant de payer ; un dessert à la place |
-| Guidé + russe + protéines | Parcours d'Alexovitch |
+| Guidé + russe + protéines | Parcours d'Alexovitch ; une seule garniture après un plat, la plus protéinée, et aucune suggestion au paiement |
+| Habitué + accompagné | Ses plats déjà commandés en tête de « Pour vous » ; l'offre duo seule au paiement |
+| Toutes les stratégies + allergène évité | Aucun produit exclu suggéré, quelle que soit la stratégie |
 | Russe, lent, sans erreur | Pas d'offre d'aide (score 0,5) ; bouton « ? » disponible |
 | Russe, lent, 1 retour ou tap raté | Offre d'aide (score 0,6) |
 | Tendance viande + filtre ou choix contraire | Le choix explicite l'emporte, la tendance est abandonnée |

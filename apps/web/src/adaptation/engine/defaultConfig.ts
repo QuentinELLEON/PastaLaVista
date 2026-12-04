@@ -22,6 +22,12 @@ export function standardUiConfig(language: Locale = 'fr'): UiConfig {
       groupOffer: null,
       nutritionControls: false,
       dietaryControls: false,
+      suggestUsual: false,
+      suggestProtein: false,
+      suggestGuided: false,
+      suggestGroup: false,
+      suggestTendency: false,
+      suggestHurried: false,
     },
     presentation: { density: 'standard', optionStyle: 'tiles', highContrast: false },
     dialogue: {

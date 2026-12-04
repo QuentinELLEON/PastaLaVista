@@ -17,7 +17,7 @@ export function applyCartFilters(
     if (placement !== 'for-you' && declined?.has(candidate.kind)) return false;
     if (candidate.kind === 'offer') return true;
     if (!catalog.byId.has(candidate.productId)) return false;
-    if (candidate.kind !== 'protein') {
+    if (candidate.kind !== 'topping') {
       return !cart.some((line) => line.productId === candidate.productId);
     }
     const target = cart.find((line) => line.id === candidate.targetLineId);

@@ -52,7 +52,7 @@ describe('suggestions au paiement (RU2 / RU7)', () => {
       checkout({ mode: 'need-based', catalog, cart: [plate, last, water] }),
     );
     expect(offers[0]).toMatchObject({
-      kind: 'protein',
+      kind: 'topping',
       reason: 'additional-protein',
       targetLineId: 'last',
     });
@@ -109,9 +109,9 @@ describe('suggestions au paiement (RU2 / RU7)', () => {
   it('respecte le refus dans la session et une étape déjà close', () => {
     const base = checkout({ mode: 'need-based', catalog, cart: [plate] });
     expect(suggestionEngine.suggest({ ...base, stepClosed: true })).toEqual([]);
-    const later = suggestionEngine.suggest({ ...base, declined: new Set(['protein']) });
+    const later = suggestionEngine.suggest({ ...base, declined: new Set(['topping']) });
     expect(productIds(later)).toEqual(['drink-eau']);
-    expect(suggestionEngine.suggest({ ...base, declined: new Set(['drink', 'protein']) })).toEqual(
+    expect(suggestionEngine.suggest({ ...base, declined: new Set(['drink', 'topping']) })).toEqual(
       [],
     );
   });
