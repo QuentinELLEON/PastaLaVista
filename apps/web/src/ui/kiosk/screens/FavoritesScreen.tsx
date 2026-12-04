@@ -118,7 +118,7 @@ export function FavoritesScreen() {
   const tabs = useRef(new Map<TabId, HTMLButtonElement>());
   const inProgress = useInProgressOrder();
 
-  if (!state.customer) return <Navigate to={KIOSK_PATHS.home} replace />;
+  if (!state.customer) return <Navigate to={KIOSK_PATHS.start} replace />;
   const orders = state.customer.recentOrders;
   const visibleTabs = favorites.authorized ? TABS : HISTORY_TABS;
   const activeTab = visibleTabs.find((tab) => tab.id === selected) ?? visibleTabs[0];
@@ -166,7 +166,7 @@ export function FavoritesScreen() {
 
   const dock = (
     <section className="k-dock k-dock--checkout">
-      <Button signal="back" onClick={() => navigate(KIOSK_PATHS.home)}>
+      <Button signal="back" onClick={() => navigate(KIOSK_PATHS.start)}>
         {t('favorites.backHome')}
       </Button>
     </section>

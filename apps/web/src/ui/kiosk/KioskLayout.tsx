@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import type { Locale } from '@pastalavista/shared';
+import { DEFAULT_LOCALE, type Locale } from '@pastalavista/shared';
 import { THRESHOLDS } from '../../adaptation/rules/thresholds.config';
 import { useAdaptation } from '../../adaptation/provider/AdaptationProvider';
 import { KIOSK_HEIGHT_PX, KIOSK_WIDTH_PX, STAFF_CALLED_NOTICE_MS } from '../../shared/constants';
@@ -149,7 +149,11 @@ export function KioskLayout({
     enabled:
       !inactivityPaused &&
       !dietaryConfirmationOpen &&
-      (pathname !== KIOSK_PATHS.start || hasCart || state.customer !== null),
+      // Sur l'écran d'attente, seul un client qui a commencé (langue, panier, compte) est attendu
+      (pathname !== KIOSK_PATHS.start ||
+        hasCart ||
+        state.customer !== null ||
+        state.language !== DEFAULT_LOCALE),
     onReset: endSession,
   });
   return (

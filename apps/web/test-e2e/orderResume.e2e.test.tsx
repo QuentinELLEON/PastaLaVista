@@ -70,8 +70,6 @@ describe('commande en cours : reprise à la borne et rappel sur smartphone', () 
   /** La borne a déjà un panier (La Classique), puis le client saisit le code de son téléphone. */
   async function enterCodeWithBasket(code: string) {
     openApp('/kiosk');
-    await press('Français');
-    await press('Continuer');
     await press('Sur place');
     await press(/La Classique/);
     await press('Changer de langue');
@@ -128,8 +126,6 @@ describe('commande en cours : reprise à la borne et rappel sur smartphone', () 
 
   it('ouvert par erreur depuis l’accueil, l’écran de récupération se quitte par « Retour »', async () => {
     openApp('/kiosk');
-    await press('Français');
-    await press('Continuer');
     await press('Terminer ma commande du téléphone');
     await screen.findByLabelText('Code de commande');
     await press('Retour');

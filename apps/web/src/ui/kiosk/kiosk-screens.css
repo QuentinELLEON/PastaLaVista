@@ -50,6 +50,39 @@
   flex-direction: column;
   gap: 20px;
 }
+/* Langues du premier écran : un appui suffit, le nom de la langue accompagne le drapeau */
+.k-flags {
+  display: flex;
+  gap: 16px;
+}
+.k-flags__choice {
+  flex: 1;
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 16px;
+  border: 3px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+.k-flags__choice[aria-pressed='true'] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--red);
+  background: var(--red-soft);
+}
+.k-flags__choice[aria-pressed='true']::after {
+  content: '✓';
+  color: var(--red);
+}
+.k-flags .k-language__flag {
+  width: 60px;
+  height: 40px;
+}
 .k-party-choice .k-grid .btn {
   --btn-h: var(--touch-min);
 }

@@ -190,7 +190,6 @@ export const fr = {
   'targetedHelp.repeatedTap': 'Un souci à cet endroit ? Nous pouvons vous aider.',
   'targetedHelp.choosePasta': 'Pour continuer, touchez d’abord un type de pâtes.',
   'targetedHelp.chooseSauce': 'Pour continuer, touchez d’abord une sauce.',
-  'targetedHelp.chooseLanguage': 'Pour continuer, touchez d’abord une langue.',
   'targetedHelp.languageUnavailable':
     'Cette langue n’est pas encore disponible. Touchez-en une autre.',
   'targetedHelp.emptyCart': 'Pour continuer, ajoutez d’abord un article à votre commande.',

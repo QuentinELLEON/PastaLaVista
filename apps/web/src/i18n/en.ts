@@ -192,7 +192,6 @@ export const en: Dictionary = {
   'targetedHelp.repeatedTap': 'Having trouble here? We can help.',
   'targetedHelp.choosePasta': 'To continue, first tap a type of pasta.',
   'targetedHelp.chooseSauce': 'To continue, first tap a sauce.',
-  'targetedHelp.chooseLanguage': 'To continue, first tap a language.',
   'targetedHelp.languageUnavailable': 'This language is not available yet. Tap another one.',
   'targetedHelp.emptyCart': 'To continue, first add an item to your order.',
   'targetedHelp.maxQuantity': 'You have reached the maximum quantity.',

@@ -73,8 +73,6 @@ describe('états d’erreur et états vides', () => {
 
   async function menu() {
     openApp('/kiosk');
-    await press('Français');
-    await press('Continuer');
     await press('Sur place');
   }
 
@@ -95,7 +93,7 @@ describe('états d’erreur et états vides', () => {
 
     failure = null;
     await press('Réessayer');
-    await screen.findByRole('heading', { name: 'Choisissez votre langue' });
+    await screen.findByRole('heading', { name: 'Où mangez-vous ?' });
   });
 
   it('paiement en échec : message traduit, aucun détail technique, panier conservé', async () => {
@@ -123,7 +121,7 @@ describe('états d’erreur et états vides', () => {
 
     expect((await screen.findByRole('alert')).textContent).toBe('Cette commande a expiré.');
     await press('Recommencer une commande');
-    await screen.findByRole('heading', { name: 'Choisissez votre langue' });
+    await screen.findByRole('heading', { name: 'Où mangez-vous ?' });
   });
 
   it('panier vidé au paiement : plus de moyen de paiement, un retour au menu', async () => {
@@ -171,8 +169,6 @@ describe('états d’erreur et états vides', () => {
 
   it('habitué reconnu en bas de l’accueil : la salutation revient dans la vue', async () => {
     openApp('/kiosk');
-    await press('Français');
-    await press('Continuer');
     // La simulation du scan n’est active qu’une fois la session de connexion créée
     await screen.findByRole('img', { name: 'Déjà client ?' });
     const scan = screen.getByRole('button', { name: /toucher pour simuler/ });

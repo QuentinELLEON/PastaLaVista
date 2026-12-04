@@ -113,7 +113,23 @@ Se connecter à son compte à la borne propose aussi la commande en cours. Le le
 └──────────────────────────────────────────┘
 ```
 
-## 6. Cas limites
+## 6. Début d'une commande à la borne (L28)
+
+Comme les bornes étudiées ([benchmark](../benchmark-bornes.md)), la commande ne commence plus par un écran de langue imposé.
+
+| Écran | Contenu |
+|---|---|
+| Écran d'attente (`/kiosk`) | Visuel, slogan, « Touchez pour commander » ; drapeaux FR, EN, RU avec le nom de chaque langue écrit dans cette langue ; « Où mangez-vous ? » (sur place, à emporter) ; connexion par QR |
+| Menu | Ouvert après « Sur place » ou « À emporter » |
+| Concept | Présenté après ce choix si la langue n'est pas le français (RU3) |
+| Changement de langue | Bouton de la barre du haut, sur tous les écrans ; le panier est conservé et « Retour » annule le choix |
+
+- Le choix sur place / à emporter est sur le même écran que les langues : un client francophone arrive au menu en **un appui**.
+- Toucher un drapeau change la langue tout de suite, sans bouton « Continuer ».
+- La langue choisie alimente le modèle utilisateur comme avant (source « explicite ») et le bonus de guidage D5.
+- En fin de session, la borne revient à l'écran d'attente, en français. Un client qui a seulement changé de langue puis est parti est aussi attendu par le délai d'inactivité.
+
+## 7. Cas limites
 
 | Cas | Comportement |
 |---|---|

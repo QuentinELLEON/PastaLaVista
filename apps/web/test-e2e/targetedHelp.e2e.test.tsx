@@ -52,7 +52,6 @@ describe('aide ciblée : parcours réels', () => {
   };
 
   it.each([
-    ['borne : « Continuer » sans langue', '/kiosk', 'Continuer', /touchez d’abord une langue/],
     ['borne : étape suivante sans pâtes', '/kiosk/compose', 'Étape suivante', /type de pâtes/],
     ['borne : payer avec un panier vide', '/kiosk/menu', 'Payer', /ajoutez d’abord un article/],
     ['smartphone : étape suivante sans pâtes', '/m/compose', 'Suivant', /type de pâtes/],

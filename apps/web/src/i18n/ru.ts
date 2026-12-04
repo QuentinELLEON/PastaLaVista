@@ -193,7 +193,6 @@ export const ru: Dictionary = {
   'targetedHelp.repeatedTap': 'Что-то не получается? Мы поможем.',
   'targetedHelp.choosePasta': 'Чтобы продолжить, сначала выберите пасту.',
   'targetedHelp.chooseSauce': 'Чтобы продолжить, сначала выберите соус.',
-  'targetedHelp.chooseLanguage': 'Чтобы продолжить, сначала выберите язык.',
   'targetedHelp.languageUnavailable': 'Этот язык пока недоступен. Выберите другой.',
   'targetedHelp.emptyCart': 'Чтобы продолжить, сначала добавьте блюдо в заказ.',
   'targetedHelp.maxQuantity': 'Достигнуто максимальное количество.',
