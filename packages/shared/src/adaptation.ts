@@ -36,6 +36,10 @@ export interface UiConfig {
     showWherePayGuide: boolean;
     /** Offre à plusieurs à proposer à l'écran de paiement. */
     groupOffer: OfferId | null;
+    /** Interrupteur kcal/protéines et mode protéines en tête des écrans de choix (L32). */
+    nutritionControls: boolean;
+    /** Panneau des filtres alimentaires en tête ; sinon, un simple accès « Allergènes » (L32). */
+    dietaryControls: boolean;
   };
   presentation: {
     density: 'standard' | 'comfortable';
@@ -71,6 +75,11 @@ export const FACT_NAMES = [
   'highContrast',
   'handoverReceived',
   'draftProblem',
+  'proteinAffinity',
+  'nutritionExplicit',
+  'nutritionControlsDismissed',
+  'dietaryFiltersUsed',
+  'glutenFreeChosen',
 ] as const;
 export type FactName = (typeof FACT_NAMES)[number];
 
@@ -108,6 +117,8 @@ const contentShape = {
   restartOffer: z.boolean(),
   showWherePayGuide: z.boolean(),
   groupOffer: z.enum(OFFER_IDS).nullable(),
+  nutritionControls: z.boolean(),
+  dietaryControls: z.boolean(),
 };
 const presentationShape = {
   density: z.enum(['standard', 'comfortable']),

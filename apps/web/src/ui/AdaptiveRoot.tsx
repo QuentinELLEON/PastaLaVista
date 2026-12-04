@@ -11,6 +11,7 @@ import { CatalogProvider } from '../state/CatalogProvider';
 import { useSession } from '../state/SessionProvider';
 import { SelectionSensing } from './hooks/SelectionSensing';
 import { CartPartySensing } from './hooks/CartPartySensing';
+import { GlutenFreeChoiceSensing } from './hooks/GlutenFreeChoiceSensing';
 import { DietaryConfirmationProvider } from './shared/DietaryConfirmation';
 import { AffinityObservationProvider } from './hooks/AffinityObservation';
 
@@ -65,6 +66,8 @@ export function AdaptiveRoot({ children }: { children: ReactNode }) {
       dietaryFilters: state.dietaryFilters,
       affinity: state.affinity,
       proteinMode: state.proteinMode,
+      nutritionControlsDismissed: state.nutritionControlsDismissed,
+      dietaryFiltersUsed: state.dietaryFiltersUsed,
       highContrast: state.highContrast,
       handoverReceived: state.retrievedFromPhone,
       draftProblem: state.draftProblem,
@@ -79,6 +82,7 @@ export function AdaptiveRoot({ children }: { children: ReactNode }) {
       <DeviceRedirect device={device} />
       <CatalogProvider>
         <CartPartySensing />
+        <GlutenFreeChoiceSensing />
         <DietaryConfirmationProvider device={device}>
           <AffinityObservationProvider>{children}</AffinityObservationProvider>
         </DietaryConfirmationProvider>

@@ -71,6 +71,7 @@ flowchart TD
 | A15 | Détection des erreurs et hésitations | Débloquer au bon moment | Accompagnement | Dialogue | Fait |
 | A16 | Contraste élevé | Lire | Accessibilité | Présentation | Fait |
 | A17 | Assistant conversationnel | Choisir selon un besoin | Accompagnement, dispositif | Dialogue | Fait sur smartphone (à règles) |
+| A18 | Commandes nutrition et filtres selon le profil | Ne voir que ce qui sert | Nutrition, contraintes | Contenu, présentation | Fait (L32) |
 
 ## 4. Fiches
 
@@ -133,7 +134,7 @@ Chaque fiche donne la phrase **« Pourquoi »** à reprendre à l'oral.
 
 ### A08 — kcal et protéines à la demande
 
-- **Déclencheur :** interrupteur visible, présent aussi dans l'aide « ? » ; activé par défaut en mode guidé, mais le client garde le dernier mot.
+- **Déclencheur :** interrupteur dans l'aide « ? » pour tout client ; en tête des écrans de choix seulement quand le profil le justifie (A18) ; activé par défaut en mode guidé, mais le client garde le dernier mot.
 - **Adaptation :** kcal et protéines sur **tous** les produits, sur tous les écrans, borne et smartphone, panier compris.
 - **Retour :** le même interrupteur.
 - **Pourquoi :** l'information nutritionnelle intéresse aussi des clients qui n'ont besoin d'aucune aide.
@@ -194,6 +195,22 @@ Voir [04](04-parcours.md).
 - **Évolution :** modèle de langage à l'étape 2, avec les mêmes limites ; il ne répond sur un allergène qu'à partir des données du catalogue.
 - **Pourquoi :** exprimer un besoin en une phrase évite de parcourir tout le menu.
 
+### A18 — Commandes nutrition et filtres selon le profil (L32)
+
+Retour du 02/12/2026 : des commandes montrées à tous sont des fonctionnalités, pas des adaptations. L'IHM standard n'affiche donc plus en tête ni l'interrupteur kcal/protéines, ni le mode protéines, ni le panneau des filtres.
+
+| Commande | IHM standard | Apparaît en tête quand (règle) | Retour |
+|---|---|---|---|
+| Interrupteur kcal/protéines et mode protéines | Dans l'aide « ? » seulement | Affinité protéines déduite (`RU-nutrition-affinity`) ; client guidé dans une autre langue que le français, à qui le concept annonce les kcal (`RU-nutrition-concept`) ; aide acceptée (`RU5`) ; kcal ou mode protéines choisis dans l'aide (`RU-nutrition-explicit`) | « Masquer » (`RU-nutrition-dismissed`), qui l'emporte sur toutes ces règles et revient à l'affichage standard |
+| Filtres alimentaires | Accès discret « Allergènes », qui ouvre les mêmes filtres | Filtres déjà touchés pendant la session (`RU-dietary-used`) ; pâtes sans gluten choisies (`RU-dietary-gluten-free`) | Aucun : les filtres repliés ne gênent pas |
+
+- **Apparition :** annoncée par « Affiché d'après vos choix » (zone `status`), en 300 ms, sans animation si le client les réduit. Rien ne s'anime à l'arrivée sur un écran où elles étaient déjà.
+- **Garnitures :** les kcal n'y sont plus affichées par défaut pour tous, seulement pour un client à qui les commandes sont proposées. C'est l'écran où les quantités changent le total, donc le plus utile à ce client ; pour les autres, l'aide « ? » (« Comment comparer les protéines ? ») les affiche.
+- **Limites :** aucune règle ne coche un filtre ni ne déduit une allergie ou un régime (D4, D9) ; les pâtes sans gluten montrent seulement les filtres. L'accès « Allergènes » reste visible pour tout client, même sans règle (information obligatoire du consommateur, validé par l'équipe le 04/12/2026).
+- **Non fait :** le compte ne porte encore aucune préférence nutritionnelle ni aucun filtre ; les déclencheurs « préférence du compte » attendent que l'API les stocke.
+- **Preuve :** le panneau de développement (section « Commandes nutrition et filtres ») dit pour chacune si elle est visible et quelle règle en décide.
+- **Pourquoi :** la machine s'adapte à son client au lieu de montrer à chacun toutes ses options.
+
 ## 5. Matrice d'adaptation résumée
 
 | Variable de contexte | Contenu | Présentation | Dialogue | Transition |
@@ -204,6 +221,8 @@ Voir [04](04-parcours.md).
 | Nutrition = détaillée | kcal et protéines partout | Badges | Aucun changement | Immédiate, sur choix |
 | Nutrition = protéines | Grammes en tête, total | Tri et mise en avant | Suggestion de protéine | Sur choix |
 | Contrainte alimentaire | Allergènes, produits signalés | Badge texte et icône | Confirmation si conflit | Immédiate, sur choix |
+| Intérêt nutritionnel (affinité protéines, guidé hors français, choix dans l'aide) | Interrupteur kcal et mode protéines en tête | Message « Affiché d'après vos choix » | « Masquer » | 300 ms, annoncée |
+| Filtres déjà utilisés ou pâtes sans gluten choisies | Panneau des filtres en tête (sinon accès « Allergènes ») | Panneau au lieu d'un lien | Aucun filtre coché à la place du client | Immédiate |
 | Affinité détectée | Produits proches | Section « Pour vous » | « Ignorer » | À la frontière d'étape |
 | Groupe = accompagné | Offre duo à −10 % | Bandeau discret | Une seule proposition | Après 3 s stables (hypothèse), à la frontière d'étape |
 | Dispositif = smartphone | Récapitulatif court, QR | Une colonne | Pas de paiement | À l'ouverture |

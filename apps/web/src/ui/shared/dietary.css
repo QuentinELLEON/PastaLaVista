@@ -120,3 +120,46 @@ dialog.diet-dialog::backdrop {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Commandes nutrition proposées d'après le profil (L32) : la raison et « Masquer » à côté */
+.nutrition-controls {
+  display: grid;
+  gap: 8px;
+}
+.nutrition-controls__why {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--muted);
+  font-weight: 700;
+}
+/* Apparues pendant le choix : elles arrivent en douceur, sans déplacer brusquement la page */
+.nutrition-controls--new {
+  animation: nutrition-controls-in var(--adapt-ms) var(--adapt-ease);
+}
+@keyframes nutrition-controls-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nutrition-controls--new {
+    animation: none;
+  }
+}
+/* Accès « Allergènes » de l'IHM standard : discret mais toujours là, il ouvre les mêmes filtres */
+.diet-controls--access {
+  align-self: flex-start;
+  background: none;
+  border-color: transparent;
+}
+.diet-controls--access summary {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.diet-controls--access[open] {
+  align-self: stretch;
+  background: var(--surface);
+  border-color: var(--line);
+}

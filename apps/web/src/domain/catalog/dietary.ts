@@ -54,3 +54,22 @@ export function dietaryIssue(
     ? 'diet'
     : null;
 }
+
+/** Pâtes préparées sans ingrédient contenant du gluten (des traces restent possibles). */
+export function isGlutenFreeRecipe(product: ProductDto | undefined): boolean {
+  return (
+    product?.kind === 'pasta' &&
+    !product.allergens.some(({ code, presence }) => code === 'gluten' && presence === 'contains')
+  );
+}
+
+/**
+ * Le client a choisi des pâtes sans gluten (assiette en cours ou panier). Ce n'est pas un régime
+ * déduit : cela sert seulement à lui montrer les filtres, qu'il reste seul à cocher (D4, D9).
+ */
+export function choosesGlutenFreeRecipe(
+  productIds: readonly (string | null)[],
+  products: ProductIndex,
+): boolean {
+  return productIds.some((id) => id !== null && isGlutenFreeRecipe(products.get(id)));
+}

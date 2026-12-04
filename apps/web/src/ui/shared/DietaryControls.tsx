@@ -1,4 +1,5 @@
 import { ALLERGEN_CODES } from '@pastalavista/shared';
+import { useUiConfig } from '../../adaptation/provider/AdaptationProvider';
 import { DIET_FILTERS, EMPTY_DIETARY_FILTERS, hasDietaryFilters } from '../../shared/dietary';
 import { useSession } from '../../state/SessionProvider';
 import { Button } from './Button';
@@ -7,17 +8,26 @@ function toggle<T>(values: readonly T[], value: T): T[] {
   return values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value];
 }
 
+/**
+ * Filtres alimentaires. L'information sur les allergènes reste accessible à tout client : par
+ * défaut un accès discret « Allergènes », en tête sous forme de panneau quand une règle le
+ * propose (L32). Le contenu est le même ; seul le client coche un filtre.
+ */
 export function DietaryControls() {
   const {
     state: { dietaryFilters: filters },
     dispatch,
     t,
   } = useSession();
+  const promoted = useUiConfig().content.dietaryControls;
   const count = filters.avoidedAllergens.length + filters.diets.length;
   return (
-    <details className="diet-controls" data-sense-ignore>
+    <details
+      className={`diet-controls${promoted ? '' : ' diet-controls--access'}`}
+      data-sense-ignore
+    >
       <summary>
-        {t('diet.filters')}
+        {t(promoted ? 'diet.filters' : 'diet.allergensAccess')}
         {count > 0 ? ` (${count})` : ''}
       </summary>
       <div className="diet-controls__content">

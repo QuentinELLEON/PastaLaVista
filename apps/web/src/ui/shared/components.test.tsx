@@ -141,7 +141,7 @@ describe('PlateStepChoices : variantes standard et guidée', () => {
     expect(screen.queryByText(/kcal/)).toBeNull();
   });
 
-  it('IHM standard : les garnitures se comptent par portion, avec kcal et protéines', () => {
+  it('IHM standard : les garnitures se comptent par portion, kcal seulement à la demande (L32)', () => {
     const onPatch = vi.fn();
     renderWithSession(
       <NutritionDefault.Provider value>
@@ -154,7 +154,8 @@ describe('PlateStepChoices : variantes standard et guidée', () => {
         />
       </NutritionDefault.Provider>,
     );
-    expect(screen.getAllByText(/kcal/).length).toBeGreaterThan(0);
+    // Les kcal par défaut des garnitures sont réservées aux profils à qui elles sont proposées
+    expect(screen.queryByText(/kcal/)).toBeNull();
     expect(screen.getAllByText(/par portion/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter une portion de Poulet grillé' }));
     expect(onPatch).toHaveBeenCalledWith({ toppings: { 'top-poulet': 1 } });

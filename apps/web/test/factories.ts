@@ -2,9 +2,13 @@ import type { Context } from '../src/adaptation/context/types';
 import type { ActionDelay } from '../src/usermodel/detectors/actionTiming';
 import { EMPTY_SIGNALS } from '../src/adaptation/context/types';
 import { THRESHOLDS } from '../src/adaptation/rules/thresholds.config';
-import { deriveUserModel } from '../src/usermodel/deriveUserModel';
+import { deriveUserModel, type UserObservations } from '../src/usermodel/deriveUserModel';
 
-export function makeContext(overrides: Partial<Omit<Context, 'user'>> = {}): Context {
+/** `observations` complète ce que le modèle utilisateur voit (affinité, choix kcal...). */
+export function makeContext(
+  overrides: Partial<Omit<Context, 'user'>> = {},
+  observations: Partial<UserObservations> = {},
+): Context {
   const observed: Omit<Context, 'user'> = {
     device: 'kiosk',
     language: 'fr',
@@ -18,6 +22,9 @@ export function makeContext(overrides: Partial<Omit<Context, 'user'>> = {}): Con
     highContrast: false,
     handoverReceived: false,
     draftProblem: 'none',
+    nutritionControlsDismissed: false,
+    dietaryFiltersUsed: false,
+    glutenFreeChosen: false,
     ...overrides,
   };
   const config = {
@@ -25,12 +32,14 @@ export function makeContext(overrides: Partial<Omit<Context, 'user'>> = {}): Con
     guidanceEnterScore: THRESHOLDS.guidance.enterScore,
     pace: THRESHOLDS.pace,
   };
-  return { ...observed, user: deriveUserModel(observed, config, null, 0) };
+  return { ...observed, user: deriveUserModel({ ...observed, ...observations }, config, null, 0) };
 }
 
 /** Contextes types des personas. */
-export const jeremyContext = (overrides: Partial<Context> = {}) =>
-  makeContext({ customerId: 'cust-jeremy', customerOrderCount: 5, ...overrides });
+export const jeremyContext = (
+  overrides: Partial<Context> = {},
+  observations: Partial<UserObservations> = {},
+) => makeContext({ customerId: 'cust-jeremy', customerOrderCount: 5, ...overrides }, observations);
 
 export const alexeiContext = (overrides: Partial<Context> = {}) =>
   makeContext({

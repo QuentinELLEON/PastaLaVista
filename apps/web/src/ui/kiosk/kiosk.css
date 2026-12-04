@@ -186,8 +186,11 @@
   min-height: 72px;
   font-size: 21px;
 }
+.kiosk .nutrition-controls__why {
+  font-size: 21px;
+}
 /* Accueil sans marge intérieure : les réglages ne doivent pas coller aux bords */
-.k-content--bare > :is(.nutrition-modes, .diet-controls, .k-pace) {
+.k-content--bare > :is(.nutrition-controls, .diet-controls, .k-pace) {
   flex-shrink: 0;
   margin: 8px 22px;
 }

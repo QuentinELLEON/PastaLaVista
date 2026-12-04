@@ -98,6 +98,7 @@
 }
 /* Écran à défilement propre (assistant) : ses réglages gardent la marge des autres écrans */
 .phone main:not(.p-body) > .nutrition-modes,
+.phone main:not(.p-body) > .nutrition-controls,
 .phone main:not(.p-body) > .diet-controls {
   margin: 8px 20px 0;
 }

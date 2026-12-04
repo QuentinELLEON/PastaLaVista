@@ -6,6 +6,7 @@ import { createContainer } from '../../api/src/composition-root';
 import { buildApp } from '../../api/src/http/app';
 import { App } from '../src/App';
 import { setFetcher } from '../src/services/apiClient';
+import { turnNutritionOnFromHelp } from './nutritionHelp';
 
 /**
  * Parcours de bout en bout, SANS réseau ni navigateur : l'application React complète est rendue
@@ -65,6 +66,10 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
 
   it('active puis désactive le mode protéines sans envoyer cette préférence dans le brouillon', async () => {
     openApp('/m/menu');
+    // Sans profil nutrition, le mode protéines est dans l'aide « ? » (L32)
+    expect(await screen.findByRole('button', { name: '+ La Classique' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Mode protéines' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Aide' }));
     const mode = await screen.findByRole('button', { name: 'Mode protéines' });
     const names = () =>
       [...document.querySelectorAll('.p-list .p-row__name')].map((row) => row.textContent);
@@ -87,8 +92,9 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     );
   });
 
+  /** Par défaut, les filtres s'ouvrent depuis l'accès discret « Allergènes » (L32). */
   function avoidGluten() {
-    fireEvent.click(screen.getByText('Filtres alimentaires', { selector: 'summary' }));
+    fireEvent.click(screen.getByText('Allergènes', { selector: 'summary' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Gluten' }));
   }
 
@@ -149,14 +155,15 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     ['/m/compose', 'Suivant'],
   ])('applique le choix nutritionnel à chaque étape de %s', async (path, next) => {
     openApp(path);
-    const toggle = await screen.findByRole('switch', { name: nutritionName });
-    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    const penne = await screen.findByRole('button', { name: /Penne/ });
+    // Client sans profil nutrition : rien en tête (L32), l'interrupteur est dans l'aide « ? »
+    expect(screen.queryByRole('switch', { name: nutritionName })).toBeNull();
     expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
 
-    fireEvent.click(screen.getByRole('button', { name: /Penne/ }));
-    fireEvent.click(toggle);
+    fireEvent.click(penne);
+    await turnNutritionOnFromHelp();
     expect(screen.getAllByText('630 kcal · 21 g de protéines').length).toBeGreaterThan(0);
-    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
     fireEvent.click(screen.getByRole('button', { name: next }));
     expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: /Tomate basilic/ }));
@@ -188,16 +195,17 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     ).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Sur place' }));
-    expect(
-      (await screen.findByRole('switch', { name: nutritionName })).getAttribute('aria-checked'),
-    ).toBe('false');
+    // Nouvelle session : ni choix kcal ni interrupteur en tête
+    await screen.findByRole('button', { name: /La Classique/ });
+    expect(screen.queryByRole('switch', { name: nutritionName })).toBeNull();
+    expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
   });
 
   it('affiche toutes les boissons depuis le menu du smartphone', async () => {
     openApp('/m/menu');
     fireEvent.click(await screen.findByRole('button', { name: 'Boissons' }));
     expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
-    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    await turnNutritionOnFromHelp();
     expect(screen.getAllByText(nutritionLine)).toHaveLength(3);
   });
 
@@ -209,7 +217,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
     const suggestions = await screen.findAllByRole('button', { name: /Ajouter à/ });
     expect(screen.queryAllByText(nutritionLine)).toHaveLength(0);
-    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    await turnNutritionOnFromHelp();
     expect(screen.getAllByText(nutritionLine)).toHaveLength(suggestions.length);
   });
 
@@ -218,7 +226,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     const phone = openApp('/m');
     fireEvent.click(await screen.findByRole('button', { name: 'Se connecter comme Jérémy' }));
     const usual = await screen.findByRole('button', { name: 'Commander en 1 touche' });
-    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    await turnNutritionOnFromHelp();
     expect(screen.getAllByText(nutritionLine).length).toBeGreaterThan(0);
     fireEvent.click(usual);
     const generateQr = await screen.findByRole('button', { name: 'Obtenir mon QR code' });
@@ -349,7 +357,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Payer' }));
     // Récapitulatif : 11,00 € (Penne + tomate basilic + poulet grillé)
     expect((await screen.findAllByText(/11,00/)).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    await turnNutritionOnFromHelp();
     expect(screen.getByText('Total de la commande · 665 kcal · 47 g de protéines')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Payer' }));
     expect(await screen.findByText(/^A0[0-9]{2}$/)).not.toBeNull();
@@ -423,7 +431,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     await screen.findByRole('img', { name: 'Déjà client ?' });
     fireEvent.click(screen.getByRole('button', { name: 'Prototype : toucher pour simuler' }));
     const favorites = await screen.findByRole('button', { name: 'Mes favoris' }, { timeout: 5000 });
-    fireEvent.click(screen.getByRole('switch', { name: nutritionName }));
+    await turnNutritionOnFromHelp();
     fireEvent.click(favorites);
     fireEvent.click(await screen.findByRole('tab', { name: 'Les plus commandés' }));
     const reorder = await screen.findAllByRole('button', { name: /^Commander à nouveau : / });

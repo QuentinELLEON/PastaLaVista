@@ -37,6 +37,15 @@ export interface Context {
   highContrast: boolean;
   handoverReceived: boolean;
   draftProblem: DraftProblem;
+  /** Le client a masqué les commandes kcal/protéines (choix explicite). */
+  nutritionControlsDismissed: boolean;
+  /** Le client a touché aux filtres alimentaires pendant la session (choix explicite). */
+  dietaryFiltersUsed: boolean;
+  /**
+   * Un produit sans gluten est dans l'assiette ou le panier. Il sert seulement à montrer les
+   * filtres, jamais à en cocher un : on ne déduit aucune allergie ni aucun régime (D4, D9).
+   */
+  glutenFreeChosen: boolean;
 }
 
 export type Facts = Record<FactName, string | number | boolean>;
@@ -56,6 +65,11 @@ export function toFacts(context: Context): Facts {
     highContrast: context.highContrast,
     handoverReceived: context.handoverReceived,
     draftProblem: context.draftProblem,
+    proteinAffinity: context.user.affinities.value.some((affinity) => affinity.protein),
+    nutritionExplicit: context.user.nutrition.source === 'explicit',
+    nutritionControlsDismissed: context.nutritionControlsDismissed,
+    dietaryFiltersUsed: context.dietaryFiltersUsed,
+    glutenFreeChosen: context.glutenFreeChosen,
   };
 }
 

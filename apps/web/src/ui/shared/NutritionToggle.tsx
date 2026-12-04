@@ -1,8 +1,11 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useRef } from 'react';
 import { useNutritionFacet, useUiConfig } from '../../adaptation/provider/AdaptationProvider';
 import { useSession } from '../../state/SessionProvider';
 
-/** Les garnitures gardent leur valeur de départ tant que le client n'a rien choisi. */
+/**
+ * Les garnitures montrent les kcal par défaut, mais seulement à un client à qui les commandes
+ * nutrition sont proposées : c'est là que les quantités changent le total (L32).
+ */
 export const NutritionDefault = createContext(false);
 
 export function useNutritionVisible(): boolean {
@@ -12,7 +15,42 @@ export function useNutritionVisible(): boolean {
   const screenDefault = useContext(NutritionDefault);
   if (facet?.source === 'explicit') return facet.value !== 'hidden';
   if (state.proteinMode) return true;
-  return state.nutritionChoice ?? (config.content.showNutrition || screenDefault);
+  return (
+    state.nutritionChoice ??
+    (config.content.showNutrition || (screenDefault && config.content.nutritionControls))
+  );
+}
+
+/**
+ * Commandes nutrition en tête des écrans de choix : absentes de l'IHM standard, elles apparaissent
+ * quand une règle les propose (L32), avec la raison et de quoi les masquer. L'aide « ? » garde
+ * toujours l'interrupteur, pour tout client.
+ */
+export function NutritionControls() {
+  const { dispatch, t } = useSession();
+  const config = useUiConfig();
+  const facet = useNutritionFacet();
+  const shown = config.content.nutritionControls;
+  // Présentes dès l'arrivée sur l'écran : rien à annoncer ; apparues pendant le choix : on l'annonce
+  const shownOnArrival = useRef(shown);
+  if (!shown) return null;
+  return (
+    <div
+      className={`nutrition-controls${shownOnArrival.current ? '' : ' nutrition-controls--new'}`}
+    >
+      <NutritionToggle />
+      <div className="nutrition-controls__why">
+        {facet?.source === 'explicit' ? null : <p role="status">{t('nutrition.shownForYou')}</p>}
+        <button
+          type="button"
+          className="nutrition-toggle"
+          onClick={() => dispatch({ type: 'dismissNutritionControls' })}
+        >
+          {t('nutrition.hide')}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export function NutritionToggle() {
