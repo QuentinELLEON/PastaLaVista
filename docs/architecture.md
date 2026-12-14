@@ -1,6 +1,6 @@
 # Architecture technique — PastaLaVista
 
-Ce document décrit l'architecture de l'application full-stack (borne + smartphone) : dossiers, couches, règles de dépendance, API, modèle de données, moteur d'adaptation, partage des composants et points d'ancrage pour une future base de données. Il est la référence humaine ; la version à destination des agents est dans `context.md` (section 12). Il décrit le code de `main` au 02/12/2026.
+Ce document décrit l'architecture de l'application full-stack (borne + smartphone) : dossiers, couches, règles de dépendance, API, modèle de données, moteur d'adaptation, partage des composants et points d'ancrage pour une future base de données. Il est la référence humaine ; la version à destination des agents est dans `context.md` (section 12). Il décrit le code de `main` au 14/12/2026.
 
 ## 1. Choix techniques
 
@@ -11,6 +11,7 @@ Ce document décrit l'architecture de l'application full-stack (borne + smartpho
 | Front | React 19 + Vite, React Router | Imposé par le projet ; deux routes racines `/kiosk/*` et `/m/*` |
 | Back | **Fastify** | Serveur léger, journalisation structurée avec masquage intégré, `inject()` pour tester les routes sans ouvrir de port |
 | Validation | **zod** (schémas dans `packages/shared`) | Une seule définition pour les DTO, utilisée par l'API et le front |
+| Protocoles d'agents | SDK officiel **MCP** (`@modelcontextprotocol/server` et `client`) ; **ACP** écrit à la main | MCP a un SDK maintenu ; le sous-ensemble d'ACP retenu tient en trois routes, sans dépendance |
 | Tests | **Vitest** (+ Testing Library pour les composants) | Même outil côté front et back, compatible Vite |
 | Style | CSS natif avec variables (tokens) | Aucune dépendance ; les tokens sont dans un seul fichier |
 | i18n | Dictionnaires TypeScript maison (fr, en, ru) | Trois langues seulement, pas de bibliothèque nécessaire |
@@ -93,6 +94,20 @@ Toutes les réponses sont du JSON. Les erreurs ont toutes la forme `{ "error": {
 | Agents (MCP) | `POST /mcp`, hors préfixe (voir [api.md](api.md#serveur-mcp)) |
 | Agents (ACP) | `GET /acp/agents`, `GET /acp/agents/{name}`, `POST /acp/runs` (voir [api.md](api.md#agent-acp)) |
 
+### Assistant, agents et conversation
+
+```
+Application web ──► POST /chat ──┐
+Agent ACP ──────► POST /acp/runs ┴─► ChatEngine (règles) ──► client MCP interne ─┐
+                                        │                                        ├─► outils MCP ──► services
+                                        └─► mémoire de conversation   Agent MCP ─┘
+```
+
+- L'assistant lit le menu et tient les brouillons **par les mêmes outils** qu'un agent externe (client MCP dans le même processus, sans réseau). Ces outils passent par les services : mêmes validations que l'API REST, et aucun paiement.
+- La **mémoire de conversation** (port `ConversationStore`) garde les dernières propositions et la référence du brouillon, en mémoire vive, 10 minutes et 500 conversations au plus. Aucun message n'est conservé.
+- L'application web garde **son panier** comme référence : l'assistant propose, le client confirme. Les clients sans panier (ACP, `keepDraft`) reçoivent un brouillon et son code.
+- Les **réglages d'écran** demandés dans la conversation sont renvoyés au navigateur, qui les applique par le moteur d'adaptation (§6). Le serveur ne connaît pas l'état de l'écran.
+
 ### Cycle de vie d'un brouillon
 
 ```
@@ -128,9 +143,9 @@ Gestes et appareil ─► sensing ─► usermodel (facettes) ─► adaptation/
 
 - **Modèle utilisateur** : facettes indépendantes (identité, rythme, accompagnement, langue, nutrition, contraintes alimentaires, affinités, groupe), chacune avec sa source, sa confiance et ses indices. Arbitrage : choix explicite > compte > déduction > défaut, dans les deux sens. Il vit en mémoire pour la session.
 - **Détection** : score de guidage = 0,4 lenteur + 0,3 retours + 0,3 taps ratés + 0,1 hors français, plafonné à 1 ; entrée ≥ 0,6, sortie < 0,3 tenue 20 s. La lenteur compare les délais à des références KLM par écran. Des gestes rapides font **proposer** le mode pressé ; les erreurs répétées déclenchent une aide ciblée ; la présence est stabilisée (3 s, 10 s). Ces valeurs sont des hypothèses, placées dans `adaptation/rules/thresholds.config.ts` ou la configuration de la capture.
-- **Règles** : `{ id, levels, axis, priority, when, patch }` ; la condition est un petit arbre déclaratif (`all` / `any` / `not` / `compare`). 19 règles dans `rules/rules.data.ts` : `RA1`, `RU1` à `RU8`, `RU-pace-offer`, `RU-pace-express`, `RU-group-offer`, `RD1` à `RD5`, `RD6-chatbot` et `RD6-staff`. Aucune règle n'est codée dans un composant.
+- **Règles** : `{ id, levels, axis, priority, when, patch }` ; la condition est un petit arbre déclaratif (`all` / `any` / `not` / `compare`). Les règles sont dans `rules/rules.data.ts` (`RA*`, `RU*`, `RD*`) et, pour les réglages demandés, dans `rules/requestedSettings.data.ts` (`RQ-*`). Aucune règle n'est codée dans un composant.
 - **Moteur** : applique, par priorité croissante, les correctifs des règles déclenchées sur une `UiConfig` de base (= IHM standard). Interface `AdaptationEngine` : une version IA pourra remplacer les règles sans toucher à l'UI (voir le [plan de l'étape 2](conception/10-plan-ia.md), non réalisé).
-- **Priorités** : accessibilité (1000) > langue (900) > dispositif (500) > aide acceptée (350) > mode pressé accepté (340) > compte (300) > aide refusée (250) > offre à plusieurs (210) > propositions déduites (200). Toute clé écrite par plusieurs règles est tranchée dans `rules/keyResolutions.ts` ; un test échoue sinon. Le dispositif décide de la disposition, l'utilisateur du contenu et du dialogue.
+- **Priorités** : accessibilité (1000, dont texte agrandi et thème sombre demandés) > langue (900) > dispositif (500) > réglages demandés (370) > choix de nutrition explicites (355 à 360) > aide acceptée (350) > mode pressé accepté (340) > compte (300) > aide refusée (250) > offre à plusieurs (210) > propositions déduites (200). Toute clé écrite par plusieurs règles est tranchée dans `rules/keyResolutions.ts` ; un test échoue sinon. Le dispositif décide de la disposition, l'utilisateur du contenu et du dialogue.
 - **Suggestions** : candidats, filtres obligatoires (allergènes, régime) **avant** le classement, puis limites (une seule en mode pressé ; l'offre duo remplace la boisson).
 - **Fournisseur** : applique le profil déduit aux **frontières d'étape** ; les choix explicites s'appliquent tout de suite. À la borne, l'offre d'aide s'affiche dès que le score atteint le seuil. Le panier et l'étape sont stockés au-dessus de l'interface adaptative.
 - **Panneau de développement** (`dev/`) : forcer un persona, un appareil ou une présence, simuler lenteur, hésitations et taps ratés, comparer avant / après, lire les preuves.

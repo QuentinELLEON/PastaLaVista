@@ -5,6 +5,8 @@ describe('loadConfig', () => {
   it('applique les valeurs par défaut (brouillon : 30 minutes)', () => {
     const config = loadConfig({});
     expect(config).toMatchObject({ port: 3001, draftTtlMinutes: 30, mockAuthEnabled: true });
+    // Écoute locale seulement par défaut : /mcp et /acp n'ont pas d'authentification
+    expect(config.host).toBe('127.0.0.1');
     expect(config.corsOrigins).toContain('http://localhost:5173');
   });
 

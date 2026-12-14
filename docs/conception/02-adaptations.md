@@ -74,6 +74,7 @@ flowchart TD
 | A18 | Commandes nutrition et filtres selon le profil | Ne voir que ce qui sert | Nutrition, contraintes | Contenu, présentation | Fait (L32) |
 | A19 | Onglet « Pour vous » et suggestions à chaque moment | Voir tout de suite ce qui lui va | Toutes (via le moteur de suggestions) | Contenu, dialogue | Fait (L34) |
 | A20 | Suggestions adaptées au profil, une stratégie par facette | Se voir proposer ce qui correspond à sa façon de commander | Identité, accompagnement, groupe, nutrition, affinités (rythme réservé) | Contenu | Fait (L35) ; « pressé » attend #23 |
+| A21 | Réglages d'écran demandés dans la conversation | Régler l'écran en le disant | Accessibilité, accompagnement, langue, nutrition | Les trois | Fait (L36 à L38) |
 
 ## 4. Fiches
 
@@ -256,6 +257,16 @@ Retour du 02/12/2026 : les suggestions doivent dépendre du profil. Chaque facet
 - **Preuve :** le panneau de développement montre, pour chaque suggestion affichée, sa stratégie et la facette qui la porte.
 - **Pourquoi :** Jérémy et Alexei ne voient plus les mêmes propositions ; chacune s'explique par une facette de leur profil.
 
+### A21 — Réglages d'écran demandés dans la conversation (L36 à L38)
+
+- **Besoin :** régler l'écran en le disant (« écrivez plus gros »), sans chercher un menu de réglages.
+- **Réglages (liste fermée) :** contraste élevé, texte agrandi, thème sombre ou clair, taille des boutons, parcours guidé, descriptions, kcal et protéines, langue. Tout autre champ est refusé.
+- **Demande explicite :** appliquée tout de suite, avec « Annuler » (retour à la valeur précédente).
+- **Besoin deviné** (« je n'arrive pas à lire ») : seulement **proposé** ; un refus empêche de le reproposer pendant la session. Une déduction n'écrase jamais un choix explicite.
+- **Où :** la demande passe par l'assistant du smartphone ; à la borne, aucun bouton n'est ajouté (choix de l'utilisateur) et le panneau de développement simule la demande.
+- **Niveaux :** présentation (contraste, texte, thème, boutons), contenu (descriptions, kcal, langue), dialogue (parcours guidé). Panier, étape et saisie sont conservés ; l'ossature ne bouge pas ; la demande est oubliée avec la session.
+- **Pourquoi :** celui qui a du mal à lire ne doit pas avoir à lire un menu de réglages pour y remédier.
+
 ## 5. Matrice d'adaptation résumée
 
 | Variable de contexte | Contenu | Présentation | Dialogue | Transition |
@@ -275,6 +286,8 @@ Retour du 02/12/2026 : les suggestions doivent dépendre du profil. Chaque facet
 | Groupe = accompagné (suggestions) | De quoi varier, une boisson pour chacun | « Pour varier » sur la tuile | Offre duo en premier | À la frontière d'étape |
 | Groupe = accompagné | Offre duo à −10 % | Bandeau discret | Une seule proposition | Après 3 s stables (hypothèse), à la frontière d'étape |
 | Dispositif = smartphone | Récapitulatif court, QR | Une colonne | Pas de paiement | À l'ouverture |
+| Réglage demandé dans la conversation (A21) | Descriptions, kcal, langue | Contraste, taille du texte, thème, boutons | Parcours guidé ; « Annuler » | Immédiate, sur choix, 300 ms |
+| Besoin d'affichage deviné dans la conversation (A21) | Aucun tant qu'il n'est pas accepté | Aucune | Proposition à accepter ou refuser | Après accord |
 | Commande à reprendre | Commande en cours | Bandeau | Valider ou modifier | À la réception du jeton |
 
 ## 6. Compositions à tester
@@ -294,3 +307,5 @@ Retour du 02/12/2026 : les suggestions doivent dépendre du profil. Chaque facet
 | Russe, lent, 1 retour ou tap raté | Offre d'aide (score 0,6) |
 | Tendance viande + filtre ou choix contraire | Le choix explicite l'emporte, la tendance est abandonnée |
 | Smartphone + habitué | Habituelle puis QR |
+| Texte agrandi + thème sombre + contraste élevé | Les trois se cumulent ; ossature et boutons critiques à la même place |
+| Réglage demandé + déduction contraire | Le réglage demandé l'emporte |
