@@ -52,7 +52,8 @@ function detectNutrition(
     defaultFacet('hidden'),
     guidance.value === 'guided' ? facet('detailed', 'inferred', ['guidance:guided']) : null,
     choice == null ? null : facet(choice ? 'detailed' : 'hidden', 'explicit', ['nutrition:toggle']),
-    proteinMode ? facet('protein', 'explicit', ['nutrition:protein']) : null,
+    // « Sans kcal » demandé après coup : le mode protéines trie toujours, sans afficher les chiffres
+    proteinMode && choice !== false ? facet('protein', 'explicit', ['nutrition:protein']) : null,
   );
 }
 

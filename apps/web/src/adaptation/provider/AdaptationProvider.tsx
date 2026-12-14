@@ -180,6 +180,7 @@ export function AdaptationProvider({
       helpAnswer: inputs.helpAnswer,
       helpRequested: inputs.helpRequested,
       highContrast: inputs.highContrast,
+      requested: inputs.requested ?? {},
       handoverReceived: inputs.handoverReceived,
       draftProblem: inputs.draftProblem,
       nutritionControlsDismissed: inputs.nutritionControlsDismissed ?? false,

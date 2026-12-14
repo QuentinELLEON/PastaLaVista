@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AdaptationProvider, useAdaptation } from '../../adaptation/provider/AdaptationProvider';
 import { THRESHOLDS } from '../../adaptation/rules/thresholds.config';
 import { useSession } from '../../state/SessionProvider';
+import { requestedSettings } from '../../domain/session/displaySettings';
 import { catalog } from '../../../test/catalogFixture';
 import { renderWithSession } from '../../../test/render';
 import type { DietaryFilters } from '../../shared/dietary';
@@ -45,7 +46,7 @@ function KioskProviders({ children }: { children: ReactNode }) {
         customerOrderCount: 0,
         helpAnswer: state.helpAnswer,
         helpRequested: state.helpRequested,
-        nutritionChoice: state.nutritionChoice,
+        nutritionChoice: requestedSettings(state.display).showNutrition ?? null,
         highContrast: false,
         handoverReceived: false,
         draftProblem: 'none',

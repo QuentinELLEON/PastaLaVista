@@ -3,6 +3,7 @@ export * from './allergens';
 export * from './api';
 export * from './catalog';
 export * from './constants';
+export * from './displaySettings';
 export * from './locale';
 export * from './order';
 export * from './pricing';

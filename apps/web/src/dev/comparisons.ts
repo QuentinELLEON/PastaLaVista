@@ -1,4 +1,6 @@
+import { DISPLAY_SETTING_NAMES } from '@pastalavista/shared';
 import type { SessionState } from '../domain/session/session';
+import { forgetRequests } from '../domain/session/displaySettings';
 import { EMPTY_DIETARY_FILTERS } from '../shared/dietary';
 import { INITIAL_OFFER_STATE } from '../shared/offer';
 
@@ -30,7 +32,6 @@ export const STANDARD_CHOICES: Partial<SessionState> = {
   paceAnswer: 'none',
   expressSuggestionUsed: false,
   duoOffer: INITIAL_OFFER_STATE,
-  nutritionChoice: null,
   proteinMode: false,
   dietaryFilters: EMPTY_DIETARY_FILTERS,
   affinity: null,
@@ -56,7 +57,7 @@ export const COMPARISONS: readonly Comparison[] = [
     title: '3.3 Standard / protéines',
     where:
       'Menu trié, grammes affichés. « Pour vous » : compositions les plus protéinées. Après un plat : poulet.',
-    session: { proteinMode: true, nutritionChoice: true },
+    session: { proteinMode: true },
   },
   {
     id: 'guided',
@@ -87,7 +88,12 @@ export function comparisonSession(
   state: SessionState,
   choices: Partial<SessionState> = {},
 ): SessionState {
-  return { ...state, ...STANDARD_CHOICES, ...choices };
+  // Contraste et langue sont gardés : on compare les adaptations, pas l'accessibilité
+  const others = DISPLAY_SETTING_NAMES.filter(
+    (name) => name !== 'highContrast' && name !== 'language',
+  );
+  const display = { ...forgetRequests(state.display, others), refused: [] };
+  return { ...state, ...STANDARD_CHOICES, display, ...choices };
 }
 
 /** 3.7 : plat de la commande que le « smartphone » prépare avant d'arriver. */

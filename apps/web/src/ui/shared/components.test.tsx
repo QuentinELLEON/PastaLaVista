@@ -5,6 +5,7 @@ import { catalog } from '../../../test/catalogFixture';
 import { renderWithSession } from '../../../test/render';
 import { StaticRulesEngine } from '../../adaptation/engine/engine';
 import { EMPTY_PLATE } from '../../domain/cart/plate';
+import { INITIAL_DISPLAY, applyRequest } from '../../domain/session/displaySettings';
 import { HelpPrompt } from './HelpPrompt';
 import { LanguageGrid } from './LanguageGrid';
 import { NutritionBadge } from './NutritionBadge';
@@ -16,6 +17,10 @@ import { QtyStepper } from './QtyStepper';
 const engine = new StaticRulesEngine();
 const standard = engine.decide(makeContext());
 const guided = engine.decide(alexeiContext());
+const kcalChosen = applyRequest(INITIAL_DISPLAY, {
+  settings: { showNutrition: true },
+  origin: 'explicit',
+});
 
 describe('QtyStepper', () => {
   it('modifie la quantité par pas de 1 avec des boutons nommés', () => {
@@ -47,7 +52,7 @@ describe('NutritionBadge', () => {
   it('affiche kcal et protéines dans la langue de la session, sucres lents en texte', () => {
     renderWithSession(<NutritionBadge kcal={1300} proteinG={104} slowCarbs />, {
       language: 'ru',
-      nutritionChoice: true,
+      display: kcalChosen,
     });
     expect(screen.getByText(/ккал/).textContent).toContain('104 г белка');
     expect(screen.queryByText(/Медленные углеводы/)).not.toBeNull();
@@ -171,7 +176,7 @@ describe('PlateStepChoices : variantes standard et guidée', () => {
         config={guided}
         onPatch={onPatch}
       />,
-      { language: 'ru', nutritionChoice: true },
+      { language: 'ru', display: kcalChosen },
     );
     expect(screen.getAllByText(/ккал/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Добавить порцию: Poulet grillé' }));
@@ -188,7 +193,7 @@ describe('PlateStepChoices : variantes standard et guidée', () => {
         config={guided}
         onPatch={onPatch}
       />,
-      { language: 'ru', nutritionChoice: true },
+      { language: 'ru', display: kcalChosen },
     );
     expect(screen.queryByText(/Медленные углеводы/)).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Порция XL/ }));

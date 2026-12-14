@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ProductDto } from '@pastalavista/shared';
 import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
+import { requestedSettings } from '../../domain/session/displaySettings';
 import { dietaryIssue, productLine } from '../../domain/catalog/dietary';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { Button } from './Button';
@@ -28,7 +29,7 @@ export function AffinitySuggestions({
   const offerProtein =
     state.affinity.protein &&
     !state.proteinMode &&
-    state.nutritionChoice !== false &&
+    requestedSettings(state.display).showNutrition !== false &&
     !dietaryIssue(productLine(state.affinity.targetId), catalog.byId, state.dietaryFilters);
   if (!suggestion && !offerProtein) return null;
   return (

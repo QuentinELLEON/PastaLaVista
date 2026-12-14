@@ -1,11 +1,13 @@
 import type { Rule } from '@pastalavista/shared';
+import { REQUESTED_SETTING_RULES } from './requestedSettings.data';
 
 /**
  * Règles d'adaptation EXPRIMÉES COMME DES DONNÉES (RU = axe Utilisateurs, RD = axe Dispositifs).
  * Chaque règle correspond à une ligne du catalogue de docs/reponse-sujet-adaptation.md (section 6).
  * Les seuils sont des références `{ threshold: 'chemin' }` vers thresholds.config.ts.
  *
- * Priorités : accessibilité 1000 > langue 900 > dispositif 500 > choix explicite (aide acceptée) 350
+ * Priorités : accessibilité 1000 > langue 900 > dispositif 500 > réglages demandés 370
+ * > choix explicite (aide acceptée) 350
  * > compte 300 > aide refusée 250 > comportement déduit 200. En cas de conflit, la priorité
  * supérieure l'emporte ; chaque conflit possible est déclaré dans keyResolutions.ts.
  * L'identité (compte) ne fixe JAMAIS la longueur du parcours : le parcours express appartient
@@ -23,6 +25,7 @@ export const RULES: readonly Rule[] = [
         { fact: 'device', op: 'eq', value: 'kiosk' },
         { fact: 'pace', op: 'eq', value: 'offered' },
         { fact: 'helpAnswer', op: 'neq', value: 'accepted' },
+        { fact: 'requestedJourney', op: 'neq', value: 'guided' },
       ],
     },
     patch: { dialogue: { paceOffer: true } },
@@ -312,6 +315,7 @@ export const RULES: readonly Rule[] = [
     when: { fact: 'foodTendency', op: 'neq', value: 'none' },
     patch: { content: { suggestTendency: true } },
   },
+  ...REQUESTED_SETTING_RULES,
   {
     id: 'RD1',
     summary: 'Appareil tactile étroit hors mode borne : disposition smartphone',

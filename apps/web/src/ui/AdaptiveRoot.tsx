@@ -9,6 +9,7 @@ import {
 import { useDeviceOverride } from '../dev/DeviceOverride';
 import { CatalogProvider } from '../state/CatalogProvider';
 import { useSession } from '../state/SessionProvider';
+import { requestedSettings } from '../domain/session/displaySettings';
 import { SelectionSensing } from './hooks/SelectionSensing';
 import { CartPartySensing } from './hooks/CartPartySensing';
 import { GlutenFreeChoiceSensing } from './hooks/GlutenFreeChoiceSensing';
@@ -53,8 +54,9 @@ export function AdaptiveRoot({ children }: { children: ReactNode }) {
   const { override } = useDeviceOverride();
   const { device } = detectDevice(readDeviceSignals(pathname, search, override));
 
-  const inputs = useMemo<AdaptationInputs>(
-    () => ({
+  const inputs = useMemo<AdaptationInputs>(() => {
+    const requested = requestedSettings(state.display);
+    return {
       device,
       language: state.language,
       customerId: state.customer?.id ?? null,
@@ -62,18 +64,18 @@ export function AdaptiveRoot({ children }: { children: ReactNode }) {
       helpAnswer: state.helpAnswer,
       paceAnswer: state.paceAnswer,
       helpRequested: state.helpRequested,
-      nutritionChoice: state.nutritionChoice,
+      nutritionChoice: requested.showNutrition ?? null,
       dietaryFilters: state.dietaryFilters,
       affinity: state.affinity,
       proteinMode: state.proteinMode,
       nutritionControlsDismissed: state.nutritionControlsDismissed,
       dietaryFiltersUsed: state.dietaryFiltersUsed,
-      highContrast: state.highContrast,
+      highContrast: requested.highContrast ?? false,
+      requested,
       handoverReceived: state.retrievedFromPhone,
       draftProblem: state.draftProblem,
-    }),
-    [device, state],
-  );
+    };
+  }, [device, state]);
 
   return (
     <AdaptationProvider inputs={inputs}>
