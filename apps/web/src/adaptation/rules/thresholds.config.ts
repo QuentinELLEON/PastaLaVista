@@ -83,6 +83,13 @@ export const THRESHOLDS = {
 
 export type Thresholds = typeof THRESHOLDS;
 
+/** Seuils transmis au modèle utilisateur, qui n'importe rien de l'adaptation. */
+export const USER_MODEL_CONFIG = {
+  regularMinOrders: THRESHOLDS.regularMinOrders,
+  guidanceEnterScore: THRESHOLDS.guidance.enterScore,
+  pace: THRESHOLDS.pace,
+};
+
 /** Tolérance pour comparer les scores décimaux aux seuils. */
 export const SCORE_EPSILON = 1e-9;
 

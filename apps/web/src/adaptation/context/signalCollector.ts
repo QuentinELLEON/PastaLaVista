@@ -1,7 +1,7 @@
 import type { InteractionEvent } from '../../sensing/interaction/events';
 import { actionReferenceMs } from '../../usermodel/klm/reference';
 import { THRESHOLDS, type Thresholds } from '../rules/thresholds.config';
-import type { Signals } from './types';
+import { NO_STUMBLES, type Signals, type Stumbles } from './types';
 
 export type Listener = () => void;
 
@@ -14,6 +14,7 @@ export class SignalCollector {
   private cleanDelays: Signals['cleanActionDelays'] = [];
   private backCount = 0;
   private missedCount = 0;
+  private stumbles: Stumbles = NO_STUMBLES;
   private screenId = 'default';
   private screenEnteredAt: number;
   private lastActionAt: number;
@@ -56,9 +57,22 @@ export class SignalCollector {
           this.cleanDelays = [];
           break;
         case 'repeatedTap':
-        case 'disabledTap':
-        case 'codeRejected':
+          this.count('repeatedTaps');
           this.cleanDelays = [];
+          break;
+        case 'disabledTap':
+          this.count('disabledTaps');
+          this.cleanDelays = [];
+          break;
+        case 'codeRejected':
+          this.count('rejectedCodes');
+          this.cleanDelays = [];
+          break;
+        case 'scrollReversal':
+          this.count('scrollReversals');
+          break;
+        case 'quickRemove':
+          this.count('quickRemoves');
           break;
         default:
           continue;
@@ -75,6 +89,7 @@ export class SignalCollector {
       backAndForth: this.backCount,
       missedTaps: this.missedCount,
       screenDwellMs: this.now() - this.screenEnteredAt,
+      stumbles: this.stumbles,
     };
   }
 
@@ -83,6 +98,7 @@ export class SignalCollector {
     this.cleanDelays = [];
     this.backCount = 0;
     this.missedCount = 0;
+    this.stumbles = NO_STUMBLES;
     this.lastActionAt = this.now();
     this.screenEnteredAt = this.lastActionAt;
     this.emit();
@@ -94,6 +110,10 @@ export class SignalCollector {
     if (partial.backAndForth !== undefined) this.backCount = partial.backAndForth;
     if (partial.missedTaps !== undefined) this.missedCount = partial.missedTaps;
     this.emit();
+  }
+
+  private count(kind: keyof Stumbles): void {
+    this.stumbles = { ...this.stumbles, [kind]: this.stumbles[kind] + 1 };
   }
 
   private recordAction(at: number, clean: boolean): void {

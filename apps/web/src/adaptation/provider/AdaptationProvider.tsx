@@ -19,27 +19,22 @@ import {
   type CameraSensorFactory,
 } from '../../usermodel/provider/usePartyPresence';
 import { useUserModel } from '../../usermodel/provider/useUserModel';
-import { INITIAL_HYSTERESIS, computeGuidanceScore, nextGuidanceState } from '../context/guidance';
+import { INITIAL_HYSTERESIS, nextGuidanceState } from '../context/guidance';
 import { SignalCollector } from '../context/signalCollector';
 import type { Context } from '../context/types';
 import { StaticRulesEngine, type AdaptationEngine } from '../engine/engine';
 import { STANDARD_UI_CONFIG } from '../engine/defaultConfig';
 import { RULES } from '../rules/rules.data';
-import { THRESHOLDS } from '../rules/thresholds.config';
+import { THRESHOLDS, USER_MODEL_CONFIG } from '../rules/thresholds.config';
 import { TargetedHelpProvider } from './TargetedHelpProvider';
 import type { AdaptationInputs, AdaptationValue, Guidance } from './types';
+import { useEngineMode } from './useEngineMode';
 
 export type { AdaptationInputs, AdaptationValue } from './types';
 
 const AdaptationContext = createContext<AdaptationValue | null>(null);
-const defaultEngine = new StaticRulesEngine();
 /** « Avant » : l'IHM standard de l'appareil. Dispositif, langue et accessibilité restent actifs. */
 const standardEngine = new StaticRulesEngine(RULES.filter((rule) => rule.axis !== 'user'));
-const USER_MODEL_CONFIG = {
-  regularMinOrders: THRESHOLDS.regularMinOrders,
-  guidanceEnterScore: THRESHOLDS.guidance.enterScore,
-  pace: THRESHOLDS.pace,
-};
 
 interface Props {
   inputs: AdaptationInputs;
@@ -60,7 +55,7 @@ interface Props {
 export function AdaptationProvider({
   inputs,
   children,
-  engine = defaultEngine,
+  engine,
   collector,
   recorder,
   now = Date.now,
@@ -72,6 +67,10 @@ export function AdaptationProvider({
   const [signals, setSignals] = useState(() => ownCollector.snapshot());
   const [inferred, setInferred] = useState<Guidance>({ score: 0, mode: 'standard' });
   const [appliedMode, setAppliedMode] = useState<GuidanceMode>('standard');
+  const [appliedScore, setAppliedScore] = useState(0);
+  const { mode: engineMode, setMode: setEngineMode, ...solution } = useEngineMode(engine);
+  const { engine: activeEngine, scorer } = solution;
+  const previousConfig = useRef<UiConfig | undefined>(undefined);
   const {
     inferred: inferredParty,
     fromCart: cartParty,
@@ -104,13 +103,13 @@ export function AdaptationProvider({
 
   // Recalcule le score et l'hystérésis à chaque signal et à chaque seconde (la sortie dépend du temps)
   const evaluate = useCallback(() => {
-    const { score } = computeGuidanceScore(signals, inputs.language);
+    const score = scorer(signals, inputs.language);
     hysteresis.current = nextGuidanceState(hysteresis.current, score, now(), THRESHOLDS);
     const mode = hysteresis.current.mode;
     setInferred((previous) =>
       previous.score === score && previous.mode === mode ? previous : { score, mode },
     );
-  }, [signals, inputs.language, now]);
+  }, [signals, inputs.language, now, scorer]);
 
   useEffect(evaluate, [evaluate]);
   useEffect(() => {
@@ -123,14 +122,15 @@ export function AdaptationProvider({
       ownRecorder.enterScreen(screenId);
       ownCollector.enterScreen(screenId);
       setAppliedMode(inferredRef.current.mode);
+      setAppliedScore(inferredRef.current.score);
       applyPresence();
     },
     [ownCollector, ownRecorder, applyPresence],
   );
-  const commitNow = useCallback(
-    (mode?: GuidanceMode) => setAppliedMode(mode ?? inferredRef.current.mode),
-    [],
-  );
+  const commitNow = useCallback((mode?: GuidanceMode) => {
+    setAppliedMode(mode ?? inferredRef.current.mode);
+    setAppliedScore(inferredRef.current.score);
+  }, []);
 
   const { user, reset: resetUserModel } = useUserModel(
     {
@@ -163,6 +163,8 @@ export function AdaptationProvider({
     hysteresis.current = INITIAL_HYSTERESIS;
     setInferred({ score: 0, mode: 'standard' });
     setAppliedMode('standard');
+    setAppliedScore(0);
+    previousConfig.current = undefined;
     setStandardPreview(false);
     setGlutenFreeChosen(false);
   }, [ownCollector, ownRecorder, resetUserModel, resetPresence]);
@@ -176,6 +178,7 @@ export function AdaptationProvider({
       customerOrderCount: inputs.customerOrderCount,
       signals,
       guidanceScore: inferred.score,
+      appliedScore,
       guidanceMode: appliedMode,
       helpAnswer: inputs.helpAnswer,
       helpRequested: inputs.helpRequested,
@@ -187,24 +190,31 @@ export function AdaptationProvider({
       dietaryFiltersUsed: inputs.dietaryFiltersUsed ?? false,
       glutenFreeChosen,
     }),
-    [user, inputs, signals, inferred.score, appliedMode, glutenFreeChosen],
+    [user, inputs, signals, inferred.score, appliedScore, appliedMode, glutenFreeChosen],
   );
 
   const decision = useMemo(() => {
     // Seul l'affichage change : contexte, signaux et session restent identiques
-    const active = standardPreview ? standardEngine : engine;
-    const explanation = active.explain?.(context);
+    const active = standardPreview ? standardEngine : activeEngine;
+    const explanation = active.explain?.(context, previousConfig.current);
     return {
-      config: explanation?.config ?? active.decide(context),
+      config: explanation?.config ?? active.decide(context, previousConfig.current),
       fired: explanation?.firedRuleIds ?? [],
+      generation: explanation?.generation,
     };
-  }, [engine, context, standardPreview]);
+  }, [activeEngine, context, standardPreview]);
+  useEffect(() => {
+    previousConfig.current = decision.config;
+  }, [decision]);
 
   const value = useMemo<AdaptationValue>(
     () => ({
       config: decision.config,
       context,
       firedRuleIds: decision.fired,
+      generation: decision.generation,
+      engineMode,
+      setEngineMode,
       inferred,
       collector: ownCollector,
       markStepBoundary,
@@ -221,6 +231,8 @@ export function AdaptationProvider({
     [
       standardPreview,
       camera,
+      engineMode,
+      setEngineMode,
       decision,
       context,
       inferred,

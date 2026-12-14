@@ -9,15 +9,18 @@ export interface Explanation {
   config: UiConfig;
   /** Règles déclenchées, de la moins à la plus prioritaire (la dernière l'emporte en cas de conflit). */
   firedRuleIds: string[];
+  /** Moteur avec génération seulement : aides ajoutées, ou raison du repli sur les règles. */
+  generation?: { added: string[]; rejected: string | null };
 }
 
 /**
  * Interface du moteur : l'implémentation à règles statiques ci-dessous peut être remplacée
- * par une implémentation fondée sur l'IA sans toucher aux composants.
+ * par une implémentation fondée sur l'IA sans toucher aux composants. `previous` (l'IHM affichée)
+ * sert à un moteur qui veut limiter les changements ; les règles l'ignorent.
  */
 export interface AdaptationEngine {
-  decide(context: Context): UiConfig;
-  explain?(context: Context): Explanation;
+  decide(context: Context, previous?: UiConfig): UiConfig;
+  explain?(context: Context, previous?: UiConfig): Explanation;
 }
 
 type Section = 'content' | 'presentation' | 'dialogue';

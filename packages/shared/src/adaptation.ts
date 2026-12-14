@@ -169,6 +169,16 @@ export const dialogueShape = {
   inactivityTimeoutMs: z.union([z.number().int().positive(), thresholdRefSchema]),
 };
 
+/** UiConfig complète et stricte : valide une IHM générée avant de l'afficher. */
+export const uiConfigSchema = z.strictObject({
+  profile: z.enum(PROFILES),
+  layout: z.enum(DEVICES),
+  language: localeSchema,
+  content: z.strictObject(contentShape),
+  presentation: z.strictObject(presentationShape),
+  dialogue: z.strictObject({ ...dialogueShape, inactivityTimeoutMs: z.number().int().positive() }),
+});
+
 /** Correctif partiel d'une UiConfig : seule la clé écrite par la règle y figure. */
 export const uiConfigPatchSchema = z.object({
   profile: z.enum(PROFILES).optional(),

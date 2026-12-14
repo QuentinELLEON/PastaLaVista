@@ -2,7 +2,7 @@
 
 [← Sommaire](README.md)
 
-> **Statut : plan proposé, à valider par l'équipe. Aucun code n'est écrit.** L'issue [L22](https://github.com/QuentinELLEON/PastaLaVista/issues/28) exige cette validation avant le développement. Les choix attendus sont réunis en [section 10](#10-à-valider-avant-de-coder).
+> **Statut : version minimale (L22a à L22d) réalisée avant la validation de l'équipe**, à sa demande de traiter toutes les issues. Elle reste **à valider** ([section 10](#10-à-valider-avant-de-coder)), et la question aux enseignants reste ouverte. Les règles restent la solution par défaut. Voir la [section 11](#11-réalisation-et-résultats-sur-sessions-simulées). Issue [L22](https://github.com/QuentinELLEON/PastaLaVista/issues/28).
 
 ## 1. Ce que demande le sujet
 
@@ -216,3 +216,50 @@ Le calcul du score est aujourd'hui appelé directement par le fournisseur d'adap
 | 4 | Faut-il instruire un modèle de langage exécuté sur l'appareil ? | Non, sauf réponse contraire à la question 2 |
 | 5 | Faut-il N1 bis (mode pressé), N3 et N4 ? | Après la version minimale |
 | 6 | Date de la séance 8 et répartition des sous-lots ? | À fixer en équipe |
+
+## 11. Réalisation et résultats sur sessions simulées
+
+### Ce qui est fait
+
+| Sous-lot | Réalisation (`apps/web/src/`) |
+|---|---|
+| L22a | Sessions simulées à graine fixe et rejeu des deux solutions : `dev/replay/` |
+| L22b | Interface de score (`adaptation/context/guidanceScorer.ts`), modèle et garde-fous (`usermodel/detectors/difficultyModel.ts`), poids versionnés |
+| L22c | Génération d'IHM, validation et repli : `adaptation/engine/generative/` |
+| L22d | Bascule **Règles / IA** et écarts dans le panneau « Dev » ; `VITE_ADAPTATION_ENGINE=ai` |
+
+Non réalisé : N3 (classement), N4 (intentions), N1 bis (mode pressé).
+
+- **N2 ne fait qu'ajouter** des aides à l'IHM des règles (grandes cibles, options en lignes, descriptions, kcal, aide au paiement, étape de vérification). Il ne change ni le paiement, ni le parcours, ni les offres, ne retire rien, et s'arrête si le client refuse l'aide ou a choisi le réglage.
+- **À discuter :** comme le prévoit le tableau de la section 2, ces aides et l'étape de vérification apparaissent **avant** que le client ait répondu à l'offre d'aide.
+
+### Comparaison
+
+700 sessions simulées à la borne (7 profils × 100), lois et graine différentes de l'apprentissage. Commande : `npm run ai:report -w @pastalavista/web`.
+
+| Mesure | Règles | IA |
+|---|---|---|
+| Aides manquées | 149 / 300 | 66 / 300 |
+| Aides proposées à tort | 65 / 400 | 32 / 400 |
+| Appuis avant l'offre (médiane) | 4 | 8 |
+| Secondes simulées avant l'offre (médiane) | 122 | 140 |
+| IHM générées refusées par la validation | — | 0 |
+| Temps de décision moyen, sur le poste de développement | < 0,1 ms | < 0,1 ms |
+
+| Profil simulé (100 sessions) | Aide nécessaire | Offres, règles | Offres, IA |
+|---|---|---|---|
+| Aisé | non | 0 | 7 |
+| Curieux | non | 34 | 19 |
+| Lent sans erreur | non | 0 | 0 |
+| Étranger à l'aise | non | 31 | 6 |
+| Hésitant | oui | 51 | 66 |
+| Maladroit | oui | 0 | 68 |
+| Perdu | oui | 100 | 100 |
+
+### Comment lire ces chiffres
+
+- **Ce ne sont pas des résultats sur des clients.** Profils, étiquettes et lois sont les nôtres : le modèle réapprend nos hypothèses, et nous l'évaluons sur d'autres lois que nous avons aussi écrites. Aucun gain n'est démontré.
+- Le modèle voit des accrocs que le score à règles ignore (appuis répétés, boutons inactifs, retraits, codes refusés) : d'où les maladroits détectés. Il en propose parfois à un client aisé, ce que les règles ne font jamais.
+- **L'IA propose plus tard.** Les médianes portent sur des ensembles différents (chacune sur les clients qu'elle a détectés) et ne se comparent qu'avec prudence.
+- La lenteur a un poids presque nul, ce qui rejoint D11 ; les garde-fous l'imposent de toute façon.
+
