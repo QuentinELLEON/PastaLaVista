@@ -73,14 +73,18 @@ export function HomeScreen() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
               <ProductPhoto productId={usualLine.productId} size={110} />
               <div style={{ flex: 1 }}>
-                <p style={{ fontSize: 32, fontWeight: 800 }}>{usualLabel.title}</p>
-                <p style={{ fontSize: 24, color: 'var(--muted)' }}>{usualLabel.details}</p>
+                <p style={{ fontSize: 'var(--text-32)', fontWeight: 800 }}>{usualLabel.title}</p>
+                <p style={{ fontSize: 'var(--text-24)', color: 'var(--muted)' }}>
+                  {usualLabel.details}
+                </p>
                 <DietaryNotice
                   issue={dietaryIssue(usualLine, catalog.byId, state.dietaryFilters)}
                 />
                 <NutritionBadge kcal={usualTotal.kcal} proteinG={usualTotal.proteinG} />
               </div>
-              <b style={{ fontSize: 36 }}>{formatPrice(usualTotal.totalCents, state.language)}</b>
+              <b style={{ fontSize: 'var(--title-36)' }}>
+                {formatPrice(usualTotal.totalCents, state.language)}
+              </b>
             </div>
             <div style={{ display: 'flex', gap: 16 }}>
               <Button
@@ -115,7 +119,7 @@ export function HomeScreen() {
 
       <section className="k-home" aria-label={t('mode.question')}>
         <LanguageFlags />
-        <h2 className="k-title" style={{ fontSize: 36 }}>
+        <h2 className="k-title" style={{ fontSize: 'var(--title-36)' }}>
           {t('mode.question')}
         </h2>
         <div className="k-grid" style={{ gap: 20 }}>

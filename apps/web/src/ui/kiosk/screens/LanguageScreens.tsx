@@ -130,10 +130,10 @@ export function ConceptScreen() {
   const steps = ['concept.step1', 'concept.step2', 'concept.step3'] as const;
   return (
     <KioskLayout variant="wide">
-      <h1 className="k-title" style={{ fontSize: 44 }}>
+      <h1 className="k-title" style={{ fontSize: 'var(--title-44)' }}>
         {t('concept.title')}
       </h1>
-      <p className="k-subtitle" style={{ fontSize: 28 }}>
+      <p className="k-subtitle" style={{ fontSize: 'var(--text-28)' }}>
         {t('concept.intro')}
       </p>
       <ol className="k-concept" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
@@ -144,7 +144,7 @@ export function ConceptScreen() {
           </li>
         ))}
       </ol>
-      <p style={{ fontSize: 26, fontWeight: 800, color: 'var(--green)' }}>
+      <p style={{ fontSize: 'var(--text-26)', fontWeight: 800, color: 'var(--green)' }}>
         {t('concept.nutrition')}
       </p>
       <div style={{ marginTop: 'auto', display: 'flex', gap: 16 }}>

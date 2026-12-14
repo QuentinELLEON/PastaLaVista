@@ -9,11 +9,11 @@
   display: flex;
 }
 .k-camera-info h2 {
-  font-size: 28px;
+  font-size: var(--text-28);
   font-weight: 800;
 }
 .k-camera-info p {
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 .k-camera-info__actions {
   display: flex;
@@ -23,7 +23,7 @@
 .k-camera-info__actions .btn {
   flex: 1;
   --btn-h: 76px;
-  --btn-font: 26px;
+  --btn-font: var(--text-26);
 }
 .k-camera-indicator {
   display: flex;
@@ -37,11 +37,11 @@
 }
 .k-camera-indicator p {
   flex: 1;
-  font-size: 22px;
+  font-size: var(--text-22);
   font-weight: 800;
 }
 .k-camera-indicator .btn {
   flex: none;
   --btn-h: 72px;
-  --btn-font: 24px;
+  --btn-font: var(--text-24);
 }

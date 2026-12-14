@@ -117,7 +117,11 @@ export function ComposeScreen() {
       <div>
         <h1
           className="k-title"
-          style={config.presentation.density === 'comfortable' ? { fontSize: 40 } : undefined}
+          style={
+            config.presentation.density === 'comfortable'
+              ? { fontSize: 'var(--title-40)' }
+              : undefined
+          }
         >
           {t(`compose.title.${composer.step}`)}
         </h1>

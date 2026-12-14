@@ -19,7 +19,12 @@ export function FavoriteStar({ name, selected, onToggle, disabled, kiosk = false
       aria-pressed={selected}
       title={t(selected ? 'favorites.remove' : 'favorites.add')}
       onClick={onToggle}
-      style={{ minWidth: minSize, minHeight: minSize, padding: 8, fontSize: kiosk ? 42 : 26 }}
+      style={{
+        minWidth: minSize,
+        minHeight: minSize,
+        padding: 8,
+        fontSize: kiosk ? 'var(--title-42)' : 'var(--text-26)',
+      }}
     >
       <span aria-hidden="true">{selected ? '★' : '☆'}</span>
     </Button>

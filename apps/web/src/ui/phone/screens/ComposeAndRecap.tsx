@@ -98,7 +98,9 @@ export function PhoneCompose() {
       )}
       <p style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <NutritionBadge kcal={composer.totals.kcal} proteinG={composer.totals.proteinG} />
-        <b style={{ fontSize: 20 }}>{formatPrice(composer.totals.totalCents, state.language)}</b>
+        <b style={{ fontSize: 'var(--text-20)' }}>
+          {formatPrice(composer.totals.totalCents, state.language)}
+        </b>
       </p>
       {hasPlateSelections(state.plate) ? (
         <Button block disabled={draft.busy} onClick={() => void draft.save()}>
@@ -198,7 +200,12 @@ export function PhoneRecap() {
         );
       })}
       <p
-        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 20, fontWeight: 800 }}
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          fontSize: 'var(--text-20)',
+          fontWeight: 800,
+        }}
       >
         <span>
           {t('cart.total')} · {cartItemCount(state.cart)}

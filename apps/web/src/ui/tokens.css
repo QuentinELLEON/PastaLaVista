@@ -14,6 +14,44 @@
   --accent: #e9b44c;
   --accent-soft: #fff1d6;
   --focus: #1d4ed8;
+  /* Texte posé sur un aplat rouge ou vert */
+  --on-accent: #ffffff;
+  /* Barres sombres de la borne (haut et terminal) */
+  --chrome: #1c1b1a;
+  --hero: var(--red);
+  --on-hero: #ffffff;
+  /* Autour du cadre de la borne */
+  --backdrop: #d9d4cc;
+
+  /* Taille du texte : une échelle pour le texte courant, plus faible pour les très grands titres,
+     déjà lisibles et qui sinon déplaceraient les boutons */
+  --text-scale: 1;
+  --title-scale: 1;
+  --text-14: calc(14px * var(--text-scale));
+  --text-15: calc(15px * var(--text-scale));
+  --text-16: calc(16px * var(--text-scale));
+  --text-17: calc(17px * var(--text-scale));
+  --text-18: calc(18px * var(--text-scale));
+  --text-20: calc(20px * var(--text-scale));
+  --text-21: calc(21px * var(--text-scale));
+  --text-22: calc(22px * var(--text-scale));
+  --text-24: calc(24px * var(--text-scale));
+  --text-26: calc(26px * var(--text-scale));
+  --text-28: calc(28px * var(--text-scale));
+  --text-29: calc(29px * var(--text-scale));
+  --text-30: calc(30px * var(--text-scale));
+  --text-32: calc(32px * var(--text-scale));
+  --text-34: calc(34px * var(--text-scale));
+  --title-36: calc(36px * var(--title-scale));
+  --title-38: calc(38px * var(--title-scale));
+  --title-40: calc(40px * var(--title-scale));
+  --title-42: calc(42px * var(--title-scale));
+  --title-44: calc(44px * var(--title-scale));
+  --title-50: calc(50px * var(--title-scale));
+  --title-52: calc(52px * var(--title-scale));
+  --title-64: calc(64px * var(--title-scale));
+  --title-78: calc(78px * var(--title-scale));
+  --title-180: calc(180px * var(--title-scale));
 
   --font: Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -26,11 +64,41 @@
     min-height var(--adapt-ms) var(--adapt-ease), padding var(--adapt-ms) var(--adapt-ease),
     gap var(--adapt-ms) var(--adapt-ease), font-size var(--adapt-ms) var(--adapt-ease),
     opacity var(--adapt-ms) var(--adapt-ease), transform var(--adapt-ms) var(--adapt-ease);
+  /* Changement de thème : seules les couleurs glissent */
+  --theme-transition:
+    background-color var(--adapt-ms) var(--adapt-ease), color var(--adapt-ms) var(--adapt-ease),
+    border-color var(--adapt-ms) var(--adapt-ease);
 
   /* Tailles tactiles : smartphone >= 44 px, borne >= 72 px (surchargées par la disposition) */
   --touch-min: 44px;
   --btn-h: 56px;
   --radius: 16px;
+}
+
+/* Texte agrandi (réglage demandé) */
+[data-text-scale='large'] {
+  --text-scale: 1.2;
+  --title-scale: 1.1;
+}
+
+/* Thème sombre (réglage demandé) : mêmes jetons, mêmes écrans */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #f5f2ee;
+  --muted: #bfb8b0;
+  --bg: #171614;
+  --surface: #23211f;
+  --line: #47433e;
+  --red: #ff8f7a;
+  --red-soft: #46221c;
+  --green: #7fd6a4;
+  --green-soft: #173425;
+  --accent-soft: #3b3119;
+  --focus: #8ab4ff;
+  --on-accent: #1c1b1a;
+  --chrome: #0b0a09;
+  --hero: #8f2414;
+  --backdrop: #0b0a09;
 }
 
 /* Accessibilité : contraste élevé (règle RA1), prioritaire sur toutes les adaptations */
@@ -43,6 +111,21 @@
   --red-soft: #ffffff;
   --green-soft: #ffffff;
   --accent-soft: #ffffff;
+}
+
+/* Contraste élevé en thème sombre : blanc sur noir */
+[data-theme='dark'][data-contrast='high'] {
+  --ink: #ffffff;
+  --muted: #ffffff;
+  --line: #ffffff;
+  --bg: #000000;
+  --surface: #000000;
+  --red: #ffab99;
+  --green: #9ff0bd;
+  --red-soft: #000000;
+  --green-soft: #000000;
+  --accent-soft: #000000;
+  --hero: #6f1b0f;
 }
 
 @media (prefers-reduced-motion: reduce) {

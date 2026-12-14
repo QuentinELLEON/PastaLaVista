@@ -12,17 +12,17 @@
   box-shadow: 0 16px 40px rgb(0 0 0 / 20%);
 }
 .k-help-dialog h2 {
-  font-size: 38px;
+  font-size: var(--title-38);
 }
 .k-help-dialog p {
   margin: 12px 0 20px;
-  font-size: 26px;
+  font-size: var(--text-26);
 }
 .k-help-dialog .btn {
   --btn-h: auto;
   min-height: var(--touch-min);
   padding: 10px 16px;
-  font-size: 26px;
+  font-size: var(--text-26);
 }
 .k-help-dialog .nutrition-toggle {
   min-height: var(--touch-min);
@@ -54,7 +54,7 @@
   border: 3px solid var(--green);
   border-radius: 16px;
   background: var(--green-soft);
-  font-size: 24px;
+  font-size: var(--text-24);
   font-weight: 700;
   animation: plv-rise var(--adapt-ms) var(--adapt-ease) both;
 }
@@ -64,7 +64,7 @@
 .k-guide .btn {
   --btn-h: 72px;
   max-width: 260px;
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 
 /* Mise en évidence de l'élément dont parle le tutoriel (contour, jamais la couleur seule) */

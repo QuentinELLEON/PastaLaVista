@@ -12,7 +12,7 @@
   border-radius: 16px;
   background: var(--green-soft);
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--text-15);
   font-weight: 700;
   animation: plv-rise var(--adapt-ms) var(--adapt-ease) both;
 }
@@ -26,7 +26,7 @@
   --btn-h: 44px;
   min-height: 44px;
   padding: 6px 14px;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 .targeted-help__recap {
   max-height: 140px;
@@ -45,13 +45,13 @@
 .kiosk .targeted-help {
   margin: 0 22px 14px;
   padding: 12px 16px;
-  font-size: 24px;
+  font-size: var(--text-24);
 }
 .kiosk .targeted-help .btn {
   --btn-h: 72px;
   min-height: 72px;
   min-width: 180px;
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 .kiosk .targeted-help__recap {
   max-height: 180px;

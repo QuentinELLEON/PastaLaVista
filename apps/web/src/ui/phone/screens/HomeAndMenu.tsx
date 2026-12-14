@@ -128,7 +128,7 @@ export function PhoneHome() {
 
       {config.content.showUsualFirst && usual && usualTotals ? (
         <section className="p-card" aria-label={t('home.usual')}>
-          <h2 style={{ fontSize: 18 }}>{t('home.usual')}</h2>
+          <h2 style={{ fontSize: 'var(--text-18)' }}>{t('home.usual')}</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <ProductPhoto productId={usual.productId} size={56} />
             <div style={{ flex: 1 }}>
@@ -167,7 +167,7 @@ export function PhoneHome() {
         </Button>
       ) : null}
 
-      <h2 style={{ fontSize: 20 }}>{t('home.popular')}</h2>
+      <h2 style={{ fontSize: 'var(--text-20)' }}>{t('home.popular')}</h2>
       {populars.map((product) => (
         <ProductRow key={product.id} product={product} />
       ))}
@@ -184,7 +184,7 @@ export function PhoneHome() {
         </Button>
       ) : (
         <section className="p-card" aria-label={t('phone.demoLogin')}>
-          <h2 style={{ fontSize: 16 }}>{t('phone.demoLogin')}</h2>
+          <h2 style={{ fontSize: 'var(--text-16)' }}>{t('phone.demoLogin')}</h2>
           <p className="p-sub">{t('phone.demoLoginHint')}</p>
           {DEMO_ACCOUNTS.map((account) => (
             <Button key={account.id} disabled={busy} onClick={() => void login(account.id)}>

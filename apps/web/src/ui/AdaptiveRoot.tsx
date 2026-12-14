@@ -16,14 +16,17 @@ import { GlutenFreeChoiceSensing } from './hooks/GlutenFreeChoiceSensing';
 import { DietaryConfirmationProvider } from './shared/DietaryConfirmation';
 import { AffinityObservationProvider } from './hooks/AffinityObservation';
 
-/** Reporte la configuration d'IHM sur le document : contraste élevé et langue (accessibilité d'abord). */
+/** Reporte la configuration d'IHM sur le document : contraste, texte, thème et langue. */
 function ThemeSync() {
   const { config } = useAdaptation();
+  const { highContrast, textScale, theme } = config.presentation;
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.contrast = config.presentation.highContrast ? 'high' : 'normal';
+    root.dataset.contrast = highContrast ? 'high' : 'normal';
+    root.dataset.textScale = textScale;
+    root.dataset.theme = theme;
     root.lang = config.language;
-  }, [config.presentation.highContrast, config.language]);
+  }, [highContrast, textScale, theme, config.language]);
   return null;
 }
 

@@ -12,8 +12,8 @@ export function KioskLoginPanel({ login }: { login: ReturnType<typeof useKioskLo
         <QrCode value={login.qrValue} size={130} label={t('home.alreadyCustomer')} />
       ) : null}
       <div className="k-stack" style={{ flex: 1, gap: 6 }}>
-        <h2 style={{ fontSize: 30, fontWeight: 800 }}>{t('home.alreadyCustomer')}</h2>
-        <p style={{ fontSize: 22, color: 'var(--muted)' }}>{t('home.scanHint')}</p>
+        <h2 style={{ fontSize: 'var(--text-30)', fontWeight: 800 }}>{t('home.alreadyCustomer')}</h2>
+        <p style={{ fontSize: 'var(--text-22)', color: 'var(--muted)' }}>{t('home.scanHint')}</p>
         {login.status === 'creating' ? (
           <p className="k-status" role="status">
             {t('home.loginLoading')}
@@ -29,7 +29,12 @@ export function KioskLoginPanel({ login }: { login: ReturnType<typeof useKioskLo
             variant="success"
             disabled={!login.qrValue}
             onClick={() => void login.simulatePhoneScan()}
-            style={{ height: 'auto', minHeight: 72, fontSize: 18, padding: '8px 12px' }}
+            style={{
+              height: 'auto',
+              minHeight: 72,
+              fontSize: 'var(--text-18)',
+              padding: '8px 12px',
+            }}
           >
             {t('home.simulateScan')}
           </Button>

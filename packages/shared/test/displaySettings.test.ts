@@ -9,11 +9,14 @@ describe('demande de réglage d’écran', () => {
     expect(valid({ highContrast: true })).toBe(true);
     expect(valid({ density: 'comfortable', language: 'ru' }, 'accepted')).toBe(true);
     expect(valid({ journey: 'guided', showDescriptions: false, showNutrition: true })).toBe(true);
+    expect(valid({ textScale: 'large', theme: 'dark' })).toBe(true);
   });
 
   it.each([
     ['réglage inconnu', { textSize: 'large' }],
-    ['réglage inconnu à côté d’un réglage valide', { highContrast: true, theme: 'dark' }],
+    ['réglage inconnu à côté d’un réglage valide', { highContrast: true, textColor: '#ff0000' }],
+    ['taille de texte libre', { textScale: 24 }],
+    ['thème hors liste', { theme: 'blue' }],
     ['densité inconnue', { density: 'huge' }],
     ['parcours non proposé à la demande', { journey: 'express' }],
     ['langue non traduite', { language: 'de' }],
