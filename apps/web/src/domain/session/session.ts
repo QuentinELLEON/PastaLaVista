@@ -1,5 +1,7 @@
 import type {
   CustomerProfileDto,
+  DisplayRequest,
+  DisplaySettingName,
   DraftProblem,
   HelpAnswer,
   KioskLoginProof,
@@ -25,6 +27,17 @@ import {
   type PlateDraft,
 } from '../cart/plate';
 import type { Catalog } from '../catalog/catalog';
+import {
+  INITIAL_DISPLAY,
+  applyRequest,
+  cancelRequests,
+  chooseLanguage,
+  forgetRequests,
+  refuseRequests,
+  requestedSettings,
+  withDisplay,
+  type DisplayState,
+} from './displaySettings';
 import { EMPTY_DIETARY_FILTERS, type DietaryFilters } from '../../shared/dietary';
 import type { ProductAffinity } from '../../shared/affinities';
 import { INITIAL_OFFER_STATE, type OfferState } from '../../shared/offer';
@@ -64,7 +77,8 @@ export interface SessionState {
   expressSuggestionUsed: boolean;
   duoOffer: OfferState;
   helpRequested: boolean;
-  nutritionChoice: boolean | null;
+  /** Réglages d'écran demandés (contraste, kcal, densité...) : un seul modèle, annulable. */
+  display: DisplayState;
   dietaryFilters: DietaryFilters;
   proteinMode: boolean;
   /** Le client a masqué les commandes kcal/protéines proposées d'après son profil. */
@@ -77,7 +91,6 @@ export interface SessionState {
   declinedSuggestions: string[];
   /** Plat qui vient d'être ajouté : les compléments sont proposés juste en dessous (L34). */
   afterAddLineId: string | null;
-  highContrast: boolean;
   staffCalled: boolean;
 }
 
@@ -106,7 +119,7 @@ export const INITIAL_SESSION: SessionState = {
   expressSuggestionUsed: false,
   duoOffer: INITIAL_OFFER_STATE,
   helpRequested: false,
-  nutritionChoice: null,
+  display: INITIAL_DISPLAY,
   dietaryFilters: EMPTY_DIETARY_FILTERS,
   proteinMode: false,
   nutritionControlsDismissed: false,
@@ -115,7 +128,6 @@ export const INITIAL_SESSION: SessionState = {
   affinityDismissed: false,
   declinedSuggestions: [],
   afterAddLineId: null,
-  highContrast: false,
   staffCalled: false,
 };
 
@@ -167,6 +179,9 @@ export type SessionAction =
   | { type: 'showAfterAdd'; lineId: string; productId: string }
   | { type: 'closeAfterAdd' }
   | { type: 'setHighContrast'; enabled: boolean }
+  | { type: 'applyDisplaySettings'; request: DisplayRequest }
+  | { type: 'cancelDisplaySettings'; settings: readonly DisplaySettingName[] }
+  | { type: 'refuseDisplaySettings'; settings: readonly DisplaySettingName[] }
   | { type: 'callStaff'; called: boolean }
   | { type: 'dismissNutritionControls' }
   | { type: 'reset' }
@@ -175,6 +190,11 @@ export type SessionAction =
 function draftRef(draft: OrderDraftDto, token: string): DraftRef {
   const { id, code, expiresAt, createdAt } = draft;
   return { id, code, token, expiresAt, createdAt };
+}
+
+/** Raccourci des interrupteurs de l'écran : un réglage choisi par le client. */
+function choose(state: SessionState, settings: DisplayRequest['settings']): SessionState {
+  return withDisplay(state, applyRequest(state.display, { settings, origin: 'explicit' }));
 }
 
 /** Panier après réception de la commande du téléphone. */
@@ -188,14 +208,25 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
   switch (action.type) {
     case 'setDietaryFilters':
       return { ...state, dietaryFilters: action.filters, dietaryFiltersUsed: true };
-    case 'setProteinMode':
-      return { ...state, proteinMode: action.enabled, nutritionControlsDismissed: false };
+    case 'setProteinMode': {
+      // Activer le mode protéines est plus récent qu'un « sans kcal » : les grammes reviennent
+      const hidden = requestedSettings(state.display).showNutrition === false;
+      return {
+        ...state,
+        display:
+          action.enabled && hidden
+            ? forgetRequests(state.display, ['showNutrition'])
+            : state.display,
+        proteinMode: action.enabled,
+        nutritionControlsDismissed: false,
+      };
+    }
     case 'dismissNutritionControls':
       // Masquer, c'est revenir à l'affichage standard : ni kcal choisies, ni mode protéines
       return {
         ...state,
         nutritionControlsDismissed: true,
-        nutritionChoice: null,
+        display: forgetRequests(state.display, ['showNutrition']),
         proteinMode: false,
       };
     case 'setAffinity':
@@ -222,7 +253,7 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     case 'closeAfterAdd':
       return state.afterAddLineId === null ? state : { ...state, afterAddLineId: null };
     case 'setLanguage':
-      return { ...state, language: action.language };
+      return chooseLanguage(state, action.language);
     case 'setMode':
       return { ...state, mode: action.mode };
     case 'login':
@@ -297,7 +328,7 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       // La commande du téléphone remplace le panier de la borne, ou s'y ajoute si le client l'a choisi ;
       // le tout sera payé en une fois sous le code du téléphone
       return {
-        ...state,
+        ...chooseLanguage(state, action.draft.locale),
         ...(!keepLocalPlate && {
           ...clearedPlate,
           plate: plateInProgress?.plate ?? EMPTY_PLATE,
@@ -306,7 +337,6 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         }),
         cart: receivedCart(state, action.draft, action.merge ?? false),
         mode: action.draft.mode,
-        language: action.draft.locale,
         customer: action.customer ?? state.customer,
         draft: {
           ...draftRef(action.draft, action.token),
@@ -348,13 +378,18 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       return { ...state, helpRequested: action.requested };
     case 'setNutritionChoice':
       return {
-        ...state,
-        nutritionChoice: action.enabled,
+        ...choose(state, { showNutrition: action.enabled }),
         proteinMode: state.proteinMode && action.enabled,
         nutritionControlsDismissed: false,
       };
     case 'setHighContrast':
-      return { ...state, highContrast: action.enabled };
+      return choose(state, { highContrast: action.enabled });
+    case 'applyDisplaySettings':
+      return withDisplay(state, applyRequest(state.display, action.request));
+    case 'cancelDisplaySettings':
+      return withDisplay(state, cancelRequests(state.display, action.settings));
+    case 'refuseDisplaySettings':
+      return withDisplay(state, refuseRequests(state.display, action.settings));
     case 'callStaff':
       return { ...state, staffCalled: action.called };
     case 'reset':

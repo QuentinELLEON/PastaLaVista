@@ -2,6 +2,7 @@ import { Fragment, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Locale } from '@pastalavista/shared';
 import { useSession } from '../../state/SessionProvider';
+import { requestedSettings } from '../../domain/session/displaySettings';
 import { Icon, Logo } from '../shared/Icon';
 import { KIOSK_PATHS } from './kioskPaths';
 import { returnStateFrom } from './navigationState';
@@ -14,6 +15,7 @@ export function TopBar({ languageEntry }: { languageEntry?: { selected: Locale |
   const { state, dispatch, t } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
+  const highContrast = requestedSettings(state.display).highContrast ?? false;
   if (languageEntry) {
     return (
       <header className="k-top">
@@ -51,8 +53,8 @@ export function TopBar({ languageEntry }: { languageEntry?: { selected: Locale |
         )}
         <ToolButton
           label={t('tool.accessibility')}
-          pressed={state.highContrast}
-          onClick={() => dispatch({ type: 'setHighContrast', enabled: !state.highContrast })}
+          pressed={highContrast}
+          onClick={() => dispatch({ type: 'setHighContrast', enabled: !highContrast })}
         >
           <Icon name="accessibility" size={34} strokeWidth={3.5} />
         </ToolButton>

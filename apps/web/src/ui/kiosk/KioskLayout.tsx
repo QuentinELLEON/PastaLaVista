@@ -143,6 +143,9 @@ export function KioskLayout({
     (tutorial?.topic === 'payment' || tutorial?.topic === 'retrieve') &&
     tutorial.origin.path !== TOPIC_TARGETS[tutorial.topic].path;
   const hasCart = state.cart.length > 0;
+  // Un réglage demandé ou refusé doit lui aussi être oublié si le client s'en va
+  const hasDisplayMemory =
+    Object.keys(state.display.requested).length > 0 || state.display.refused.length > 0;
   const { secondsLeft, stay } = useInactivity({
     timeoutMs: config.dialogue.inactivityTimeoutMs,
     warningMs: THRESHOLDS.inactivity.warningMs,
@@ -152,6 +155,7 @@ export function KioskLayout({
       // Sur l'écran d'attente, seul un client qui a commencé (langue, panier, compte) est attendu
       (pathname !== KIOSK_PATHS.start ||
         hasCart ||
+        hasDisplayMemory ||
         state.customer !== null ||
         state.language !== DEFAULT_LOCALE),
     onReset: endSession,

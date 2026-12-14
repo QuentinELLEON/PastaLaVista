@@ -7,6 +7,7 @@ import { authApi } from '../services/api';
 import { useSession } from '../state/SessionProvider';
 import { ComparisonControls } from './ComparisonControls';
 import { useDeviceOverride } from './DeviceOverride';
+import { DisplayRequestControls } from './DisplayRequestControls';
 import { Evidence } from './Evidence';
 import { InteractionEvents } from './InteractionEvents';
 import { SimulatedPresenceSensor } from './SimulatedPresenceSensor';
@@ -146,6 +147,7 @@ export default function DebugPanel() {
               </div>
             </>
           ) : null}
+          <DisplayRequestControls />
           <ComparisonControls />
           <h2>Preuves</h2>
           <Evidence />

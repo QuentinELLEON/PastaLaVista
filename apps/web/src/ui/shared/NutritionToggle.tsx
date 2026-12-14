@@ -1,6 +1,7 @@
 import { createContext, useContext, useRef } from 'react';
 import { useNutritionFacet, useUiConfig } from '../../adaptation/provider/AdaptationProvider';
 import { useSession } from '../../state/SessionProvider';
+import { requestedSettings } from '../../domain/session/displaySettings';
 
 /**
  * Les garnitures montrent les kcal par défaut, mais seulement à un client à qui les commandes
@@ -16,7 +17,7 @@ export function useNutritionVisible(): boolean {
   if (facet?.source === 'explicit') return facet.value !== 'hidden';
   if (state.proteinMode) return true;
   return (
-    state.nutritionChoice ??
+    requestedSettings(state.display).showNutrition ??
     (config.content.showNutrition || (screenDefault && config.content.nutritionControls))
   );
 }

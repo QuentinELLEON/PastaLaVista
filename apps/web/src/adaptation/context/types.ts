@@ -1,5 +1,6 @@
 import type {
   Device,
+  DisplaySettings,
   DraftProblem,
   FactName,
   GuidanceMode,
@@ -35,6 +36,8 @@ export interface Context {
   helpAnswer: HelpAnswer;
   helpRequested: boolean;
   highContrast: boolean;
+  /** Réglages d'écran demandés par le client, ou devinés puis acceptés. */
+  requested: DisplaySettings;
   handoverReceived: boolean;
   draftProblem: DraftProblem;
   /** Le client a masqué les commandes kcal/protéines (choix explicite). */
@@ -63,6 +66,10 @@ export function toFacts(context: Context): Facts {
     helpAnswer: context.helpAnswer,
     helpRequested: context.helpRequested,
     highContrast: context.highContrast,
+    requestedDensity: context.requested.density ?? 'none',
+    requestedJourney: context.requested.journey ?? 'none',
+    requestedDescriptions: context.requested.showDescriptions ?? 'none',
+    requestedNutrition: context.requested.showNutrition ?? 'none',
     handoverReceived: context.handoverReceived,
     draftProblem: context.draftProblem,
     proteinAffinity: context.user.affinities.value.some((affinity) => affinity.protein),

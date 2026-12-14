@@ -12,6 +12,7 @@ import { InteractionRecorder } from '../../sensing/interaction/interactionRecord
 import { catalogApi } from '../../services/api';
 import { CatalogProvider } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
+import { requestedSettings } from '../../domain/session/displaySettings';
 import { CATEGORIES, PRODUCTS } from '../../../test/catalogFixture';
 import { renderWithSession } from '../../../test/render';
 import { NutritionToggle } from './NutritionToggle';
@@ -50,7 +51,7 @@ function Harness({ helpAnswer }: { helpAnswer: HelpAnswer }) {
         customerOrderCount: 0,
         helpAnswer,
         helpRequested: state.helpRequested,
-        nutritionChoice: state.nutritionChoice,
+        nutritionChoice: requestedSettings(state.display).showNutrition ?? null,
         highContrast: false,
         handoverReceived: false,
         draftProblem: 'none',

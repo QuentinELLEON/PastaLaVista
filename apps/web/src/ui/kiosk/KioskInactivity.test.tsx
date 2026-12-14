@@ -1,12 +1,20 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdaptationProvider } from '../../adaptation/provider/AdaptationProvider';
 import { THRESHOLDS } from '../../adaptation/rules/thresholds.config';
 import type { OrderLine } from '@pastalavista/shared';
-import { useSession } from '../../state/SessionProvider';
+import { SessionProvider, useSession } from '../../state/SessionProvider';
+import {
+  INITIAL_DISPLAY,
+  applyRequest,
+  requestedSettings,
+} from '../../domain/session/displaySettings';
+import type { SessionState } from '../../domain/session/session';
 import { renderWithSession } from '../../../test/render';
 import { HelpTutorialProvider } from './help/HelpTutorialProvider';
 import { KioskLayout } from './KioskLayout';
+import { KIOSK_PATHS } from './kioskPaths';
 
 const CART: OrderLine[] = [
   { id: 'l1', productId: 'pasta-penne', quantity: 1, extraXl: false, options: [] },
@@ -23,7 +31,7 @@ function KioskWithCart() {
         customerOrderCount: 0,
         helpAnswer: state.helpAnswer,
         helpRequested: state.helpRequested,
-        nutritionChoice: state.nutritionChoice,
+        nutritionChoice: requestedSettings(state.display).showNutrition ?? null,
         highContrast: false,
         handoverReceived: false,
         draftProblem: 'none',
@@ -73,5 +81,29 @@ describe('Inactivité de la borne avec un panier (L26)', () => {
       screen.getByText(`La commande sera remise à zéro dans ${warningMs / 1000} s.`),
     ).toBeTruthy();
     expect(screen.getByTestId('cart-size').textContent).toBe('1');
+  });
+
+  it('avertit aussi sur l’écran d’accueil quand un réglage a été demandé', () => {
+    const onStartScreen = (initial: Partial<SessionState>) =>
+      render(
+        <MemoryRouter initialEntries={[KIOSK_PATHS.start]}>
+          <SessionProvider initial={initial}>
+            <KioskWithCart />
+          </SessionProvider>
+        </MemoryRouter>,
+      );
+    const untouched = onStartScreen({});
+    wait(standardMs);
+    expect(warning()).toBeNull();
+    untouched.unmount();
+
+    onStartScreen({
+      display: applyRequest(INITIAL_DISPLAY, {
+        settings: { density: 'comfortable' },
+        origin: 'accepted',
+      }),
+    });
+    wait(standardMs);
+    expect(warning()).not.toBeNull();
   });
 });

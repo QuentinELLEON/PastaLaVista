@@ -20,6 +20,7 @@ export function makeContext(
     helpAnswer: 'none',
     helpRequested: false,
     highContrast: false,
+    requested: {},
     handoverReceived: false,
     draftProblem: 'none',
     nutritionControlsDismissed: false,

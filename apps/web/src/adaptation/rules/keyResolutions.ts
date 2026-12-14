@@ -13,8 +13,29 @@ export interface KeyResolution {
 export const KEY_RESOLUTIONS: readonly KeyResolution[] = [
   {
     key: 'dialogue.journey',
-    weakestToStrongest: ['RU-pace-express', 'RU5'],
-    reason: 'Le guidage accepté prime sur le parcours pressé.',
+    weakestToStrongest: ['RU-pace-express', 'RU5', 'RQ-journey-guided'],
+    reason:
+      'Le guidage accepté prime sur le parcours pressé ; un parcours demandé prime sur les deux.',
+  },
+  {
+    key: 'dialogue.confirmEachStep',
+    weakestToStrongest: ['RU5', 'RQ-journey-guided'],
+    reason: 'Les deux règles ajoutent la relecture ; aucune ne la retire.',
+  },
+  {
+    key: 'content.showWherePayGuide',
+    weakestToStrongest: ['RU5', 'RQ-journey-guided'],
+    reason: 'Les deux règles expliquent où payer ; aucune ne le masque.',
+  },
+  {
+    key: 'content.showDescriptions',
+    weakestToStrongest: ['RU5', 'RQ-descriptions-on', 'RQ-descriptions-off'],
+    reason: 'Le réglage demandé prime sur le mode guidé ; les deux demandes s’excluent.',
+  },
+  {
+    key: 'presentation.density',
+    weakestToStrongest: ['RU5', 'RQ-density-comfortable', 'RQ-density-standard'],
+    reason: 'Le réglage demandé prime sur le mode guidé ; les deux demandes s’excluent.',
   },
   {
     key: 'profile',
@@ -42,8 +63,9 @@ export const KEY_RESOLUTIONS: readonly KeyResolution[] = [
   },
   {
     key: 'content.showNutrition',
-    weakestToStrongest: ['RU5', 'RU-nutrition-dismissed'],
-    reason: 'Masquer les commandes kcal est un choix explicite : il prime sur le mode guidé.',
+    weakestToStrongest: ['RU5', 'RU-nutrition-dismissed', 'RQ-nutrition-on', 'RQ-nutrition-off'],
+    reason:
+      'Masquer les commandes kcal prime sur le mode guidé. « Masquer » efface la demande en cours : une demande encore présente est donc plus récente et l’emporte.',
   },
   {
     key: 'content.dietaryControls',

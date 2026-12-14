@@ -37,6 +37,7 @@
 /* Adaptation « confortable » (mode guidé) : cibles et textes plus grands, même ossature */
 .kiosk[data-density='comfortable'] {
   --row-h: 160px;
+  --btn-h: 110px;
 }
 
 .k-top {

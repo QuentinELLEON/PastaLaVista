@@ -85,6 +85,10 @@ export const FACT_NAMES = [
   'party',
   'helpRequested',
   'highContrast',
+  'requestedDensity',
+  'requestedJourney',
+  'requestedDescriptions',
+  'requestedNutrition',
   'handoverReceived',
   'draftProblem',
   'proteinAffinity',
@@ -121,7 +125,7 @@ export const conditionSchema: z.ZodType<Condition> = z.lazy(() =>
   ]),
 );
 
-const contentShape = {
+export const contentShape = {
   showUsualFirst: z.boolean(),
   showNutrition: z.boolean(),
   showDescriptions: z.boolean(),
@@ -140,12 +144,12 @@ const contentShape = {
   suggestTendency: z.boolean(),
   suggestHurried: z.boolean(),
 };
-const presentationShape = {
+export const presentationShape = {
   density: z.enum(['standard', 'comfortable']),
   optionStyle: z.enum(['tiles', 'rows']),
   highContrast: z.boolean(),
 };
-const dialogueShape = {
+export const dialogueShape = {
   journey: z.enum(['free', 'express', 'guided']),
   defaultPayment: z.enum(['choice', 'saved-card']),
   helpPrompt: z.boolean(),

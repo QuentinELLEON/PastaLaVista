@@ -1,5 +1,6 @@
 import type {
   Device,
+  DisplaySettings,
   DraftProblem,
   GuidanceMode,
   HelpAnswer,
@@ -29,6 +30,7 @@ export interface AdaptationInputs {
   nutritionControlsDismissed?: boolean;
   dietaryFiltersUsed?: boolean;
   highContrast: boolean;
+  requested?: DisplaySettings;
   handoverReceived: boolean;
   draftProblem: DraftProblem;
 }
