@@ -54,7 +54,7 @@ export function RetrieveScreen() {
         <span style={{ color: 'var(--green)' }}>
           <Icon name="phone" size={96} />
         </span>
-        <p style={{ fontSize: 28, fontWeight: 700, flex: 1 }}>{t('retrieve.hint')}</p>
+        <p style={{ fontSize: 'var(--text-28)', fontWeight: 700, flex: 1 }}>{t('retrieve.hint')}</p>
       </section>
       <SimulateTicketScan
         onScan={(token) => void retrieve({ token })}
@@ -83,7 +83,7 @@ export function RetrieveScreen() {
             marginTop: 'auto',
           }}
         >
-          <h2 style={{ fontSize: 30, fontWeight: 800 }}>{t('retrieve.codeTitle')}</h2>
+          <h2 style={{ fontSize: 'var(--text-30)', fontWeight: 800 }}>{t('retrieve.codeTitle')}</h2>
           <OrderCodeInput
             onSubmit={(code) => void retrieve({ code })}
             error={error}
@@ -149,15 +149,17 @@ export function DoneScreen() {
           textAlign: 'center',
         }}
       >
-        <h1 className="k-title" style={{ fontSize: 64 }}>
+        <h1 className="k-title" style={{ fontSize: 'var(--title-64)' }}>
           {t('done.title')}
         </h1>
-        <p style={{ fontSize: 32 }}>{t('done.number')}</p>
+        <p style={{ fontSize: 'var(--text-32)' }}>{t('done.number')}</p>
         <p className="k-order-number" aria-live="polite">
           {order.displayNumber}
         </p>
-        <p style={{ fontSize: 30, fontWeight: 800, color: 'var(--green)' }}>{t('done.sent')}</p>
-        <p style={{ fontSize: 28, color: 'var(--muted)' }}>{t('done.pickup')}</p>
+        <p style={{ fontSize: 'var(--text-30)', fontWeight: 800, color: 'var(--green)' }}>
+          {t('done.sent')}
+        </p>
+        <p style={{ fontSize: 'var(--text-28)', color: 'var(--muted)' }}>{t('done.pickup')}</p>
         <Button variant="primary" onClick={newOrder} style={{ width: 460 }}>
           {t('done.new')}
         </Button>

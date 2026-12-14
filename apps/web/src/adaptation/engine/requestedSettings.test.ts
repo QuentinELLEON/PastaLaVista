@@ -28,6 +28,8 @@ const CASES: [DisplaySettings, (config: UiConfig) => unknown, unknown][] = [
   [{ showDescriptions: true }, (config) => config.content.showDescriptions, true],
   [{ showNutrition: true }, (config) => config.content.showNutrition, true],
   [{ language: 'ru' }, (config) => config.language, 'ru'],
+  [{ textScale: 'large' }, (config) => config.presentation.textScale, 'large'],
+  [{ theme: 'dark' }, (config) => config.presentation.theme, 'dark'],
 ];
 
 describe.each(DEVICES)('réglage demandé sur %s', (device) => {

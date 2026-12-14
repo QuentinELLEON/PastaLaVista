@@ -18,6 +18,8 @@ const CHOICES: Record<DisplaySettingName, readonly (string | boolean)[]> = {
   journey: ['guided'],
   showDescriptions: ON_OFF,
   showNutrition: ON_OFF,
+  textScale: ['large', 'standard'],
+  theme: ['dark', 'light'],
   language: LOCALES,
 };
 

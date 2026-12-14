@@ -151,7 +151,7 @@ export function PayScreen() {
               key={mode}
               type="button"
               className="k-choice"
-              style={{ height: 110, flexDirection: 'row', fontSize: 34 }}
+              style={{ height: 110, flexDirection: 'row', fontSize: 'var(--text-34)' }}
               aria-pressed={state.mode === mode}
               onClick={() => dispatch({ type: 'setMode', mode })}
             >
@@ -181,12 +181,14 @@ export function PayScreen() {
             >
               <ProductPhoto productId={line.productId} size={84} />
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <h2 style={{ fontSize: 28, fontWeight: 800 }}>{label.title}</h2>
+                <h2 style={{ fontSize: 'var(--text-28)', fontWeight: 800 }}>{label.title}</h2>
                 {label.details ? (
-                  <p style={{ fontSize: 22, color: 'var(--muted)' }}>{label.details}</p>
+                  <p style={{ fontSize: 'var(--text-22)', color: 'var(--muted)' }}>
+                    {label.details}
+                  </p>
                 ) : null}
                 {available ? (
-                  <b style={{ fontSize: 26 }}>
+                  <b style={{ fontSize: 'var(--text-26)' }}>
                     {formatPrice(lineTotals.totalCents, state.language)}
                   </b>
                 ) : (
@@ -268,10 +270,10 @@ export function PayScreen() {
           >
             <Icon name="card" size={64} />
             <span style={{ flex: 1, textAlign: 'left' }}>
-              <span style={{ display: 'block', fontSize: 32 }}>
+              <span style={{ display: 'block', fontSize: 'var(--text-32)' }}>
                 {t('pay.savedCard', { last4: savedCard.last4 })}
               </span>
-              <span style={{ fontSize: 24, color: 'var(--muted)', fontWeight: 700 }}>
+              <span style={{ fontSize: 'var(--text-24)', color: 'var(--muted)', fontWeight: 700 }}>
                 {t('pay.savedCardHint')}
               </span>
             </span>
@@ -281,7 +283,7 @@ export function PayScreen() {
         </section>
       ) : (
         <section className="k-stack" aria-label={t('pay.method')} data-help-keep>
-          <h2 className="k-title" style={{ fontSize: 30 }}>
+          <h2 className="k-title" style={{ fontSize: 'var(--text-30)' }}>
             {t('pay.method')}
           </h2>
           <div
@@ -310,7 +312,7 @@ export function PayScreen() {
             <span style={{ color: 'var(--green)' }}>
               <Icon name="arrowDown" size={76} strokeWidth={3.5} />
             </span>
-            <h2 style={{ flex: 1, fontSize: 32, lineHeight: 1.12, fontWeight: 800 }}>
+            <h2 style={{ flex: 1, fontSize: 'var(--text-32)', lineHeight: 1.12, fontWeight: 800 }}>
               {t('pay.whereTitle')}
             </h2>
           </div>
@@ -327,13 +329,19 @@ export function PayScreen() {
       <RestartOrder />
 
       {retrieved ? (
-        <Button onClick={() => navigate(KIOSK_PATHS.menu)} style={{ height: 72, fontSize: 24 }}>
+        <Button
+          onClick={() => navigate(KIOSK_PATHS.menu)}
+          style={{ height: 72, fontSize: 'var(--text-24)' }}
+        >
           {t('pay.addMore')}
         </Button>
       ) : null}
 
       {config.dialogue.codeEntryFallback && !express ? (
-        <Button onClick={() => navigate('/kiosk/retrieve')} style={{ height: 72, fontSize: 24 }}>
+        <Button
+          onClick={() => navigate('/kiosk/retrieve')}
+          style={{ height: 72, fontSize: 'var(--text-24)' }}
+        >
           {t('pay.otherOrder')}
         </Button>
       ) : null}

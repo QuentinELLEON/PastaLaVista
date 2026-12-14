@@ -2,13 +2,38 @@ import { describe, expect, it } from 'vitest';
 import tokensCss from './tokens.css?raw';
 
 /** Vérifie les contrastes WCAG AA des couples texte/fond réellement utilisés (tokens.css). */
-function readTokens(block: string): Record<string, string> {
+function readBlock(selector: string): Record<string, string> {
+  const escaped = selector.replace(/[[\]']/g, '\\$&');
+  const block = new RegExp(`^${escaped} \\{([^}]*)\\}`, 'm').exec(tokensCss)?.[1];
+  if (block === undefined) throw new Error(`Bloc ${selector} absent de tokens.css`);
   const tokens: Record<string, string> = {};
-  for (const match of block.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+  for (const match of block.matchAll(
+    /--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6}|var\(--[a-z0-9-]+\))\s*;/g,
+  )) {
     tokens[match[1] as string] = (match[2] as string).toLowerCase();
   }
   return tokens;
 }
+
+/** Applique les blocs dans l'ordre de la cascade, puis remplace les renvois var(--jeton). */
+function cascade(...selectors: string[]): Record<string, string> {
+  const merged = Object.assign({}, ...selectors.map(readBlock)) as Record<string, string>;
+  return Object.fromEntries(
+    Object.entries(merged).map(([name, value]) => [
+      name,
+      value.startsWith('var(') ? (merged[value.slice(6, -1)] as string) : value,
+    ]),
+  );
+}
+
+const HIGH = "[data-contrast='high']";
+const DARK = "[data-theme='dark']";
+const THEMES = {
+  clair: cascade(':root'),
+  'clair, contraste élevé': cascade(':root', HIGH),
+  sombre: cascade(':root', DARK),
+  'sombre, contraste élevé': cascade(':root', DARK, HIGH, `${DARK}${HIGH}`),
+};
 
 function luminance(hex: string): number {
   const channels = [1, 3, 5].map((start) => {
@@ -24,54 +49,52 @@ function ratio(foreground: string, background: string): number {
 }
 
 const AA_TEXT = 4.5;
-const rootBlock = tokensCss.slice(0, tokensCss.indexOf("[data-contrast='high']"));
-const highBlock = tokensCss.slice(
-  tokensCss.indexOf("[data-contrast='high']"),
-  tokensCss.indexOf('@media'),
-);
-const base = readTokens(rootBlock);
-const high = { ...base, ...readTokens(highBlock) };
+const AA_COMPONENT = 3;
 const WHITE = '#ffffff';
 
-describe('contrastes WCAG AA des tokens (texte 4,5:1)', () => {
-  const pairs: Array<[string, string, string]> = [
-    ['texte sur fond', 'ink', 'bg'],
-    ['texte atténué sur fond', 'muted', 'bg'],
-    ['texte atténué sur carte blanche', 'muted', 'surface'],
-    ['rouge (bouton danger, prix) sur blanc', 'red', 'surface'],
-    ['vert (nutrition, succès) sur blanc', 'green', 'surface'],
-    ['vert sur vert pâle (badges kcal)', 'green', 'green-soft'],
-    ['texte sur rouge pâle (sélection)', 'ink', 'red-soft'],
-    ['texte sur accent pâle (visuels)', 'ink', 'accent-soft'],
-    ['barre du haut (texte blanc sur encre)', 'surface', 'ink'],
-    ['boutons d’outils (texte blanc sur encre 2)', 'surface', 'ink-2'],
-  ];
+const PAIRS: Array<[string, string, string]> = [
+  ['texte sur fond', 'ink', 'bg'],
+  ['texte sur carte', 'ink', 'surface'],
+  ['texte atténué sur fond', 'muted', 'bg'],
+  ['texte atténué sur carte', 'muted', 'surface'],
+  ['rouge (bouton danger, prix) sur carte', 'red', 'surface'],
+  ['vert (nutrition, succès) sur carte', 'green', 'surface'],
+  ['vert sur vert pâle (badges kcal)', 'green', 'green-soft'],
+  ['texte sur rouge pâle (sélection)', 'ink', 'red-soft'],
+  ['texte sur accent pâle (visuels)', 'ink', 'accent-soft'],
+  ['aplat inversé (onglet ou bulle choisis)', 'surface', 'ink'],
+  ['bouton principal, texte sur rouge', 'on-accent', 'red'],
+  ['bouton de succès et terminal actif', 'on-accent', 'green'],
+  ['bandeau d’accueil', 'on-hero', 'hero'],
+];
 
-  it.each(pairs)('%s', (_label, foreground, background) => {
-    expect(ratio(base[foreground] as string, base[background] as string)).toBeGreaterThanOrEqual(
-      AA_TEXT,
-    );
+/** Barres sombres de la borne : leur texte reste blanc dans tous les thèmes. */
+const WHITE_ON = ['chrome', 'ink-2'];
+
+describe.each(Object.entries(THEMES))('contrastes WCAG AA, thème %s', (_theme, tokens) => {
+  const color = (name: string) => tokens[name] as string;
+
+  it.each(PAIRS)('%s (4,5:1)', (_label, foreground, background) => {
+    expect(ratio(color(foreground), color(background))).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
-  it('bouton principal : texte blanc sur rouge', () => {
-    expect(ratio(WHITE, base.red as string)).toBeGreaterThanOrEqual(AA_TEXT);
+  it.each(WHITE_ON)('texte blanc sur %s (4,5:1)', (background) => {
+    expect(ratio(WHITE, color(background))).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
-  it('bouton de succès et terminal actif : texte blanc sur vert', () => {
-    expect(ratio(WHITE, base.green as string)).toBeGreaterThanOrEqual(AA_TEXT);
+  it('l’indicateur de focus est visible sur le fond et les cartes (3:1)', () => {
+    expect(ratio(color('focus'), color('bg'))).toBeGreaterThanOrEqual(AA_COMPONENT);
+    expect(ratio(color('focus'), color('surface'))).toBeGreaterThanOrEqual(AA_COMPONENT);
   });
+});
 
-  it('mode contraste élevé (accessibilité prioritaire) : tous les textes restent conformes, et plus contrastés', () => {
-    expect(ratio(high.muted as string, high.bg as string)).toBeGreaterThanOrEqual(AA_TEXT);
-    expect(ratio(WHITE, high.red as string)).toBeGreaterThanOrEqual(AA_TEXT);
-    expect(ratio(high.green as string, high.bg as string)).toBeGreaterThanOrEqual(AA_TEXT);
+describe('contraste élevé', () => {
+  it.each([
+    ['clair', THEMES.clair, THEMES['clair, contraste élevé']],
+    ['sombre', THEMES.sombre, THEMES['sombre, contraste élevé']],
+  ])('rend le texte atténué plus contrasté en thème %s', (_theme, standard, high) => {
     expect(ratio(high.muted as string, high.bg as string)).toBeGreaterThan(
-      ratio(base.muted as string, base.bg as string),
+      ratio(standard.muted as string, standard.bg as string),
     );
-  });
-
-  it('l’indicateur de focus est visible sur les fonds clairs (3:1)', () => {
-    expect(ratio(base.focus as string, base.bg as string)).toBeGreaterThanOrEqual(3);
-    expect(ratio(base.focus as string, base.surface as string)).toBeGreaterThanOrEqual(3);
   });
 });

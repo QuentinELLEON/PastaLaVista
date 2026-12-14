@@ -1,4 +1,4 @@
-import { DISPLAY_SETTING_NAMES } from '@pastalavista/shared';
+import { DISPLAY_SETTING_NAMES, type DisplaySettingName } from '@pastalavista/shared';
 import type { SessionState } from '../domain/session/session';
 import { forgetRequests } from '../domain/session/displaySettings';
 import { EMPTY_DIETARY_FILTERS } from '../shared/dietary';
@@ -21,6 +21,13 @@ export interface Comparison {
   /** Rejoue des difficultés observées, nécessaires au maintien du mode guidé. */
   difficulties?: boolean;
 }
+
+const KEPT_SETTINGS: readonly DisplaySettingName[] = [
+  'highContrast',
+  'language',
+  'textScale',
+  'theme',
+];
 
 /** « Avant » : un client dont on ne sait rien et qui n'a rien choisi. */
 export const STANDARD_CHOICES: Partial<SessionState> = {
@@ -88,10 +95,8 @@ export function comparisonSession(
   state: SessionState,
   choices: Partial<SessionState> = {},
 ): SessionState {
-  // Contraste et langue sont gardés : on compare les adaptations, pas l'accessibilité
-  const others = DISPLAY_SETTING_NAMES.filter(
-    (name) => name !== 'highContrast' && name !== 'language',
-  );
+  // L'accessibilité et la langue sont gardées : on compare les adaptations
+  const others = DISPLAY_SETTING_NAMES.filter((name) => !KEPT_SETTINGS.includes(name));
   const display = { ...forgetRequests(state.display, others), refused: [] };
   return { ...state, ...STANDARD_CHOICES, display, ...choices };
 }

@@ -13,13 +13,13 @@
   background: var(--surface);
   color: var(--ink);
   font-weight: 800;
-  font-size: var(--btn-font, 18px);
+  font-size: var(--btn-font, var(--text-18));
   transition: var(--adapt-transition);
 }
 .btn--primary {
   background: var(--red);
   border-color: var(--red);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn--danger {
   border-color: var(--red);
@@ -28,13 +28,17 @@
 .btn--success {
   background: var(--green);
   border-color: var(--green);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn--block {
   width: 100%;
 }
 .btn--grow {
   flex: 1;
+}
+/* Texte agrandi : un libellé sur deux lignes tient encore dans la hauteur du bouton */
+[data-text-scale='large'] .btn {
+  line-height: 1.1;
 }
 
 .qty {
@@ -114,7 +118,7 @@
   border-radius: 12px;
   padding: 4px 10px;
   font-weight: 800;
-  font-size: var(--nutrition-font, 15px);
+  font-size: var(--nutrition-font, var(--text-15));
   animation: plv-nutrition-in var(--adapt-ms) var(--adapt-ease) both;
 }
 @keyframes plv-nutrition-in {
@@ -186,11 +190,11 @@
   padding: 12px 16px;
 }
 .tile__name {
-  font-size: var(--tile-name-font, 26px);
+  font-size: var(--tile-name-font, var(--text-26));
   font-weight: 800;
 }
 .tile__desc {
-  font-size: var(--tile-desc-font, 20px);
+  font-size: var(--tile-desc-font, var(--text-20));
   color: var(--muted);
   line-height: 1.25;
 }
@@ -200,7 +204,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: var(--tile-name-font, 26px);
+  font-size: var(--tile-name-font, var(--text-26));
   font-weight: 800;
 }
 .tile__plus {
@@ -208,10 +212,10 @@
   height: 56px;
   border-radius: 50%;
   background: var(--red);
-  color: #fff;
+  color: var(--on-accent);
   display: grid;
   place-items: center;
-  font-size: 36px;
+  font-size: var(--title-36);
   font-weight: 800;
 }
 .tile__check {
@@ -224,6 +228,11 @@
   background: var(--red);
   display: grid;
   place-items: center;
+}
+
+/* La coche reprend la couleur du texte, sauf en thème sombre où elle serait claire sur clair */
+[data-theme='dark'] .tile__check {
+  color: var(--on-accent);
 }
 
 .option-row {
@@ -263,11 +272,11 @@
   overflow-wrap: anywhere;
 }
 .option-row__name {
-  font-size: var(--row-name-font, 26px);
+  font-size: var(--row-name-font, var(--text-26));
   font-weight: 800;
 }
 .option-row__desc {
-  font-size: var(--row-desc-font, 20px);
+  font-size: var(--row-desc-font, var(--text-20));
   color: var(--muted);
   line-height: 1.2;
 }
@@ -287,7 +296,7 @@
   align-items: center;
   gap: 12px;
   color: var(--green);
-  font-size: var(--help-title-font, 26px);
+  font-size: var(--help-title-font, var(--text-26));
   font-weight: 800;
 }
 .help-prompt__actions {
@@ -298,7 +307,7 @@
 .help-prompt__actions .btn {
   flex: 1;
   height: var(--help-btn-h, 64px);
-  font-size: var(--help-btn-font, 20px);
+  font-size: var(--help-btn-font, var(--text-20));
   padding: 0 14px;
 }
 @keyframes plv-rise {
@@ -324,7 +333,7 @@
   border: 3px solid var(--ink);
   border-radius: var(--radius);
   background: var(--surface);
-  font-size: var(--btn-font, 18px);
+  font-size: var(--btn-font, var(--text-18));
   font-weight: 800;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -345,7 +354,7 @@
   border-radius: 14px;
   border: 3px solid var(--line);
   background: var(--surface);
-  font-size: var(--lang-font, 24px);
+  font-size: var(--lang-font, var(--text-24));
   font-weight: 800;
   transition: var(--adapt-transition);
 }

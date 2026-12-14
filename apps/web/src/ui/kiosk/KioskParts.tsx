@@ -63,7 +63,7 @@ export function TopBar({ languageEntry }: { languageEntry?: { selected: Locale |
           pressed={state.helpRequested}
           onClick={() => dispatch({ type: 'requestHelp', requested: !state.helpRequested })}
         >
-          <span style={{ fontSize: 34 }} aria-hidden="true">
+          <span style={{ fontSize: 'var(--text-34)' }} aria-hidden="true">
             ?
           </span>
         </ToolButton>

@@ -1,20 +1,20 @@
 /* Smartphone : une colonne, un sujet par écran, bouton principal en bas */
 .phone {
   --btn-h: 56px;
-  --btn-font: 18px;
+  --btn-font: var(--text-18);
   --touch-min: 44px;
   --qty-size: 44px;
   --radius: 16px;
   --row-h: 76px;
-  --row-name-font: 18px;
-  --row-desc-font: 14px;
+  --row-name-font: var(--text-18);
+  --row-desc-font: var(--text-14);
   --tile-h: 0;
   --lang-h: 44px;
-  --lang-font: 16px;
-  --help-title-font: 20px;
+  --lang-font: var(--text-16);
+  --help-title-font: var(--text-20);
   --help-btn-h: 52px;
-  --help-btn-font: 16px;
-  --nutrition-font: 14px;
+  --help-btn-font: var(--text-16);
+  --nutrition-font: var(--text-14);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -43,7 +43,7 @@
   min-height: var(--touch-min);
   gap: 10px;
   font-weight: 800;
-  font-size: 20px;
+  font-size: var(--text-20);
   letter-spacing: -0.3px;
 }
 .p-badge {
@@ -57,7 +57,7 @@
   border-radius: 22px;
   background: var(--green-soft);
   color: var(--green);
-  font-size: 15px;
+  font-size: var(--text-15);
   font-weight: 800;
   border: 0;
 }
@@ -87,14 +87,14 @@
   gap: 8px;
 }
 .p-title {
-  font-size: 28px;
+  font-size: var(--text-28);
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.5px;
 }
 .p-sub {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--text-16);
 }
 /* Écran à défilement propre (assistant) : ses réglages gardent la marge des autres écrans */
 .phone main:not(.p-body) > .nutrition-modes,
@@ -138,12 +138,12 @@
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--text-16);
   font-weight: 800;
 }
 .p-seg button:is([aria-pressed='true'], [aria-selected='true']) {
   background: var(--ink);
-  color: #fff;
+  color: var(--surface);
 }
 .p-row {
   display: flex;
@@ -165,20 +165,20 @@
 }
 .p-row__name {
   font-weight: 800;
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 .p-row__desc {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 .p-add {
   width: 44px;
   height: 44px;
   border-radius: 50%;
   background: var(--red);
-  color: #fff;
+  color: var(--on-accent);
   border: 0;
-  font-size: 26px;
+  font-size: var(--text-26);
   font-weight: 800;
   display: grid;
   place-items: center;
@@ -189,7 +189,7 @@
   text-align: center;
 }
 .p-code {
-  font-size: 40px;
+  font-size: var(--title-40);
   font-weight: 800;
   letter-spacing: 4px;
 }
@@ -226,6 +226,6 @@
 .p-chatbar .btn {
   --btn-h: 44px;
   padding: 0 14px;
-  font-size: 15px;
+  font-size: var(--text-15);
   white-space: nowrap;
 }

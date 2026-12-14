@@ -29,7 +29,13 @@ export function standardUiConfig(language: Locale = 'fr'): UiConfig {
       suggestTendency: false,
       suggestHurried: false,
     },
-    presentation: { density: 'standard', optionStyle: 'tiles', highContrast: false },
+    presentation: {
+      density: 'standard',
+      textScale: 'standard',
+      theme: 'light',
+      optionStyle: 'tiles',
+      highContrast: false,
+    },
     dialogue: {
       journey: 'free',
       defaultPayment: 'choice',

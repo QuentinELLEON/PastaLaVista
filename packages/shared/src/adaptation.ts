@@ -55,6 +55,8 @@ export interface UiConfig {
   };
   presentation: {
     density: 'standard' | 'comfortable';
+    textScale: 'standard' | 'large';
+    theme: 'light' | 'dark';
     optionStyle: 'tiles' | 'rows';
     highContrast: boolean;
   };
@@ -89,6 +91,8 @@ export const FACT_NAMES = [
   'requestedJourney',
   'requestedDescriptions',
   'requestedNutrition',
+  'requestedTextScale',
+  'requestedTheme',
   'handoverReceived',
   'draftProblem',
   'proteinAffinity',
@@ -146,6 +150,8 @@ export const contentShape = {
 };
 export const presentationShape = {
   density: z.enum(['standard', 'comfortable']),
+  textScale: z.enum(['standard', 'large']),
+  theme: z.enum(['light', 'dark']),
   optionStyle: z.enum(['tiles', 'rows']),
   highContrast: z.boolean(),
 };

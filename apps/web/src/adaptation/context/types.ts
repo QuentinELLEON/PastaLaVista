@@ -70,6 +70,8 @@ export function toFacts(context: Context): Facts {
     requestedJourney: context.requested.journey ?? 'none',
     requestedDescriptions: context.requested.showDescriptions ?? 'none',
     requestedNutrition: context.requested.showNutrition ?? 'none',
+    requestedTextScale: context.requested.textScale ?? 'none',
+    requestedTheme: context.requested.theme ?? 'none',
     handoverReceived: context.handoverReceived,
     draftProblem: context.draftProblem,
     proteinAffinity: context.user.affinities.value.some((affinity) => affinity.protein),

@@ -3,6 +3,24 @@
 *::after {
   box-sizing: border-box;
 }
+/* Le texte sans taille propre suit aussi l'échelle, sans écraser le réglage du navigateur */
+html {
+  font-size: calc(100% * var(--text-scale));
+}
+/* Thème et contraste : les grandes surfaces changent en douceur */
+body,
+.kiosk,
+.phone,
+.k-steps,
+.k-rail,
+.card,
+.tile,
+.p-card,
+.p-row,
+.p-top,
+.p-bar {
+  transition: var(--theme-transition);
+}
 html,
 body,
 #root {
@@ -12,7 +30,7 @@ body {
   margin: 0;
   font-family: var(--font);
   color: var(--ink);
-  background: #d9d4cc;
+  background: var(--backdrop);
 }
 h1,
 h2,
@@ -63,11 +81,11 @@ button:disabled {
   padding: 24px;
   text-align: center;
   --btn-h: 80px;
-  --btn-font: 26px;
+  --btn-font: var(--text-26);
 }
 .screen-center p {
   max-width: 28ch;
-  font-size: 28px;
+  font-size: var(--text-28);
 }
 .screen-center .btn {
   min-width: min(320px, 100%);

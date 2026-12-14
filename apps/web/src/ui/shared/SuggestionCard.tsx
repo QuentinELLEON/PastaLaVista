@@ -19,13 +19,17 @@ export function SuggestionCard({ suggestion, onAdd, onModify }: Props) {
     <section className="suggestion" aria-label={suggestion.title}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <ProductPhoto productId={first?.productId ?? ''} size={64} />
-        <h3 style={{ flex: 1, fontSize: 17, lineHeight: 1.25 }}>{suggestion.title}</h3>
+        <h3 style={{ flex: 1, fontSize: 'var(--text-17)', lineHeight: 1.25 }}>
+          {suggestion.title}
+        </h3>
       </div>
       <div
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
       >
         <NutritionBadge kcal={suggestion.totals.kcal} proteinG={suggestion.totals.proteinG} />
-        <b style={{ fontSize: 17 }}>{formatPrice(suggestion.totals.totalCents, state.language)}</b>
+        <b style={{ fontSize: 'var(--text-17)' }}>
+          {formatPrice(suggestion.totals.totalCents, state.language)}
+        </b>
       </div>
       <div className="suggestion__actions">
         <Button variant="primary" grow onClick={onAdd}>

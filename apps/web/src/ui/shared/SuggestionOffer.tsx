@@ -69,7 +69,7 @@ export function SuggestionOffer({ suggestion, variant, lead, onPicked }: Props) 
     return (
       <section className="p-card suggestion-offer" aria-label={title}>
         {lead ? <p className="p-sub">{lead}</p> : null}
-        <h2 style={{ fontSize: 18 }}>{title}</h2>
+        <h2 style={{ fontSize: 'var(--text-18)' }}>{title}</h2>
         {suggestion.products.map((product) => (
           <Button key={product.id} block onClick={() => pick(product)}>
             <span>{product.name}</span>
@@ -87,7 +87,7 @@ export function SuggestionOffer({ suggestion, variant, lead, onPicked }: Props) 
   return (
     <section aria-label={title} className="k-stack suggestion-offer">
       {lead ? <p className="k-subtitle">{lead}</p> : null}
-      <h2 className="k-title" style={{ fontSize: 30 }}>
+      <h2 className="k-title" style={{ fontSize: 'var(--text-30)' }}>
         {title}
       </h2>
       <div className="k-grid suggestion-offer__grid">

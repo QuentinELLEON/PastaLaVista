@@ -26,10 +26,10 @@ export function InProgressBanner({ draft }: { draft: DraftRef }) {
     <section className="banner-success" aria-label={t('pay.retrievedBanner')}>
       <ProductPhoto productId={state.cart[0]?.productId ?? ''} size={92} />
       <div style={{ flex: 1 }}>
-        <h1 style={{ fontSize: 40, lineHeight: 1.08, color: 'var(--green)' }}>
+        <h1 style={{ fontSize: 'var(--title-40)', lineHeight: 1.08, color: 'var(--green)' }}>
           {t('pay.retrievedBanner')}
         </h1>
-        <p style={{ fontSize: 26 }}>
+        <p style={{ fontSize: 'var(--text-26)' }}>
           {t('pay.retrievedSub', { time: formatTime(draft.createdAt, state.language) })}{' '}
           <b className="k-order-code">{draft.code}</b>
         </p>

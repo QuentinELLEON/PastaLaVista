@@ -13,6 +13,8 @@ const displaySettingsShape = {
   journey: dialogueShape.journey.extract(['guided']),
   showDescriptions: contentShape.showDescriptions,
   showNutrition: contentShape.showNutrition,
+  textScale: presentationShape.textScale,
+  theme: presentationShape.theme,
   language: localeSchema,
 };
 
