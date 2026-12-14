@@ -6,6 +6,7 @@ import { handleError, handleNotFound } from './errors';
 import { authRoutes } from './routes/auth-routes';
 import { catalogRoutes } from './routes/catalog-routes';
 import { favoriteRoutes } from './routes/favorite-routes';
+import { mcpRoutes } from './routes/mcp-routes';
 import { orderRoutes } from './routes/order-routes';
 
 export const API_PREFIX = '/api/v1';
@@ -63,5 +64,7 @@ export async function buildApp(
     },
     { prefix: API_PREFIX },
   );
+  // Hors du préfixe REST : protocole et versions gérés par MCP
+  mcpRoutes(app, container);
   return app;
 }

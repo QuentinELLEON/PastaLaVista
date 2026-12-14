@@ -11,5 +11,5 @@ await build({
   target: 'node22',
   sourcemap: true,
   // Les dépendances installées restent externes ; seul le code du dépôt est empaqueté
-  external: ['fastify', '@fastify/cors'],
+  external: ['fastify', '@fastify/cors', '@modelcontextprotocol/server'],
 });

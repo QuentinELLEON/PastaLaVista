@@ -24,6 +24,21 @@ API REST JSON, préfixe **`/api/v1`**. Par défaut : `http://localhost:3001`. CO
 | `CODE_GENERATION_FAILED` | 503 | Plus de code `PL-xxxx` disponible |
 | `INTERNAL_ERROR` | 500 | Erreur non prévue, sans détail interne |
 
+## Serveur MCP
+
+`POST /mcp` (**hors** du préfixe `/api/v1`) expose le menu et les brouillons de commande à des agents, par le [protocole MCP](https://modelcontextprotocol.io/) en « Streamable HTTP », sans état. Les dépôts sont ceux de l'API REST : un brouillon créé par MCP se récupère à la borne.
+
+| Outil | Entrée | Réponse |
+|---|---|---|
+| `list_products` | `{ locale }` | `{ products }` : `id, kind, name, description, priceCents, kcal, proteinG, allergenStatus, allergens, dietTags, compositionItems` |
+| `create_order_draft` | `{ mode, locale, lines }` | `{ draft, token }` ; `draft.code` (`PL-xxxx`) se présente à la borne |
+| `get_order_draft` | `{ id, token }` | `{ draft }` |
+| `update_order_draft` | `{ id, token, mode, locale, lines }` | `{ draft }` |
+
+- Entrées validées avec les schémas partagés ; tout champ en trop est refusé. Aucun outil n'accepte ni ne renvoie de `customerId`, et le paiement n'est pas exposé.
+- Une erreur métier revient comme erreur d'outil (`{ "error": { "code", "message" } }`, codes du tableau ci-dessus), sans détail interne.
+- **Pas d'authentification** : la route n'accepte que les en-têtes `Host` et `Origin` de la machine locale, et l'API écoute sur `127.0.0.1` par défaut. Ne pas l'exposer sur un réseau en l'état.
+
 ## Santé
 
 `GET /health` → `{ "status": "ok", "time": "..." }`
