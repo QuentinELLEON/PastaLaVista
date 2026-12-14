@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DISPLAY_SETTING_NAMES, displaySettingsSchema, LOCALES } from '@pastalavista/shared';
 import { renderWithSession } from '../../../test/render';
 import { DICTIONARIES } from '../../i18n';
@@ -128,5 +128,90 @@ describe('libellés des réglages', () => {
         }
       }
     }
+  });
+});
+
+describe('ChatPanel : conversation et retrait', () => {
+  function Cart() {
+    const { state, dispatch } = useSession();
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() =>
+            dispatch({
+              type: 'addLine',
+              line: { id: 'l1', productId: 'drink-eau', quantity: 1, extraXl: false, options: [] },
+            })
+          }
+        >
+          remplir
+        </button>
+        <span data-testid="cart">{state.cart.length}</span>
+      </>
+    );
+  }
+
+  const bodies: unknown[] = [];
+  beforeEach(() => {
+    bodies.length = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        bodies.push(JSON.parse(init.body as string));
+        const reply = {
+          intent: 'remove-from-order',
+          locale: 'fr',
+          text: 'Réponse',
+          suggestions: [],
+          callStaff: false,
+          conversationId: 'conversation-1',
+          remove: { productIds: ['drink-eau'] },
+        };
+        return new Response(JSON.stringify(reply), { status: 200 });
+      }),
+    );
+  });
+
+  function openWithCart() {
+    renderWithSession(
+      <>
+        <ChatPanel
+          onAddSuggestion={() => undefined}
+          onModifySuggestion={() => undefined}
+          onShowMenu={() => undefined}
+          onCallStaff={() => undefined}
+        />
+        <Cart />
+      </>,
+    );
+  }
+
+  it('ne retire rien du panier avant la confirmation', async () => {
+    openWithCart();
+    click('remplir');
+    await say('enlève la boisson');
+    expect(screen.getByTestId('cart').textContent).toBe('1');
+    click('Retirer');
+    expect(screen.getByTestId('cart').textContent).toBe('0');
+    expect(screen.getByText('Retiré de votre commande.')).toBeTruthy();
+  });
+
+  it('renvoie l’identifiant de conversation, et dit quand il n’y a rien à retirer', async () => {
+    openWithCart();
+    fireEvent.change(screen.getByPlaceholderText('Écrivez un message'), {
+      target: { value: 'enlève la boisson' },
+    });
+    click('Envoyer');
+    await waitFor(() =>
+      expect(screen.getByText('Il n’y a rien de tel dans votre commande.')).toBeTruthy(),
+    );
+    fireEvent.change(screen.getByPlaceholderText('Écrivez un message'), {
+      target: { value: 'bonjour' },
+    });
+    click('Envoyer');
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[0]).not.toHaveProperty('conversationId');
+    expect(bodies[1]).toMatchObject({ conversationId: 'conversation-1' });
   });
 });

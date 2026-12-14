@@ -1,3 +1,4 @@
+import type { DraftTools } from './domain/ports/draft-tools';
 import type { MenuSource } from './domain/ports/menu-source';
 import type { ChatEngine, Clock, IdGenerator } from './domain/ports/system';
 import type { Repositories } from './domain/ports/repositories';
@@ -9,8 +10,9 @@ import { KitchenService } from './domain/services/kitchen-service';
 import { OrderDraftService, type DraftPolicy } from './domain/services/order-draft-service';
 import { PaymentService } from './domain/services/payment-service';
 import { RuleBasedChatEngine } from './chat/rule-based-chat-engine';
-import { McpMenuSource } from './infrastructure/mcp/mcp-menu-source';
+import { McpAssistantClient } from './infrastructure/mcp/mcp-assistant-client';
 import { createMemoryRepositories } from './infrastructure/memory';
+import { MemoryConversationStore } from './infrastructure/memory/conversation-store';
 import { cryptoIdGenerator, systemClock } from './infrastructure/system/system';
 import { createMcpServer } from './mcp/server';
 
@@ -31,8 +33,9 @@ export interface ContainerOptions {
   clock?: Clock;
   ids?: IdGenerator;
   chatEngine?: ChatEngine;
-  /** Menu lu par l'assistant ; par défaut, l'outil MCP « list_products ». */
+  /** Menu lu et commandes préparées par l'assistant ; par défaut, les outils MCP. */
   menuSource?: MenuSource;
+  draftTools?: DraftTools;
 }
 
 /**
@@ -58,10 +61,14 @@ export function createContainer(options: ContainerOptions): Container {
     ids,
     policy: { ttlMinutes: options.policy.ttlMinutes },
   });
-  const menu =
-    options.menuSource ??
-    new McpMenuSource(() =>
-      createMcpServer({ catalog, drafts }, (error) => console.error('erreur d’outil MCP', error)),
+  const tools = new McpAssistantClient(() =>
+    createMcpServer({ catalog, drafts }, (error) => console.error('erreur d’outil MCP', error)),
+  );
+  const assistant = () =>
+    new RuleBasedChatEngine(
+      options.menuSource ?? tools,
+      options.draftTools ?? tools,
+      new MemoryConversationStore(clock, ids),
     );
 
   return {
@@ -95,6 +102,6 @@ export function createContainer(options: ContainerOptions): Container {
         loginSessionTtlSeconds: options.policy.loginSessionTtlSeconds,
       },
     }),
-    chat: options.chatEngine ?? new RuleBasedChatEngine(menu),
+    chat: options.chatEngine ?? assistant(),
   };
 }

@@ -11,6 +11,7 @@ import {
   DRAFT_CODE_DIGITS,
   DRAFT_CODE_PREFIX,
   MAX_CHAT_MESSAGE_LENGTH,
+  MAX_CONVERSATION_ID_LENGTH,
   MAX_LINE_QUANTITY,
   MAX_LINES_PER_ORDER,
 } from './constants';
@@ -136,8 +137,15 @@ export const createLoginSessionSchema = z.object({ kioskId: z.string().min(1) })
 export const chatRequestSchema = z.object({
   message: z.string().trim().min(1).max(MAX_CHAT_MESSAGE_LENGTH),
   locale: localeSchema,
+  conversationId: z.string().min(1).max(MAX_CONVERSATION_ID_LENGTH).optional(),
+  /** Client sans panier : l'assistant tient la commande dans un brouillon. */
+  keepDraft: z.boolean().optional(),
 });
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
+
+/** Retrait proposé par l'assistant, contrôlé par le client avant affichage. */
+export const chatRemovalSchema = z.strictObject({ productIds: z.array(z.string().min(1)).min(1) });
+export type ChatRemovalDto = z.infer<typeof chatRemovalSchema>;
 
 export const catalogQuerySchema = z.object({
   locale: localeSchema.default('fr'),

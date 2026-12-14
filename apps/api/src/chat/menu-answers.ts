@@ -9,6 +9,7 @@ import {
   type OrderLineInput,
   type ProductAllergen,
   type ProductDto,
+  type ProductIndex,
 } from '@pastalavista/shared';
 import { CHAT_TEXTS } from './chat-texts';
 import type { Question } from './menu-words';
@@ -139,9 +140,7 @@ export function vegetarianAnswer(
 }
 
 /** Une assiette si des pâtes sont citées avec leur garniture ; sinon une ligne par produit. */
-export function calorieAnswer(named: ProductDto[], products: ProductDto[], locale: Locale): Answer {
-  const texts = CHAT_TEXTS[locale];
-  const index = indexProducts(products);
+export function dishEntries(named: ProductDto[], index: ProductIndex) {
   const pastas = named.filter((p) => p.kind === 'pasta');
   const addOns = named.filter((p) => ['sauce', 'topping', 'extra'].includes(p.kind));
   const plate = pastas.length === 1 ? [...pastas, ...addOns] : [];
@@ -149,7 +148,7 @@ export function calorieAnswer(named: ProductDto[], products: ProductDto[], local
     ...(plate.length ? [plate] : []),
     ...named.filter((p) => !plate.includes(p)).map((p) => [p]),
   ];
-  const entries = groups.map((group) => {
+  return groups.map((group) => {
     const [base, ...options] = group as [ProductDto, ...ProductDto[]];
     const line: OrderLineInput = {
       productId: base.id,
@@ -160,6 +159,11 @@ export function calorieAnswer(named: ProductDto[], products: ProductDto[], local
     const title = group.map((p) => p.name).join(', ');
     return { kind: base.kind, title, line, totals: computeTotals([line], index) };
   });
+}
+
+export function calorieAnswer(named: ProductDto[], products: ProductDto[], locale: Locale): Answer {
+  const texts = CHAT_TEXTS[locale];
+  const entries = dishEntries(named, indexProducts(products));
   return {
     text: entries
       .map(({ title, totals }) => fill(texts.caloriesOf, { title, kcal: String(totals.kcal) }))
