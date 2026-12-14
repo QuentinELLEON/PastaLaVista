@@ -5,6 +5,7 @@ import { THRESHOLDS } from '../adaptation/rules/thresholds.config';
 import { disabledPresenceSensor } from '../sensing/presence/PresenceSensor';
 import { authApi } from '../services/api';
 import { useSession } from '../state/SessionProvider';
+import { AiControls } from './AiControls';
 import { ComparisonControls } from './ComparisonControls';
 import { useDeviceOverride } from './DeviceOverride';
 import { DisplayRequestControls } from './DisplayRequestControls';
@@ -149,6 +150,7 @@ export default function DebugPanel() {
           ) : null}
           <DisplayRequestControls />
           <ComparisonControls />
+          <AiControls />
           <h2>Preuves</h2>
           <Evidence />
           <h2>État</h2>

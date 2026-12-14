@@ -17,7 +17,25 @@ export interface Signals {
   backAndForth: number;
   missedTaps: number;
   screenDwellMs: number;
+  /** Autres accrocs, lus par le modèle de difficulté (N1) ; le score à règles les ignore. */
+  stumbles: Stumbles;
 }
+
+export interface Stumbles {
+  repeatedTaps: number;
+  disabledTaps: number;
+  scrollReversals: number;
+  quickRemoves: number;
+  rejectedCodes: number;
+}
+
+export const NO_STUMBLES: Stumbles = {
+  repeatedTaps: 0,
+  disabledTaps: 0,
+  scrollReversals: 0,
+  quickRemoves: 0,
+  rejectedCodes: 0,
+};
 
 /**
  * Contexte d'usage normalisé : entrée du moteur d'adaptation. Il réunit les observations
@@ -32,6 +50,8 @@ export interface Context {
   customerOrderCount: number;
   signals: Signals;
   guidanceScore: number;
+  /** Score à la dernière frontière d'étape : ce que l'IHM générée a le droit de suivre. */
+  appliedScore?: number;
   guidanceMode: GuidanceMode;
   helpAnswer: HelpAnswer;
   helpRequested: boolean;
@@ -93,4 +113,5 @@ export const EMPTY_SIGNALS: Signals = {
   backAndForth: 0,
   missedTaps: 0,
   screenDwellMs: 0,
+  stumbles: NO_STUMBLES,
 };

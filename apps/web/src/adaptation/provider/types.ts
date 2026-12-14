@@ -9,10 +9,12 @@ import type {
 } from '@pastalavista/shared';
 import type { Party, PresenceSensor } from '../../sensing/presence/PresenceSensor';
 import type { DietaryFilters } from '../../shared/dietary';
+import type { EngineMode } from '../../shared/env';
 import type { ProductAffinity } from '../../shared/affinities';
 import type { CameraControls } from '../../usermodel/provider/usePartyPresence';
 import type { SignalCollector } from '../context/signalCollector';
 import type { Context } from '../context/types';
+import type { Explanation } from '../engine/engine';
 
 /** Ce que l'application sait du client et de son appareil : l'unique entrée du fournisseur. */
 export interface AdaptationInputs {
@@ -45,6 +47,10 @@ export interface AdaptationValue {
   config: UiConfig;
   context: Context;
   firedRuleIds: string[];
+  /** Solution active, et ce que la génération d'IHM a fait (solution avec IA seulement). */
+  engineMode: EngineMode;
+  setEngineMode: (mode: EngineMode) => void;
+  generation?: Explanation['generation'];
   /** Mode de guidage inféré en ce moment (peut précéder le mode appliqué jusqu'à la prochaine frontière d'étape). */
   inferred: Guidance;
   collector: SignalCollector;
