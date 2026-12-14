@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LOCALES, type Locale } from '@pastalavista/shared';
 import { ALLERGEN_WORDS } from '../src/chat/menu-words';
 import { createContainer } from '../src/composition-root';
-import { McpMenuSource } from '../src/infrastructure/mcp/mcp-menu-source';
+import { McpAssistantClient } from '../src/infrastructure/mcp/mcp-assistant-client';
 import { createMcpServer } from '../src/mcp/server';
 import { buildTestContext, LOGIN_TTL_SECONDS, TTL_MINUTES, type TestContext } from './support';
 
@@ -136,7 +136,7 @@ describe('Assistant : lecture du menu par MCP', () => {
   it('passe par l’outil « list_products », sur une seule connexion', async () => {
     const { container } = buildTestContext();
     const createServer = vi.fn(() => createMcpServer(container, () => undefined));
-    const source = new McpMenuSource(createServer);
+    const source = new McpAssistantClient(createServer);
     const products = await source.listProducts('fr');
     await source.listProducts('en');
     expect(createServer).toHaveBeenCalledTimes(1);
@@ -148,7 +148,7 @@ describe('Assistant : lecture du menu par MCP', () => {
   it('signale un échec de l’outil', async () => {
     const { container } = buildTestContext();
     container.catalog.listProducts = () => Promise.reject(new Error('panne'));
-    const source = new McpMenuSource(() => createMcpServer(container, () => undefined));
+    const source = new McpAssistantClient(() => createMcpServer(container, () => undefined));
     await expect(source.listProducts('fr')).rejects.toThrow('list_products');
   });
 });

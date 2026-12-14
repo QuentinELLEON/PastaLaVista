@@ -8,6 +8,7 @@ import type {
   PaymentMethod,
   Totals,
 } from './order';
+import type { ChatRemovalDto } from './schemas';
 
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
@@ -137,6 +138,8 @@ export const CHAT_INTENTS = [
   'diet',
   'calories',
   'payment',
+  'add-to-order',
+  'remove-from-order',
   'fallback',
 ] as const;
 export type ChatIntent = (typeof CHAT_INTENTS)[number];
@@ -144,6 +147,12 @@ export type ChatIntent = (typeof CHAT_INTENTS)[number];
 export interface ChatSuggestionDto {
   id: string;
   title: string;
+  lines: OrderLineInput[];
+  totals: Totals;
+}
+
+export interface ChatDraftDto {
+  code: string;
   lines: OrderLineInput[];
   totals: Totals;
 }
@@ -157,4 +166,10 @@ export interface ChatReplyDto {
   callStaff: boolean;
   /** Réglages d'écran proposés : l'assistant ne touche jamais l'écran lui-même. */
   settings?: ChatSettingsDto;
+  /** À renvoyer avec le message suivant pour qu'il soit compris (« la première »). */
+  conversationId?: string;
+  /** Retrait proposé : le client le confirme, sur son propre panier. */
+  remove?: ChatRemovalDto;
+  /** Commande tenue par l'assistant, seulement avec `keepDraft`. */
+  draft?: ChatDraftDto;
 }

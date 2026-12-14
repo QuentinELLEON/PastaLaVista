@@ -11,6 +11,7 @@ import {
   settingNames,
   type Adjustment,
 } from './chatAdjustment';
+import { ChatRemovalCard, type Removal } from './ChatRemovalCard';
 import { ChatSettingsCard } from './ChatSettingsCard';
 import { Icon } from './Icon';
 import { SuggestionCard } from './SuggestionCard';
@@ -21,6 +22,7 @@ interface Message {
   text: string;
   suggestions?: ChatSuggestionDto[];
   adjustment?: Adjustment;
+  removal?: Removal;
 }
 
 interface Props {
@@ -44,6 +46,8 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
   const [busy, setBusy] = useState(false);
   const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement>(null);
+  // Vit autant que les messages affichés : le serveur comprend alors « la première »
+  const conversationId = useRef<string>(undefined);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
@@ -59,6 +63,13 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
       text: reply.text,
       suggestions: reply.suggestions,
     };
+    if (reply.remove) {
+      const { productIds } = reply.remove;
+      const lines = state.cart.filter((line) => productIds.includes(line.productId));
+      return lines.length
+        ? { ...message, removal: { lineIds: lines.map(({ id }) => id), done: false } }
+        : { ...message, text: t('chat.removal.none') };
+    }
     if (!reply.settings) return message;
     const adjustment = pendingAdjustment(reply.settings, state);
     if (!adjustment) {
@@ -88,6 +99,13 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
     );
   }
 
+  function remove(id: number, lineIds: string[]) {
+    for (const lineId of lineIds) dispatch({ type: 'setLineQuantity', lineId, quantity: 0 });
+    setMessages((previous) =>
+      previous.map((m) => (m.id === id ? { ...m, removal: { lineIds, done: true } } : m)),
+    );
+  }
+
   async function send(event: FormEvent) {
     event.preventDefault();
     const text = draft.trim();
@@ -96,7 +114,8 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
     append({ from: 'me', text });
     setBusy(true);
     try {
-      const reply: ChatReplyDto = await chatApi.reply(text, state.language);
+      const reply = await chatApi.reply(text, state.language, conversationId.current);
+      conversationId.current = reply.conversationId ?? conversationId.current;
       append(botMessage(reply));
       if (reply.callStaff) onCallStaff();
     } catch {
@@ -115,7 +134,7 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
               lines.every((line) => !dietaryIssue(line, catalog.byId, state.dietaryFilters)),
             );
             const allExcluded = !!message.suggestions?.length && suggestions?.length === 0;
-            const { adjustment } = message;
+            const { adjustment, removal } = message;
             return (
               <div key={message.id} style={{ display: 'contents' }}>
                 <p className={`chat__bubble chat__bubble--${message.from}`}>
@@ -127,6 +146,12 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
                     onAccept={() => settle(message.id, adjustment, 'applied')}
                     onRefuse={() => settle(message.id, adjustment, 'refused')}
                     onCancel={() => settle(message.id, adjustment, 'cancelled')}
+                  />
+                ) : null}
+                {removal ? (
+                  <ChatRemovalCard
+                    removal={removal}
+                    onConfirm={(lineIds) => remove(message.id, lineIds)}
                   />
                 ) : null}
                 {suggestions?.map((suggestion) => (

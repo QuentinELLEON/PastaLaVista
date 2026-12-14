@@ -28,11 +28,11 @@ Ce document décrit l'architecture de l'application full-stack (borne + smartpho
 │   │   │   ├── config/          # Configuration typée (variables d'environnement)
 │   │   │   ├── domain/          # Entités, ports (interfaces), services : aucune dépendance de stockage
 │   │   │   │   ├── entities/
-│   │   │   │   ├── ports/       # Interfaces des dépôts, horloge, générateur d'identifiants, ChatEngine, MenuSource
+│   │   │   │   ├── ports/       # Interfaces des dépôts, horloge, identifiants, ChatEngine, MenuSource, DraftTools, ConversationStore
 │   │   │   │   └── services/    # Règles métier (brouillons, paiement, catalogue, auth mock, chat)
 │   │   │   ├── infrastructure/
 │   │   │   │   ├── memory/      # Dépôts en mémoire alimentés par les seeds
-│   │   │   │   ├── mcp/         # Client MCP interne : lecture du menu par l'assistant
+│   │   │   │   ├── mcp/         # Client MCP interne : menu et brouillons de l'assistant
 │   │   │   │   ├── seed/        # Données fictives (menu, clients, commandes)
 │   │   │   │   └── system/      # Horloge réelle, générateur d'identifiants
 │   │   │   ├── chat/            # Implémentation à règles de ChatEngine

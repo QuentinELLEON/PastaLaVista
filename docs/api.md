@@ -122,13 +122,16 @@ Le serveur recalcule les montants au paiement. Si un produit du brouillon a disp
 
 ## Chatbot
 
-`POST /chat` `{ message, locale }` → `{ intent, locale, text, suggestions, callStaff }`.
+`POST /chat` `{ message, locale, conversationId?, keepDraft? }` → `{ intent, locale, text, suggestions, callStaff, conversationId?, settings?, remove?, draft? }`.
 
-- `intent` : `greeting`, `recommend`, `show-menu`, `call-staff`, `adjust-display`, `allergens`, `diet`, `calories`, `payment`, `fallback`.
+- `intent` : `greeting`, `recommend`, `show-menu`, `call-staff`, `adjust-display`, `allergens`, `diet`, `calories`, `payment`, `add-to-order`, `remove-from-order`, `fallback`.
 - Reconnaît en français, anglais et russe : sucres lents, protéines, budget (« moins de 12 € »), menu, allergènes, sans gluten ou végétarien, calories d'un plat, paiement, appel d'un employé.
 - Salutation, paiement, appel d'un employé et réglages : réponse directe. Pour le reste, l'assistant lit le menu en appelant l'outil MCP `list_products` (client interne, même processus, sans réseau).
 - Allergènes : d'après le catalogue seulement. Une information incomplète est dite comme telle, et aucune réponse ne déclare un produit sans risque ; un employé est toujours proposé.
 - `suggestions[]` : `{ id, title, lines, totals: { totalCents, kcal, proteinG } }`, **toujours construites à partir du catalogue réel** (jamais de produit inventé).
+- **Conversation** : la réponse donne un `conversationId` aléatoire dès qu'il y a quelque chose à retenir ; le renvoyer permet « ajoute la première ». Le serveur garde en mémoire vive les dernières propositions et la référence du brouillon, **jamais les messages**, au plus 500 conversations, oubliées après 10 minutes sans message. Sans conversation valide, l'assistant demande une précision.
+- **Commandes** (« ajoute la première », « enlève la boisson ») : par défaut, le panier du client reste la référence. L'ajout revient dans `suggestions`, le retrait dans `remove: { productIds }` ; le client confirme.
+- **`keepDraft: true`** (client sans panier) : l'assistant tient la commande dans un brouillon, par les outils `create_order_draft`, `get_order_draft` et `update_order_draft`, et renvoie `draft: { code, lines, totals }`. Un brouillon déjà passé à la borne n'est plus modifié.
 - Implémentation à règles derrière l'interface `ChatEngine` : un modèle de langage contraint par le catalogue pourra la remplacer.
 
 Exemple : « beaucoup de sucres lents et de protéines » → Complètes XL, Bolognaise, Poulet grillé × 2 : 17,00 €, 1 300 kcal, 104 g.
