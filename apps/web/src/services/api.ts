@@ -2,6 +2,7 @@ import {
   DRAFT_TOKEN_HEADER,
   KIOSK_LOGIN_SESSION_HEADER,
   type CategoryDto,
+  chatSettingsSchema,
   type ChatReplyDto,
   type CreateDraftRequest,
   type CreateKioskLoginSessionResponse,
@@ -105,7 +106,13 @@ export const orderApi = {
 
 export const chatApi = {
   reply: (message: string, locale: Locale) =>
-    request<ChatReplyDto>('/chat', { method: 'POST', body: { message, locale } }),
+    request<ChatReplyDto>('/chat', { method: 'POST', body: { message, locale } }).then(
+      ({ settings, ...reply }): ChatReplyDto => {
+        // Frontière : des réglages mal formés, ou avec un champ inconnu, sont ignorés en entier
+        const parsed = chatSettingsSchema.safeParse(settings);
+        return parsed.success ? { ...reply, settings: parsed.data } : reply;
+      },
+    ),
 };
 
 export const favoriteApi = {

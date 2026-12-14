@@ -2,12 +2,14 @@ import type {
   ChatIntent,
   ChatReplyDto,
   ChatRequest,
+  ChatSettingsDto,
   ChatSuggestionDto,
 } from '@pastalavista/shared';
 import type { ChatEngine } from '../domain/ports/system';
 import type { CatalogService } from '../domain/services/catalog-service';
 import { CHAT_TEXTS, KEYWORDS } from './chat-texts';
 import { buildCandidates, compareByNeed, type Candidate } from './plate-candidates';
+import { detectSettings } from './setting-detector';
 
 const CENTS_PER_EURO = 100;
 const DEFAULT_BUDGET_CENTS = 1000;
@@ -45,10 +47,11 @@ function hasNeed(needs: Needs): boolean {
   return needs.slowCarbs || needs.protein || needs.budgetCents !== null;
 }
 
-function detectIntent(text: string, needs: Needs): ChatIntent {
+function detectIntent(text: string, needs: Needs, settings?: ChatSettingsDto): ChatIntent {
   if (includesAny(text, KEYWORDS.callStaff)) return 'call-staff';
   if (hasNeed(needs)) return 'recommend';
   if (includesAny(text, KEYWORDS.menu)) return 'show-menu';
+  if (settings) return 'adjust-display';
   if (includesAny(`${text} `, KEYWORDS.greeting)) return 'greeting';
   return 'fallback';
 }
@@ -71,17 +74,24 @@ export class RuleBasedChatEngine implements ChatEngine {
 
   async reply(request: ChatRequest): Promise<ChatReplyDto> {
     const texts = CHAT_TEXTS[request.locale];
-    const text = request.message.toLowerCase();
+    // Les passages sur l'affichage sont retirés avant de chercher un besoin
+    const { settings, remainder: text } = detectSettings(request.message);
     const needs = detectNeeds(text);
-    const intent = detectIntent(text, needs);
+    const intent = detectIntent(text, needs, settings);
     const base = {
       locale: request.locale,
       intent,
       callStaff: intent === 'call-staff',
       suggestions: [],
+      ...(settings ? { settings } : {}),
     };
 
     switch (intent) {
+      case 'adjust-display':
+        return {
+          ...base,
+          text: settings?.origin === 'inferred' ? texts.proposeDisplay : texts.adjustDisplay,
+        };
       case 'call-staff':
         return { ...base, text: texts.callStaff };
       case 'greeting':

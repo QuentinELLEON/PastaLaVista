@@ -1,3 +1,4 @@
+import type { ChatSettingsDto } from './displaySettings';
 import type { Locale } from './locale';
 import type {
   OrderLine,
@@ -131,6 +132,7 @@ export const CHAT_INTENTS = [
   'recommend',
   'show-menu',
   'call-staff',
+  'adjust-display',
   'fallback',
 ] as const;
 export type ChatIntent = (typeof CHAT_INTENTS)[number];
@@ -149,4 +151,6 @@ export interface ChatReplyDto {
   suggestions: ChatSuggestionDto[];
   /** Le client demande un humain : l'UI affiche l'appel d'un employé. */
   callStaff: boolean;
+  /** Réglages d'écran proposés : l'assistant ne touche jamais l'écran lui-même. */
+  settings?: ChatSettingsDto;
 }
