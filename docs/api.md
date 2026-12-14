@@ -64,6 +64,33 @@ L'assistant est aussi exposé par un sous-ensemble d'[ACP](https://github.com/i-
 - **Limites de conformité** : mode `sync` seulement (`async` et `stream` sont refusés), pas de `/ping`, ni de reprise, d'annulation, d'événements ou de sessions distribuées (`session`) ; seul le dernier message `user` est lu, en `text/plain` sur place. ACP est archivé au profit d'A2A, qui n'est pas pris en charge.
 - **Pas d'authentification** : usage local seulement, comme le reste de l'API.
 
+## Scénario de démonstration MCP et ACP
+
+Le même scénario est vérifié automatiquement par `apps/api/test/scenario-mcp-acp.test.ts`. Lancer `npm run dev`, puis :
+
+1. **Conversation et adaptation** (smartphone, <http://localhost:5173/m/chat>) : « Écrivez plus gros, thème sombre et plus de contraste » (appliqué, annulable), « Beaucoup de protéines », « Ajoute la première » puis toucher « Ajouter à la commande », « Ajoute une eau » puis confirmer, « Enlève la boisson » puis « Retirer ».
+2. **Agent MCP** (PowerShell) : créer une commande et lire son code.
+
+```powershell
+$api = 'http://127.0.0.1:3001'
+$call = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"create_order_draft","arguments":{"mode":"dine-in","locale":"fr","lines":[{"productId":"pasta-penne","quantity":1,"extraXl":false,"options":[{"productId":"sauce-bolognaise","quantity":1}]}]}}}'
+$reply = Invoke-RestMethod "$api/mcp" -Method Post -ContentType 'application/json' -Headers @{ Accept = 'application/json, text/event-stream' } -Body $call
+(($reply -split 'data: ')[1] | ConvertFrom-Json).result.structuredContent.draft.code
+```
+
+3. **Borne** (<http://localhost:5173/kiosk>) : « Terminer ma commande du téléphone », saisir le code, payer (simulé). La commande n'arrive en cuisine qu'à ce moment (`GET /api/v1/kitchen/tickets`).
+4. **Agent ACP** (même fenêtre PowerShell) : la conversation garde le fil et rend un second code, à reprendre à la borne.
+
+```powershell
+$session = [guid]::NewGuid().ToString()
+function Send-Acp($text) {
+  $body = @{ agent_name = 'pastalavista-assistant'; session_id = $session; input = @(@{ role = 'user'; parts = @(@{ content_type = 'text/plain'; content = $text }) }) } | ConvertTo-Json -Depth 6
+  (Invoke-RestMethod "$api/acp/runs" -Method Post -ContentType 'application/json; charset=utf-8' -Body $body).output[0].parts.content
+}
+Send-Acp 'Beaucoup de protéines'
+Send-Acp 'Ajoute la première'
+```
+
 ## Santé
 
 `GET /health` → `{ "status": "ok", "time": "..." }`
