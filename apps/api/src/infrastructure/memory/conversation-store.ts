@@ -34,9 +34,10 @@ export class MemoryConversationStore implements ConversationStore {
     return Promise.resolve(entry ? structuredClone(entry.conversation) : null);
   }
 
-  save(id: string | undefined, conversation: Conversation): Promise<string> {
+  save(id: string | undefined, conversation: Conversation, adopt = false): Promise<string> {
     this.purge();
-    const key = id !== undefined && this.entries.has(id) ? id : this.ids.newToken();
+    const known = id !== undefined && (adopt || this.entries.has(id));
+    const key = known ? id : this.ids.newToken();
     this.entries.delete(key);
     this.entries.set(key, {
       conversation: structuredClone(conversation),

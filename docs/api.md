@@ -39,6 +39,31 @@ API REST JSON, préfixe **`/api/v1`**. Par défaut : `http://localhost:3001`. CO
 - Une erreur métier revient comme erreur d'outil (`{ "error": { "code", "message" } }`, codes du tableau ci-dessus), sans détail interne.
 - **Pas d'authentification** : la route n'accepte que les en-têtes `Host` et `Origin` de la machine locale, et l'API écoute sur `127.0.0.1` par défaut. Ne pas l'exposer sur un réseau en l'état.
 
+## Agent ACP
+
+L'assistant est aussi exposé par un sous-ensemble d'[ACP](https://github.com/i-am-bee/acp) (Agent Communication Protocol), sous le préfixe **`/acp`** (choix du projet, hors `/api/v1`).
+
+| Route | Réponse |
+|---|---|
+| `GET /acp/agents?limit=&offset=` | `{ agents: [manifeste] }` : un seul agent, `pastalavista-assistant` |
+| `GET /acp/agents/{name}` | Son manifeste |
+| `POST /acp/runs` | Une exécution terminée : `{ agent_name, session_id, run_id, status: "completed", output, created_at, finished_at }` |
+
+```json
+{
+  "agent_name": "pastalavista-assistant",
+  "session_id": "<UUID facultatif>",
+  "input": [{ "role": "user", "parts": [{ "content_type": "text/plain", "content": "Ajoute une eau" }] }]
+}
+```
+
+- **Langue** : en-tête `Accept-Language` (`fr`, `en` ou `ru` ; français à défaut). ACP n'a pas de champ prévu pour cela.
+- **Sortie** : une partie `text/plain` et, au besoin, une partie `application/json` : `{ intent, suggestions, settings?, draft?, callStaff? }`. Les réglages sont seulement proposés : un client ACP ne change l'écran d'aucune borne ni d'aucun téléphone.
+- **`session_id`** : reprend la mémoire de conversation décrite plus bas (10 minutes, en mémoire vive). Sans lui, le serveur en crée un. Comme le protocole laisse le client le choisir, il doit être un UUID aléatoire : qui le connaît peut poursuivre la conversation. La commande est tenue dans un brouillon (`keepDraft`).
+- **Erreurs** (format ACP) : `{ code, message, data? }`, `code` valant `invalid_input`, `not_found` ou `server_error`.
+- **Limites de conformité** : mode `sync` seulement (`async` et `stream` sont refusés), pas de `/ping`, ni de reprise, d'annulation, d'événements ou de sessions distribuées (`session`) ; seul le dernier message `user` est lu, en `text/plain` sur place. ACP est archivé au profit d'A2A, qui n'est pas pris en charge.
+- **Pas d'authentification** : usage local seulement, comme le reste de l'API.
+
 ## Santé
 
 `GET /health` → `{ "status": "ok", "time": "..." }`

@@ -10,6 +10,9 @@ export interface Conversation {
 export interface ConversationStore {
   /** La conversation si elle est encore valide. */
   get(id: string): Promise<Conversation | null>;
-  /** Enregistre et renvoie l'identifiant ; un identifiant inconnu ou expiré n'est jamais repris. */
-  save(id: string | undefined, conversation: Conversation): Promise<string>;
+  /**
+   * Enregistre et renvoie l'identifiant. Un identifiant inconnu ou expiré n'est repris que si
+   * `adopt` le demande : sinon le serveur en tire un nouveau.
+   */
+  save(id: string | undefined, conversation: Conversation, adopt?: boolean): Promise<string>;
 }

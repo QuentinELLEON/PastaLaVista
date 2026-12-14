@@ -3,6 +3,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { DRAFT_TOKEN_HEADER, KIOSK_LOGIN_SESSION_HEADER } from '@pastalavista/shared';
 import type { Container } from '../composition-root';
 import { handleError, handleNotFound } from './errors';
+import { ACP_PREFIX, acpRoutes } from './routes/acp-routes';
 import { authRoutes } from './routes/auth-routes';
 import { catalogRoutes } from './routes/catalog-routes';
 import { favoriteRoutes } from './routes/favorite-routes';
@@ -66,5 +67,6 @@ export async function buildApp(
   );
   // Hors du préfixe REST : protocole et versions gérés par MCP
   mcpRoutes(app, container);
+  await app.register(async (acp) => acpRoutes(acp, container), { prefix: ACP_PREFIX });
   return app;
 }

@@ -2,6 +2,7 @@ import type { DraftTools } from './domain/ports/draft-tools';
 import type { MenuSource } from './domain/ports/menu-source';
 import type { ChatEngine, Clock, IdGenerator } from './domain/ports/system';
 import type { Repositories } from './domain/ports/repositories';
+import { AcpAgent } from './acp/acp-agent';
 import { AuthService, type AuthPolicy } from './domain/services/auth-service';
 import { CatalogService } from './domain/services/catalog-service';
 import { DraftLifecycle } from './domain/services/draft-lifecycle';
@@ -24,6 +25,8 @@ export interface Container {
   auth: AuthService;
   favorites: FavoriteService;
   chat: ChatEngine;
+  /** Le même assistant, vu par le protocole ACP. */
+  acp: AcpAgent;
 }
 
 export interface ContainerOptions {
@@ -71,7 +74,11 @@ export function createContainer(options: ContainerOptions): Container {
       new MemoryConversationStore(clock, ids),
     );
 
+  const chat = options.chatEngine ?? assistant();
+
   return {
+    chat,
+    acp: new AcpAgent(chat, clock, ids),
     catalog,
     favorites: new FavoriteService(repositories.favorites, catalog, ids),
     drafts,
@@ -102,6 +109,5 @@ export function createContainer(options: ContainerOptions): Container {
         loginSessionTtlSeconds: options.policy.loginSessionTtlSeconds,
       },
     }),
-    chat: options.chatEngine ?? assistant(),
   };
 }
