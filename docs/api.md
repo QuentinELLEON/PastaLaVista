@@ -30,7 +30,7 @@ API REST JSON, préfixe **`/api/v1`**. Par défaut : `http://localhost:3001`. CO
 
 | Outil | Entrée | Réponse |
 |---|---|---|
-| `list_products` | `{ locale }` | `{ products }` : `id, kind, name, description, priceCents, kcal, proteinG, allergenStatus, allergens, dietTags, compositionItems` |
+| `list_products` | `{ locale }` | `{ products }` : mêmes champs que `GET /catalog/products`, avec les kcal et protéines des compositions et formules calculées |
 | `create_order_draft` | `{ mode, locale, lines }` | `{ draft, token }` ; `draft.code` (`PL-xxxx`) se présente à la borne |
 | `get_order_draft` | `{ id, token }` | `{ draft }` |
 | `update_order_draft` | `{ id, token, mode, locale, lines }` | `{ draft }` |
@@ -124,8 +124,10 @@ Le serveur recalcule les montants au paiement. Si un produit du brouillon a disp
 
 `POST /chat` `{ message, locale }` → `{ intent, locale, text, suggestions, callStaff }`.
 
-- `intent` : `greeting`, `recommend`, `show-menu`, `call-staff`, `fallback`.
-- Reconnaît en français, anglais et russe : sucres lents, protéines, budget (« moins de 12 € »), menu, appel d'un employé.
+- `intent` : `greeting`, `recommend`, `show-menu`, `call-staff`, `adjust-display`, `allergens`, `diet`, `calories`, `payment`, `fallback`.
+- Reconnaît en français, anglais et russe : sucres lents, protéines, budget (« moins de 12 € »), menu, allergènes, sans gluten ou végétarien, calories d'un plat, paiement, appel d'un employé.
+- Salutation, paiement, appel d'un employé et réglages : réponse directe. Pour le reste, l'assistant lit le menu en appelant l'outil MCP `list_products` (client interne, même processus, sans réseau).
+- Allergènes : d'après le catalogue seulement. Une information incomplète est dite comme telle, et aucune réponse ne déclare un produit sans risque ; un employé est toujours proposé.
 - `suggestions[]` : `{ id, title, lines, totals: { totalCents, kcal, proteinG } }`, **toujours construites à partir du catalogue réel** (jamais de produit inventé).
 - Implémentation à règles derrière l'interface `ChatEngine` : un modèle de langage contraint par le catalogue pourra la remplacer.
 

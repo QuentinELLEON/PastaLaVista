@@ -23,25 +23,23 @@ const draftContent = {
 };
 const draftAccess = { id: z.string().min(1), token: z.string().min(1) };
 
-/** Le menu tel qu'un agent en a besoin : prix et nutrition calculés, compositions comprises. */
-function describeProducts(products: ProductDto[]) {
+/** Les produits du catalogue, avec la nutrition des compositions et formules calculée. */
+function describeProducts(products: ProductDto[]): ProductDto[] {
   const index = indexProducts(products);
   return products.map((product) => {
-    const { totalCents, kcal, proteinG } = computeTotals(
+    const { kcal, proteinG } = computeTotals(
       [{ productId: product.id, quantity: 1, extraXl: false, options: [] }],
       index,
     );
-    const { id, kind, name, description, allergenStatus, allergens, dietTags } = product;
-    return {
-      ...{ id, kind, name, description, priceCents: totalCents, kcal, proteinG },
-      ...{ allergenStatus, allergens, dietTags, compositionItems: product.compositionItems },
-    };
+    return { ...product, kcal, proteinG };
   });
 }
 
+export type McpServices = Pick<Container, 'catalog' | 'drafts'>;
+
 /** Outils MCP au-dessus des services du domaine. Le paiement n'est volontairement pas exposé. */
 export function createMcpServer(
-  container: Container,
+  container: McpServices,
   onUnexpected: (error: unknown) => void,
 ): McpServer {
   const server = new McpServer(MCP_SERVER_INFO);

@@ -13,6 +13,7 @@
 }
 .chat__bubble--bot {
   align-self: flex-start;
+  white-space: pre-line;
   background: var(--surface);
   border: 2px solid var(--line);
 }

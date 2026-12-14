@@ -133,6 +133,10 @@ export const CHAT_INTENTS = [
   'show-menu',
   'call-staff',
   'adjust-display',
+  'allergens',
+  'diet',
+  'calories',
+  'payment',
   'fallback',
 ] as const;
 export type ChatIntent = (typeof CHAT_INTENTS)[number];

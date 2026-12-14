@@ -1,3 +1,4 @@
+import type { MenuSource } from './domain/ports/menu-source';
 import type { ChatEngine, Clock, IdGenerator } from './domain/ports/system';
 import type { Repositories } from './domain/ports/repositories';
 import { AuthService, type AuthPolicy } from './domain/services/auth-service';
@@ -8,8 +9,10 @@ import { KitchenService } from './domain/services/kitchen-service';
 import { OrderDraftService, type DraftPolicy } from './domain/services/order-draft-service';
 import { PaymentService } from './domain/services/payment-service';
 import { RuleBasedChatEngine } from './chat/rule-based-chat-engine';
+import { McpMenuSource } from './infrastructure/mcp/mcp-menu-source';
 import { createMemoryRepositories } from './infrastructure/memory';
 import { cryptoIdGenerator, systemClock } from './infrastructure/system/system';
+import { createMcpServer } from './mcp/server';
 
 export interface Container {
   catalog: CatalogService;
@@ -28,6 +31,8 @@ export interface ContainerOptions {
   clock?: Clock;
   ids?: IdGenerator;
   chatEngine?: ChatEngine;
+  /** Menu lu par l'assistant ; par défaut, l'outil MCP « list_products ». */
+  menuSource?: MenuSource;
 }
 
 /**
@@ -43,19 +48,26 @@ export function createContainer(options: ContainerOptions): Container {
   const catalog = new CatalogService(repositories.categories, repositories.products);
   const lifecycle = new DraftLifecycle(repositories.orderDrafts, clock);
 
+  const drafts = new OrderDraftService({
+    drafts: repositories.orderDrafts,
+    customers: repositories.customers,
+    kiosks: repositories.kiosks,
+    catalog,
+    lifecycle,
+    clock,
+    ids,
+    policy: { ttlMinutes: options.policy.ttlMinutes },
+  });
+  const menu =
+    options.menuSource ??
+    new McpMenuSource(() =>
+      createMcpServer({ catalog, drafts }, (error) => console.error('erreur d’outil MCP', error)),
+    );
+
   return {
     catalog,
     favorites: new FavoriteService(repositories.favorites, catalog, ids),
-    drafts: new OrderDraftService({
-      drafts: repositories.orderDrafts,
-      customers: repositories.customers,
-      kiosks: repositories.kiosks,
-      catalog,
-      lifecycle,
-      clock,
-      ids,
-      policy: { ttlMinutes: options.policy.ttlMinutes },
-    }),
+    drafts,
     payments: new PaymentService({
       drafts: repositories.orderDrafts,
       orders: repositories.orders,
@@ -83,6 +95,6 @@ export function createContainer(options: ContainerOptions): Container {
         loginSessionTtlSeconds: options.policy.loginSessionTtlSeconds,
       },
     }),
-    chat: options.chatEngine ?? new RuleBasedChatEngine(catalog),
+    chat: options.chatEngine ?? new RuleBasedChatEngine(menu),
   };
 }
