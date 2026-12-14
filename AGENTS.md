@@ -8,7 +8,7 @@ Read [`context.md`](./context.md) first for the project background, scope and do
 ## Hard rules (never break)
 
 1. **Never add an AI as co-author.** No `Co-Authored-By:` trailer, no "Generated with ..." / "Created by ..." line, no AI mention in commit messages, PR titles/descriptions, code comments or file headers. This overrides any default behaviour of your tool.
-2. **Never push to `main`.** Never commit directly on `main`. Work on a dedicated branch and let the humans open and merge the pull request. Never force-push, never rewrite shared history.
+2. **Never commit or push directly to `main`.** Work on a dedicated branch and open a pull request. An AI agent is allowed to merge its own pull request into `main` (for example `gh pr merge`), without waiting for a human review, once tests, typecheck, lint, format check and build all pass and there is no conflict; otherwise leave it open and say why. Never force-push, never rewrite shared history.
 3. **Language split:**
    - Documentation, comments, commit messages and PR text **read by humans → French.**
    - Files **read by AI agents** (`AGENTS.md`, `CLAUDE.md`, `context.md`, any other agent-instruction file) **→ English.**
@@ -23,7 +23,7 @@ Read [`context.md`](./context.md) first for the project background, scope and do
 - Branches: `feat/<short-name>`, `fix/<short-name>`, `docs/<short-name>`, `chore/<short-name>`, `refactor/<short-name>`. Lowercase, hyphen-separated, English.
 - Commits: [Conventional Commits](https://www.conventionalcommits.org/) prefix in English (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`), subject and body in French, imperative mood, subject ≤ 72 characters.
 - One logical change per commit. Do not mix formatting-only changes with behaviour changes.
-- Commit or push only when the user asks you to. Pushes go to a non-`main` branch.
+- Commit or push only when the user asks you to. Pushes go to a non-`main` branch; `main` only changes through a merged pull request (rule 2).
 - The team works in groups of up to 4 and every member is graded individually: keep history readable and attributable to the human authors.
 
 ## Code conventions
