@@ -2,7 +2,7 @@ import type { ChatReplyDto, ChatRequest, ChatSuggestionDto } from '@pastalavista
 import type { Conversation, ConversationStore } from '../domain/ports/conversation-store';
 import type { DraftTools } from '../domain/ports/draft-tools';
 import type { MenuSource } from '../domain/ports/menu-source';
-import type { ChatEngine } from '../domain/ports/system';
+import type { ChatEngine, ChatOptions } from '../domain/ports/system';
 import { CHAT_TEXTS } from './chat-texts';
 import { COMMAND_WORDS, type Command } from './command-words';
 import { detectDiets, detectIntent, detectNeeds, type Needs } from './intent';
@@ -51,7 +51,7 @@ export class RuleBasedChatEngine implements ChatEngine {
     this.orders = new OrderCommands(menu, drafts);
   }
 
-  async reply(request: ChatRequest): Promise<ChatReplyDto> {
+  async reply(request: ChatRequest, options: ChatOptions = {}): Promise<ChatReplyDto> {
     const id = request.conversationId;
     const conversation = id ? await this.conversations.get(id) : null;
     // Les passages sur l'affichage sont retirés avant de chercher un besoin
@@ -72,24 +72,36 @@ export class RuleBasedChatEngine implements ChatEngine {
         ...outcome.reply,
       };
     }
-    return this.remember(reply as ChatReplyDto, id, conversation, outcome);
+    return this.remember(reply as ChatReplyDto, { id, previous: conversation, outcome, options });
   }
 
   /** Retient les propositions et le brouillon, et rend l'identifiant de la conversation. */
   private async remember(
     reply: ChatReplyDto,
-    id: string | undefined,
-    previous: Conversation | null,
-    outcome: OrderOutcome | null,
+    {
+      id,
+      previous,
+      outcome,
+      options,
+    }: {
+      id: string | undefined;
+      previous: Conversation | null;
+      outcome: OrderOutcome | null;
+      options: ChatOptions;
+    },
   ): Promise<ChatReplyDto> {
     // Une commande ne remplace pas les propositions : « la deuxième » doit rester la même
     const proposed = !outcome && reply.suggestions.length > 0;
     const draft = outcome?.draft === undefined ? previous?.draft : (outcome.draft ?? undefined);
     if (!proposed && !draft && !previous) return reply;
-    const conversationId = await this.conversations.save(id, {
-      suggestions: proposed ? reply.suggestions : (previous?.suggestions ?? []),
-      ...(draft ? { draft } : {}),
-    });
+    const conversationId = await this.conversations.save(
+      id,
+      {
+        suggestions: proposed ? reply.suggestions : (previous?.suggestions ?? []),
+        ...(draft ? { draft } : {}),
+      },
+      options.adoptConversationId,
+    );
     return { ...reply, conversationId };
   }
 

@@ -37,6 +37,7 @@ Ce document décrit l'architecture de l'application full-stack (borne + smartpho
 │   │   │   │   └── system/      # Horloge réelle, générateur d'identifiants
 │   │   │   ├── chat/            # Implémentation à règles de ChatEngine
 │   │   │   ├── mcp/             # Serveur MCP : outils au-dessus des services
+│   │   │   ├── acp/             # L'assistant exposé comme agent ACP
 │   │   │   ├── http/            # Routes, erreurs, journalisation (couche présentation)
 │   │   │   └── composition-root.ts   # SEUL fichier qui choisit les implémentations
 │   │   └── test/                # Tests de services, contrats de dépôts, intégration HTTP
@@ -90,6 +91,7 @@ Toutes les réponses sont du JSON. Les erreurs ont toutes la forme `{ "error": {
 | Cuisine | `GET /kitchen/tickets` |
 | Chatbot | `POST /chat` |
 | Agents (MCP) | `POST /mcp`, hors préfixe (voir [api.md](api.md#serveur-mcp)) |
+| Agents (ACP) | `GET /acp/agents`, `GET /acp/agents/{name}`, `POST /acp/runs` (voir [api.md](api.md#agent-acp)) |
 
 ### Cycle de vie d'un brouillon
 
