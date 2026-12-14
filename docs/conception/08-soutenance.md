@@ -1,6 +1,6 @@
 # 08 — Avant / après et soutenance
 
-[← Sommaire](README.md)
+[← Sommaire](README.md) · Supports de l'oral : [docs/soutenance/](../soutenance/README.md)
 
 ## 1. Le message
 
@@ -37,7 +37,7 @@ flowchart TD
 
 ## 3. Avant / après
 
-« Avant » est toujours l'IHM standard. La colonne « Montrable » dit ce que le code permet au 02/12/2026. Le panneau de développement joue ces comparaisons.
+« Avant » est toujours l'IHM standard. La colonne « Montrable » dit ce que le code permet au 14/12/2026. Les appuis sont **comptés** dans le prototype ce jour-là ; les temps KLM sont des **estimations** (hypothèses). Le panneau de développement joue ces comparaisons.
 
 ### 3.1 Standard et connecté
 
@@ -47,10 +47,10 @@ flowchart TD
 | Accueil | Accroche, mode de consommation | « Bonjour Jérémy », habituelle, favoris |
 | Paiement | Choix du moyen | Carte enregistrée par défaut |
 | Suggestions (A20) | Populaires, boisson après un plat | Ses plats « Déjà commandé » en tête ; « Comme d'habitude ? » propose son parmesan |
-| KLM, même plat | 13 appuis, 26,35 s | 2 appuis et 1 scan, 5,30 s |
+| Même plat : appuis (mesure), temps KLM (hypothèse) | 11 appuis, 22,40 s | 2 appuis et 1 scan, 5,30 s |
 | Montrable | Oui | Oui |
 
-KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypothèses](03-detection.md#4-klm--une-référence-de-temps)).
+KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypothèses](03-detection.md#4-klm--une-référence-de-temps)). Depuis le nouvel écran d'attente, choisir le français et « Continuer » ne sont plus des appuis : le tableau de 03, écrit avant, compte encore 13 appuis et 26,35 s.
 
 ### 3.2 Standard et pressé
 
@@ -105,72 +105,46 @@ KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypoth
 | Offre | Habituelle | Duo à −10 % |
 | Suggestions (A20) | Populaires, une boisson | De quoi varier, une boisson pour chacun |
 | Formulation | — | Neutre, ignorable |
-| Montrable | Oui | Oui (bouton ou simulateur ; webcam non essayée en réel) |
+| Montrable | Oui | Oui (deux plats au panier ou simulateur ; webcam non essayée en réel) |
 
 ### 3.7 Borne seule et smartphone vers borne
 
 | | Borne seule | Préparée sur smartphone |
 |---|---|---|
 | Besoin | Commander sur place | Préparer avant d'arriver |
-| À la borne | 13 appuis | 1 appui et 1 scan |
+| À la borne | 11 appuis (mesure) | 2 appuis et 1 scan (mesure) |
 | Montrable | Oui | Oui (scan simulé) |
 
 ```mermaid
 flowchart LR
     subgraph Avant["Avant : invité, borne seule"]
-        a1["Langue"] --> a2["Mode"] --> a3["Menu"] --> a4["Composer<br/>4 étapes"] --> a5["Menu"] --> a6["Payer"]
+        a2["Sur place"] --> a3["Menu"] --> a4["Composer<br/>4 étapes"] --> a5["Menu"] --> a6["Payer"]
     end
     subgraph Apres["Après : commande préparée"]
-        b1["Scan"] --> b2["Payer"]
+        b0["Terminer ma commande"] --> b1["Scan"] --> b2["Payer"]
     end
 ```
 
+### 3.8 Affichage standard et réglé par la conversation
+
+| | Standard | Demandé |
+|---|---|---|
+| Besoin | Commander | Lire et toucher sans chercher un réglage |
+| Déclencheur | — | Phrase écrite à l'assistant du smartphone |
+| Écran | Thème clair, taille normale | Contraste, texte agrandi, thème sombre, avec « Annuler » |
+| Montrable | Oui | Oui (smartphone ; à la borne, par le panneau « Dev ») |
+
 ## 4. Plan de l'oral
 
-Répartition indicative : à ajuster à la durée imposée. Chaque membre présente une partie (note individuelle).
-
-| Temps | Partie | Support |
-|---|---|---|
-| 1 | Problème et enjeux du fast-food | Sujet |
-| 2 | Deux personas, opposés | [01](01-contexte.md) |
-| 3 | Nos dimensions : « connecté n'est pas pressé » | Schéma de la section 2 |
-| 4 | IHM standard : elle suffit à tous | Démonstration |
-| 5 | Adaptations : avant / après, une par besoin | Section 3 |
-| 6 | Détection : signaux, délais, KLM et ses limites | [03](03-detection.md) |
-| 7 | Smartphone vers borne | [04](04-parcours.md) |
-| 8 | Éthique : ce qu'on refuse de déduire | [03](03-detection.md), [06](06-camera-vie-privee.md) |
-| 9 | Architecture et étape 2 avec IA | [07](07-architecture.md) |
-| 10 | Limites et suite | [09](09-reste-a-faire.md) |
+Le déroulé, la répartition proposée et les critères du cours sont dans les [supports](../soutenance/README.md#déroulé-proposé).
 
 ## 5. Démonstration
 
-Scénario réalisable **avec le code actuel**, à répéter avant l'oral.
-
-1. **Standard** : choisir le français et commander librement.
-2. **Jérémy** : forcer le persona dans le panneau « Dev », ou simuler le scan sur l'accueil ; montrer « Votre habituelle » et « Mes favoris ».
-3. **Aide « ? »** : poser « Où puis-je payer par carte ? », puis revenir à la commande.
-4. **Alexovitch** : forcer le persona dans « Dev » (il passe en russe et simule des difficultés), choisir « Русский » et continuer, puis **accepter l'aide** proposée pour montrer le mode guidé.
-5. **Relais** : préparer sur `/m`, obtenir le code, terminer à la borne.
-6. **Conclusion** : ouvrir la liste des règles déclenchées dans le panneau « Dev ».
-
-Prévoir une vidéo de secours. Ne présenter comme fonctionnel que ce qui est marqué « Montrable ».
+Le [scénario pas à pas](../soutenance/demonstration.md), rejoué le 14/12/2026, reste à répéter en équipe et à filmer (vidéo de secours).
 
 ## 6. Questions probables
 
-| Question | Réponse courte |
-|---|---|
-| Pourquoi ces deux personas ? | Ils s'opposent sur presque tous les critères |
-| Et si la détection se trompe ? | L'aide est proposée, refusable et réversible ; l'état est conservé |
-| Combien de temps pour reconnaître un client lent ? | Au moins 4 actions lentes ; nous exigeons en plus un retour ou un tap raté (2 en français, 1 hors français, avec le bonus D5), pour ne pas classer un simple lecteur |
-| Et un client lent qui ne se trompe pas ? | Pas d'offre automatique, c'est un choix ; le bouton « ? » reste disponible |
-| Comment savez-vous qu'il est pressé ? | Sa vitesse nous le fait **demander** ; lui seul décide |
-| Vous déduisez qu'il est végétarien ? | Une tendance de session qui oriente les suggestions, sans rien masquer ni enregistrer ; jamais le halal ou les allergies |
-| D'où viennent les seuils ? | Ce sont des hypothèses, réglables, à calibrer |
-| Que valent les temps KLM ? | Ils comparent des parcours pour un expert ; ils ne remplacent pas des tests |
-| Respect du RGPD ? | Session uniquement, rien de sensible déduit, caméra facultative et annoncée |
-| Pourquoi pas la reconnaissance du visage ? | Risque légal et éthique, utilité faible, alternative plus simple |
-| Où est l'IA ? | Étape 2, derrière les mêmes interfaces, avec les mêmes garde-fous |
-| Le rush ? | Hors périmètre ; « pressé » désigne une personne, pas l'affluence |
+Voir [questions.md](../soutenance/questions.md) et les [points de droit relus](../soutenance/droit.md).
 
 ## 7. Ce qu'il faudrait mesurer
 
