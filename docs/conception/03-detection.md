@@ -47,7 +47,7 @@ Les termes « retours » et « taps ratés » sont proportionnels au nombre d'é
 
 | Ce qu'on identifie | Condition actuelle | Délai |
 |---|---|---|
-| Langue | Appui sur « Continuer » | Immédiat |
+| Langue | Appui sur un drapeau de l'écran d'attente | Immédiat |
 | Client reconnu | Confirmation sur le smartphone | Au plus 1,5 s après confirmation (interrogation périodique), hors réseau |
 | Habitué | Reconnu avec au moins 3 commandes | Même instant |
 | Commande à reprendre | Jeton ou code valide | Dès la réponse du serveur |
@@ -109,11 +109,13 @@ Tâche : commander des penne bolognaise avec parmesan. Le scan, la lecture, la r
 
 | Parcours | Choix | Confirmations | Appuis | Temps prédit |
 |---|---|---|---|---|
-| Invité, par la composition | 7 | 6 | 13 | **26,35 s** |
+| Invité, par la composition | 6 | 5 | 11 | **22,40 s** |
 | Habitué connecté : QR dès le premier écran, « Commander en 1 touche », « Payer » | 2 | 0 | 2 + 1 scan | **5,30 s** |
-| Commande préparée sur smartphone, côté borne : scan dès le premier écran, « Payer » | 1 | 0 | 1 + 1 scan | **2,65 s** |
+| Commande préparée sur smartphone, côté borne : « Terminer ma commande du téléphone », scan, « Payer » | 2 | 0 | 2 + 1 scan | **5,30 s** |
 
-Détail des 13 appuis : Français, Continuer ; Sur place ; Composer ; Penne, Étape suivante ; Bolognaise, Étape suivante ; Étape suivante (aucune garniture) ; Parmesan, Ajouter ; Payer (menu), Payer (paiement). Les choix sont Français, Sur place, Composer, Penne, Bolognaise, Parmesan et le dernier Payer.
+Détail des 11 appuis : Sur place ; Composer mon assiette ; Penne, Étape suivante ; Bolognaise, Étape suivante ; Étape suivante (aucune garniture) ; Parmesan, Ajouter à ma commande ; Payer (menu), Payer (paiement). Les choix sont Sur place, Composer mon assiette, Penne, Bolognaise, Parmesan et le dernier Payer. Le français est affiché d'emblée : il ne demande aucun appui.
+
+Pour la commande préparée, le premier appui vient du prototype, sans lecteur de QR code : la simulation du scan se trouve sur l'écran de reprise. Un lecteur réel, en ouvrant l'adresse contenue dans le QR code, éviterait cet appui et ne laisserait que « Payer » (prévu dans le code, non essayé avec un lecteur).
 
 ### Comparer l'observé au prédit
 
