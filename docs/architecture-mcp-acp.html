@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PastaLaVista : architecture prévue MCP et ACP</title>
+    <style>
+      body {
+        margin: 0 auto;
+        max-width: 1040px;
+        padding: 24px 20px;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #1d1d1f;
+        background: #fff;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 28px 0 8px;
+      }
+      p.sub {
+        margin: 0 0 16px;
+        color: #555;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      svg {
+        width: 100%;
+        min-width: 760px;
+        height: auto;
+      }
+      svg text {
+        font-size: 13px;
+        fill: #1d1d1f;
+        text-anchor: middle;
+      }
+      svg text.t {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      svg text.l {
+        text-anchor: start;
+      }
+      .old {
+        fill: #f1f1f3;
+        stroke: #555;
+        stroke-width: 1.5;
+      }
+      .new {
+        fill: #fff1dc;
+        stroke: #a85400;
+        stroke-width: 2.5;
+        stroke-dasharray: 8 5;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #f1f1f3;
+      }
+      .zone {
+        fill: none;
+        stroke: #888;
+        stroke-width: 1;
+      }
+      .a {
+        fill: none;
+        stroke: #555;
+        stroke-width: 1.5;
+        marker-end: url(#f);
+      }
+      .an {
+        fill: none;
+        stroke: #a85400;
+        stroke-width: 2.5;
+        stroke-dasharray: 8 5;
+        marker-end: url(#fn);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Architecture prévue : MCP et ACP</h1>
+    <p class="sub">
+      Proposition, aucun code écrit. Trait plein gris : existant. Pointillés orange, mention « à
+      créer » : nouveau.
+    </p>
+
+    <div class="scroll">
+      <svg
+        viewBox="0 0 1000 1010"
+        role="img"
+        aria-label="L'application web et un client ACP parlent à l'assistant. L'assistant appelle les outils MCP seulement quand il a besoin du menu ou d'une commande. Un agent IA externe peut appeler MCP directement. L'assistant peut renvoyer à l'application web des réglages d'écran proposés. Les outils utilisent les services du domaine et les dépôts en mémoire."
+      >
+        <defs>
+          <marker
+            id="f"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="8"
+            markerHeight="8"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d="M0 0L10 5L0 10z" fill="#555" />
+          </marker>
+          <marker
+            id="fn"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="11"
+            markerHeight="11"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d="M0 0L10 5L0 10z" fill="#a85400" />
+          </marker>
+        </defs>
+        <g transform="translate(0,220)">
+          <rect class="zone" x="25" y="-205" width="310" height="290" rx="10" />
+          <text class="l t" x="38" y="-184">Navigateur : application web React</text>
+
+          <rect class="old" x="40" y="-170" width="280" height="48" rx="8" />
+          <text x="180" y="-141">Écran : couleurs, boutons, langue</text>
+          <path class="a" d="M180 -100V-120" />
+          <rect class="old" x="40" y="-98" width="280" height="44" rx="8" />
+          <text x="180" y="-71">Moteur d'adaptation (existant)</text>
+          <path class="an" d="M180 -30V-52" />
+
+          <rect class="new" x="40" y="-28" width="280" height="103" rx="8" />
+          <text class="t" x="180" y="-3">Contrôle des réglages (à créer)</text>
+          <text x="180" y="21">liste fermée de réglages</text>
+          <text x="180" y="41">demande explicite : appliquée, annulable</text>
+          <text x="180" y="61">besoin deviné : accord demandé</text>
+
+          <rect class="old" x="370" y="10" width="270" height="70" rx="8" />
+          <text class="t" x="505" y="40">Autre agent ou outil</text>
+          <text x="505" y="62">client ACP</text>
+
+          <rect class="old" x="700" y="10" width="260" height="70" rx="8" />
+          <text class="t" x="830" y="40">Agent IA externe</text>
+          <text x="830" y="62">client MCP</text>
+
+          <rect class="zone" x="15" y="120" width="970" height="660" rx="10" />
+          <text class="l t" x="28" y="142">API Fastify (un seul processus)</text>
+
+          <path class="a" d="M180 75V158" />
+          <path class="an" d="M505 80V158" />
+          <path class="an" d="M830 80V453" />
+
+          <rect class="old" x="40" y="160" width="280" height="90" rx="8" />
+          <text class="t" x="180" y="192">REST /api/v1</text>
+          <text x="180" y="218">menu, brouillons, paiement,</text>
+          <text x="180" y="238">connexion, POST /chat</text>
+
+          <rect class="new" x="370" y="160" width="270" height="90" rx="8" />
+          <text class="t" x="505" y="188">/acp (à créer)</text>
+          <text x="505" y="212">GET /agents, POST /runs</text>
+          <text x="505" y="232">session_id : suite de la conversation</text>
+
+          <path class="a" d="M250 250V298" />
+          <text class="l" x="258" y="280">POST /chat</text>
+          <path class="an" d="M505 250V298" />
+          <path class="an" d="M345 300V30H323" />
+          <text class="l" x="354" y="110">réglages proposés</text>
+
+          <rect class="new" x="40" y="300" width="600" height="105" rx="8" />
+          <text class="t" x="340" y="328">Assistant (ChatEngine à étendre)</text>
+          <text x="340" y="353">
+            1. comprend la demande (règles, ou modèle de langage si l'équipe le décide)
+          </text>
+          <text x="340" y="373">2. répond seul : salutation, paiement, appel d'un employé</text>
+          <text x="340" y="393">3. sinon, appelle un outil en tant que client MCP</text>
+
+          <path class="an" d="M505 405V453" />
+          <text class="l" x="515" y="434">seulement si nécessaire</text>
+
+          <rect class="new" x="370" y="455" width="590" height="90" rx="8" />
+          <text class="t" x="665" y="483">Serveur MCP /mcp (à créer)</text>
+          <text x="665" y="509">list_products : menu, prix, allergènes, calories</text>
+          <text x="665" y="529">create_order_draft, get_order_draft, update_order_draft</text>
+
+          <path class="a" d="M40 205H27V650H43" />
+          <path class="an" d="M440 545V608" />
+          <path class="an" d="M700 545V575H580V608" />
+
+          <rect class="zone" x="45" y="595" width="915" height="105" rx="8" />
+          <text class="l" x="760" y="690">Services du domaine</text>
+
+          <rect class="old" x="200" y="610" width="270" height="65" rx="8" />
+          <text class="t" x="335" y="638">CatalogService</text>
+          <text x="335" y="660">menu fr / en / ru</text>
+
+          <rect class="old" x="490" y="610" width="230" height="65" rx="8" />
+          <text class="t" x="605" y="638">OrderDraftService</text>
+          <text x="605" y="660">code PL-xxxx</text>
+
+          <rect class="old" x="740" y="610" width="200" height="65" rx="8" />
+          <text class="t" x="840" y="638">Autres services</text>
+          <text x="840" y="660">paiement, cuisine...</text>
+
+          <path class="a" d="M500 700V718" />
+          <rect class="old" x="45" y="720" width="915" height="48" rx="8" />
+          <text x="502" y="749">Dépôts en mémoire, partagés (pas de base de données)</text>
+        </g>
+      </svg>
+    </div>
+
+    <h2>Usages du chatbot et exemples de prompts</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Usage</th>
+            <th>Exemple de prompt</th>
+            <th>Outil MCP</th>
+            <th>Compris aujourd'hui ?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Conseiller selon un besoin</td>
+            <td lang="fr">« Beaucoup de sucres lents et de protéines »</td>
+            <td><code>list_products</code></td>
+            <td>Oui</td>
+          </tr>
+          <tr>
+            <td>Respecter un budget</td>
+            <td lang="fr">« Un plat à moins de 12 € »</td>
+            <td><code>list_products</code></td>
+            <td>Oui</td>
+          </tr>
+          <tr>
+            <td>Montrer les plats populaires</td>
+            <td lang="en">« What is popular on the menu? »</td>
+            <td><code>list_products</code></td>
+            <td>Oui</td>
+          </tr>
+          <tr>
+            <td>Renseigner sur les allergènes</td>
+            <td lang="fr">« Est-ce que le pesto contient des fruits à coque ? »</td>
+            <td><code>list_products</code></td>
+            <td>Non</td>
+          </tr>
+          <tr>
+            <td>Filtrer selon un régime</td>
+            <td lang="fr">« Je veux un plat sans gluten »</td>
+            <td><code>list_products</code></td>
+            <td>Non</td>
+          </tr>
+          <tr>
+            <td>Filtrer selon un régime</td>
+            <td lang="fr">« Je voudrais un plat végétarien »</td>
+            <td><code>list_products</code></td>
+            <td>Non</td>
+          </tr>
+          <tr>
+            <td>Donner les calories</td>
+            <td lang="fr">« Combien de calories dans les penne bolognaise ? »</td>
+            <td><code>list_products</code></td>
+            <td>Non</td>
+          </tr>
+          <tr>
+            <td>Ajouter à la commande</td>
+            <td lang="fr">« Ajoute la première proposition à ma commande »</td>
+            <td><code>create_order_draft ou update_order_draft</code></td>
+            <td>Non (bouton sur la carte)</td>
+          </tr>
+          <tr>
+            <td>Modifier la commande</td>
+            <td lang="fr">« Enlève la boisson »</td>
+            <td><code>update_order_draft</code></td>
+            <td>Non</td>
+          </tr>
+          <tr>
+            <td>Appeler un employé</td>
+            <td lang="ru">« Позовите сотрудника, пожалуйста »</td>
+            <td><code>aucun</code></td>
+            <td>Oui</td>
+          </tr>
+          <tr>
+            <td>Expliquer le paiement</td>
+            <td lang="fr">« Je peux payer ici ? »</td>
+            <td><code>aucun</code></td>
+            <td>Non</td>
+          </tr>
+          <tr>
+            <td>Reprendre ses habitudes</td>
+            <td lang="fr">« Comme d’habitude »</td>
+            <td><code>aucun : demande un compte client</code></td>
+            <td>Écarté</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">
+      Colonne « aujourd'hui » : ces phrases ont été passées dans l'assistant à règles actuel ; « Non
+      » signifie qu'il renvoie son message de repli.
+    </p>
+    <p>
+      Autres formulations à essayer (non testées) :
+      <span lang="en">“Is there egg in the pesto sauce?”</span>,
+      <span lang="en">“Something high in protein under 10 €”</span>,
+      <span lang="ru">« Что у меня в заказе? »</span>.
+    </p>
+
+    <h2>Exemple : quand l'assistant appelle MCP</h2>
+    <ol>
+      <li>« Bonjour » : réponse directe, aucun appel.</li>
+      <li>« Un plat à moins de 12 € » : <code>list_products</code>, puis deux propositions.</li>
+      <li>
+        « Ajoute la première » : <code>create_order_draft</code>, puis réponse avec le code
+        <code>PL-xxxx</code>.
+      </li>
+      <li>« Je peux payer ici ? » : réponse directe, le paiement se fait à la borne.</li>
+    </ol>
+
+    <h2>Adapter l'interface depuis la conversation</h2>
+    <p>
+      L'assistant ne touche jamais à l'écran lui-même. Sa réponse (ACP ou <code>POST /chat</code>)
+      contient un texte et, si besoin, des réglages proposés. L'application web les contrôle puis
+      les applique avec son moteur d'adaptation, qui existe déjà.
+    </p>
+    <ol>
+      <li>
+        <strong>Demande explicite</strong> (« mettez plus de contraste ») : appliquée tout de suite,
+        avec un bouton « Annuler ».
+      </li>
+      <li>
+        <strong>Besoin deviné</strong> par l'assistant (« je n'arrive pas à lire ») : il propose, le
+        client accepte ou refuse. Un refus vaut pour la session.
+      </li>
+      <li>
+        <strong>Contrôle</strong> : seuls les réglages d'une liste fermée sont acceptés. Jamais de
+        CSS, de couleur libre ni de taille en pixels.
+      </li>
+    </ol>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Ce que dit le client</th>
+            <th>Réglage proposé</th>
+            <th>Existe dans l'interface ?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>« Je ne vois pas bien les couleurs »</td>
+            <td><code>highContrast</code></td>
+            <td>Oui : bouton sur la borne ; à relier à la conversation</td>
+          </tr>
+          <tr>
+            <td>« Les boutons sont trop petits »</td>
+            <td><code>density: comfortable</code></td>
+            <td>Oui, mais appliqué seulement par les règles</td>
+          </tr>
+          <tr>
+            <td>« C'est écrit trop petit »</td>
+            <td>taille du texte</td>
+            <td>Non, à créer</td>
+          </tr>
+          <tr>
+            <td>« Je ne comprends pas comment faire »</td>
+            <td><code>journey: guided</code></td>
+            <td>Oui</td>
+          </tr>
+          <tr>
+            <td>« Expliquez-moi les plats »</td>
+            <td><code>showDescriptions</code></td>
+            <td>Oui</td>
+          </tr>
+          <tr>
+            <td>« Je compte mes calories »</td>
+            <td><code>showNutrition</code></td>
+            <td>Oui</td>
+          </tr>
+          <tr>
+            <td>« In English, please »</td>
+            <td><code>language</code></td>
+            <td>Oui</td>
+          </tr>
+          <tr>
+            <td>« Je voudrais un thème sombre / une autre couleur »</td>
+            <td>thème</td>
+            <td>Non, à créer (contraste AA à garantir)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">
+      Limites : le « besoin deviné » vient seulement des messages. Les hésitations et les erreurs de
+      toucher restent détectées dans le navigateur et ne sont pas envoyées à l'assistant. Le chatbot
+      n'existe que sur smartphone ; sur la borne, les règles actuelles continuent seules. Un client
+      ACP externe reçoit les réglages mais ne peut pas changer l'écran d'une borne ou d'un
+      téléphone.
+    </p>
+
+    <h2>Contraintes</h2>
+    <ul>
+      <li>
+        API limitée à <code>127.0.0.1</code> : pas de limitation de débit, codes à quatre chiffres.
+      </li>
+      <li>Aucun outil n'accepte de <code>customerId</code>.</li>
+      <li>
+        ACP est archivé (intégré à A2A) et n'a pas de SDK serveur TypeScript : routes écrites à la
+        main. La langue doit être transmise dans la requête.
+      </li>
+      <li>MCP ajoute une dépendance : accord de l'équipe nécessaire.</li>
+      <li>Le préfixe <code>/acp</code> est un choix de ce plan.</li>
+      <li>
+        Pour « ajoute la première », l'assistant doit garder la conversation et le jeton du
+        brouillon. Aujourd'hui aucun message n'est conservé : à garder en mémoire, le temps de la
+        session seulement.
+      </li>
+      <li>
+        Allergènes : répondre uniquement d'après les données du catalogue ; en cas de doute, le dire
+        et proposer un employé.
+      </li>
+      <li>
+        Dans l'application web, l'ajout au panier reste fait par les boutons des cartes ; les
+        brouillons MCP servent surtout aux agents et clients ACP.
+      </li>
+    </ul>
+  </body>
+</html>
