@@ -30,6 +30,10 @@
   border-radius: 20px;
   padding: 14px;
 }
+.chat__settings {
+  margin: 0;
+  padding-inline-start: 20px;
+}
 .suggestion__actions {
   display: flex;
   gap: 8px;

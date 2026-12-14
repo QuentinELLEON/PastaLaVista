@@ -9,6 +9,9 @@ export interface ChatTexts {
   callStaff: string;
   fallback: string;
   budgetTooLow: string;
+  /** Réponse à une demande d'affichage, puis à un besoin deviné. */
+  adjustDisplay: string;
+  proposeDisplay: string;
 }
 
 export const CHAT_TEXTS: Record<Locale, ChatTexts> = {
@@ -21,6 +24,8 @@ export const CHAT_TEXTS: Record<Locale, ChatTexts> = {
     fallback:
       'Je ne peux vous aider que sur notre menu. Essayez par exemple : « beaucoup de sucres lents et de protéines » ou « moins de 12 € ».',
     budgetTooLow: "Je n'ai rien dans ce budget. Voici notre option la moins chère :",
+    adjustDisplay: 'C’est noté pour l’affichage.',
+    proposeDisplay: 'Je peux adapter l’écran pour vous.',
   },
   en: {
     greeting:
@@ -31,6 +36,8 @@ export const CHAT_TEXTS: Record<Locale, ChatTexts> = {
     fallback:
       'I can only help with our menu. Try for example: "lots of slow carbs and protein" or "under 12 €".',
     budgetTooLow: 'I have nothing within that budget. Here is our cheapest option:',
+    adjustDisplay: 'Noted for the display.',
+    proposeDisplay: 'I can adapt the screen for you.',
   },
   ru: {
     greeting:
@@ -41,6 +48,8 @@ export const CHAT_TEXTS: Record<Locale, ChatTexts> = {
     fallback:
       'Я могу помочь только с нашим меню. Например: «много медленных углеводов и белка» или «до 12 €».',
     budgetTooLow: 'В этот бюджет ничего не входит. Вот самый недорогой вариант:',
+    adjustDisplay: 'Принято, меняю экран.',
+    proposeDisplay: 'Могу настроить экран для вас.',
   },
 };
 

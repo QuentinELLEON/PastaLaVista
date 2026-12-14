@@ -5,6 +5,13 @@ import { chatApi } from '../../services/api';
 import { useCatalog } from '../../state/CatalogProvider';
 import { useSession } from '../../state/SessionProvider';
 import { Button } from './Button';
+import {
+  acceptedRequest,
+  pendingAdjustment,
+  settingNames,
+  type Adjustment,
+} from './chatAdjustment';
+import { ChatSettingsCard } from './ChatSettingsCard';
 import { Icon } from './Icon';
 import { SuggestionCard } from './SuggestionCard';
 
@@ -13,6 +20,7 @@ interface Message {
   from: 'bot' | 'me';
   text: string;
   suggestions?: ChatSuggestionDto[];
+  adjustment?: Adjustment;
 }
 
 interface Props {
@@ -22,9 +30,12 @@ interface Props {
   onCallStaff: () => void;
 }
 
-/** Chatbot de prise de commande : réponses du serveur, limitées au catalogue réel. */
+/**
+ * Chatbot de prise de commande : réponses du serveur, limitées au catalogue réel. L'assistant ne
+ * touche pas l'écran : c'est ici qu'une demande est appliquée, ou un besoin deviné proposé.
+ */
 export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onCallStaff }: Props) {
-  const { state, t } = useSession();
+  const { state, dispatch, t } = useSession();
   const catalog = useCatalog();
   const [messages, setMessages] = useState<Message[]>(() => [
     { id: 0, from: 'bot', text: t('chat.welcome') },
@@ -42,6 +53,41 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
     setMessages((previous) => [...previous, { ...message, id: nextId.current++ }]);
   }
 
+  function botMessage(reply: ChatReplyDto): Omit<Message, 'id'> {
+    const message: Omit<Message, 'id'> = {
+      from: 'bot',
+      text: reply.text,
+      suggestions: reply.suggestions,
+    };
+    if (!reply.settings) return message;
+    const adjustment = pendingAdjustment(reply.settings, state);
+    if (!adjustment) {
+      return reply.intent === 'adjust-display'
+        ? { ...message, text: t('chat.settings.kept') }
+        : message;
+    }
+    if (adjustment.status === 'applied') {
+      dispatch({
+        type: 'applyDisplaySettings',
+        request: { settings: adjustment.settings, origin: 'explicit' },
+      });
+    }
+    return { ...message, adjustment };
+  }
+
+  /** Accepter, refuser ou annuler : la session change, et la carte le dit. */
+  function settle(id: number, { settings }: Adjustment, status: Adjustment['status']) {
+    if (status === 'applied') {
+      dispatch({ type: 'applyDisplaySettings', request: acceptedRequest(settings, state) });
+    } else {
+      const type = status === 'refused' ? 'refuseDisplaySettings' : 'cancelDisplaySettings';
+      dispatch({ type, settings: settingNames(settings) });
+    }
+    setMessages((previous) =>
+      previous.map((m) => (m.id === id ? { ...m, adjustment: { settings, status } } : m)),
+    );
+  }
+
   async function send(event: FormEvent) {
     event.preventDefault();
     const text = draft.trim();
@@ -51,7 +97,7 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
     setBusy(true);
     try {
       const reply: ChatReplyDto = await chatApi.reply(text, state.language);
-      append({ from: 'bot', text: reply.text, suggestions: reply.suggestions });
+      append(botMessage(reply));
       if (reply.callStaff) onCallStaff();
     } catch {
       append({ from: 'bot', text: t('chat.error') });
@@ -69,11 +115,20 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
               lines.every((line) => !dietaryIssue(line, catalog.byId, state.dietaryFilters)),
             );
             const allExcluded = !!message.suggestions?.length && suggestions?.length === 0;
+            const { adjustment } = message;
             return (
               <div key={message.id} style={{ display: 'contents' }}>
                 <p className={`chat__bubble chat__bubble--${message.from}`}>
                   {allExcluded ? t('diet.noChatMatch') : message.text}
                 </p>
+                {adjustment ? (
+                  <ChatSettingsCard
+                    adjustment={adjustment}
+                    onAccept={() => settle(message.id, adjustment, 'applied')}
+                    onRefuse={() => settle(message.id, adjustment, 'refused')}
+                    onCancel={() => settle(message.id, adjustment, 'cancelled')}
+                  />
+                ) : null}
                 {suggestions?.map((suggestion) => (
                   <SuggestionCard
                     key={suggestion.id}
