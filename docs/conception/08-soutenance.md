@@ -50,7 +50,7 @@ flowchart TD
 | Même plat : appuis (mesure), temps KLM (hypothèse) | 11 appuis, 22,40 s | 2 appuis et 1 scan, 5,30 s |
 | Montrable | Oui | Oui |
 
-KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypothèses](03-detection.md#4-klm--une-référence-de-temps)). Depuis le nouvel écran d'attente, choisir le français et « Continuer » ne sont plus des appuis : le tableau de 03, écrit avant, compte encore 13 appuis et 26,35 s.
+KLM : estimation théorique d'un expert, hors lecture, scan et paiement ([hypothèses](03-detection.md#4-klm--une-référence-de-temps)). Depuis le nouvel écran d'attente, choisir le français et « Continuer » ne sont plus des appuis. Le prototype n'a pas de lecteur de QR code : pour la commande préparée, l'un des deux appuis sert à ouvrir l'écran de reprise, et disparaîtrait avec un vrai lecteur (prévu dans le code, non essayé).
 
 ### 3.2 Standard et pressé
 

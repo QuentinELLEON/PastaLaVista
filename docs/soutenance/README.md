@@ -46,7 +46,7 @@ Format envisagé : **10 minutes de diapositives, puis 10 minutes de démonstrati
 | Chiffre | Valeur | Nature |
 |---|---|---|
 | Appuis : invité, assiette composée | 11 | **Mesure** : comptés dans le prototype le 14/12/2026 |
-| Appuis : habitué connecté par QR, ou commande préparée reprise | 2 et 1 scan | **Mesure** : comptés dans le prototype le 14/12/2026 |
+| Appuis : habitué connecté par QR, ou commande préparée reprise | 2 et 1 scan | **Mesure** : comptés dans le prototype le 14/12/2026, sans lecteur de QR code |
 | Temps d'un expert sur ces parcours | 22,40 s et 5,30 s | **Hypothèse** : estimation KLM, temps tactiles non vérifiés |
 | Offre duo | −10 % (23,00 € → 20,70 €) | **Hypothèse** : décision d'équipe sur des prix de maquette |
 | Habitué | 3 commandes au moins | **Hypothèse** |

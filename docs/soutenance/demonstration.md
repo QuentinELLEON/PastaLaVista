@@ -30,7 +30,7 @@ npm run dev
 | Smartphone : « Se connecter comme Jérémy » | « Commander en 1 touche », favoris | Connecté ne veut pas dire pressé |
 | « Commander en 1 touche », « Obtenir mon QR code » | Code `PL-xxxx` | Aucun paiement sur le téléphone |
 | Borne : « Terminer ma commande du téléphone », « Simuler le scan du QR code » | « Votre commande en cours », carte •••• 4242 | Rien à ressaisir |
-| « Payer » | Numéro de commande | 2 appuis et 1 scan |
+| « Payer » | Numéro de commande | 2 appuis et 1 scan dans le prototype ; un vrai lecteur éviterait le premier |
 
 Variante : sur la borne, « Prototype : toucher pour simuler » connecte Jérémy. « Bonjour Jérémy » affiche la commande en attente, ou « Votre habituelle » s'il n'y en a pas.
 
