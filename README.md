@@ -6,7 +6,7 @@ Application de commande de pâtes pour un fast-food fictif : une **borne** (écr
 
 ## Ce que fait l'application
 
-- **Borne** `/kiosk` : choix de la langue, accueil (`/kiosk/home`), menu, composition pas à pas, panier permanent, paiement simulé, numéro de commande, « Mes favoris », reprise d'une commande préparée sur smartphone (QR code ou code `PL-xxxx`), connexion par QR code, aide « ? ».
+- **Borne** `/kiosk` : écran d'attente qui sert d'accueil (langue par drapeaux, sur place ou à emporter), menu, composition pas à pas, panier permanent, paiement simulé, numéro de commande, « Mes favoris », reprise d'une commande préparée sur smartphone (QR code ou code `PL-xxxx`), connexion par QR code, aide « ? ».
 - **Smartphone** `/m` : accueil réduit, menu, composition, récapitulatif, **QR code de commande** et code `PL-xxxx` (pas de paiement sur le téléphone), favoris, chatbot.
 - **Adaptation à l'exécution** : IHM standard, client habitué (Jérémy), mode guidé (Alexovitch, en russe), mode pressé proposé après des gestes rapides, aide ciblée sur les erreurs. Un moteur de règles décide (données + seuils en configuration).
 - **Informations et suggestions** : kcal et protéines à la demande, filtres alimentaires, mode protéines, suggestions selon les choix de la session, offre duo à −10 % pour les clients accompagnés.
@@ -87,11 +87,11 @@ Le panneau **Dev** et les boutons de simulation n'y sont pas actifs (sauf `VITE_
 
 ### Parcours de démonstration
 
-`/kiosk` s'ouvre sur le **choix de la langue** ; l'accueil est ensuite `/kiosk/home`.
+`/kiosk` est à la fois l'**écran d'attente** et l'**accueil** : drapeaux FR, EN et RU, « Sur place » ou « À emporter », connexion par QR code.
 
-1. **Jérémy, passage de relais** : ouvrir `/m`, « Se connecter comme Jérémy », « Commander en 1 touche », « Obtenir mon QR code ». Ouvrir ensuite `/kiosk` dans le même navigateur et, dès l'écran de langue, « Simuler le scan du QR code » (ou « Terminer ma commande du téléphone » puis saisir le code `PL-xxxx`) : la commande apparaît, payer avec la carte enregistrée.
-2. **Jérémy, connexion par QR code** : sur `/kiosk`, le bouton « Prototype : toucher pour simuler » joue le rôle du smartphone connecté. La borne passe à l'accueil dans la langue du compte, avec « Votre habituelle » : deux appuis suffisent pour payer.
-3. **Alexovitch** : sur `/kiosk`, bouton **Dev** (en bas à gauche) → « Alexovitch » (russe, lenteur et hésitations simulées), puis « Русский » et « Продолжить » : l'offre d'aide « Нужна помощь? » apparaît. L'accepter donne descriptions, kcal, protéines, lignes larges, étape de vérification et explication « où payer ». Sur `/m/chat`, en russe, « Много медленных углеводов и белка » propose une assiette adaptée.
+1. **Jérémy, passage de relais** : ouvrir `/m`, « Se connecter comme Jérémy », « Commander en 1 touche », « Obtenir mon QR code ». Ouvrir ensuite `/kiosk` dans le même navigateur, « Terminer ma commande du téléphone », puis « Simuler le scan du QR code » (ou saisir le code `PL-xxxx`) : la commande apparaît, payer avec la carte enregistrée.
+2. **Jérémy, connexion par QR code** : sur `/kiosk`, le bouton « Prototype : toucher pour simuler » joue le rôle du smartphone connecté. L'accueil passe dans la langue du compte et affiche « Votre habituelle » : deux appuis suffisent pour payer.
+3. **Alexovitch** : sur `/kiosk`, bouton **Dev** (en bas à gauche) → « Alexovitch » (russe, lenteur et hésitations simulées) : l'offre d'aide « Нужна помощь? » apparaît aussitôt. L'accepter (« Да, помогите ») donne descriptions, kcal, protéines, lignes larges, étape de vérification et explication « où payer ». Fermer ensuite la liste des questions (« Закрыть ») avant de toucher « Здесь, в зале ». Sur `/m/chat`, en russe, « Много медленных углеводов и белка » propose une assiette adaptée.
 4. **Panneau Dev** : forcer un persona, un appareil ou une présence, simuler lenteur, hésitations et taps ratés, jouer les comparaisons avant / après, lire les preuves (dimensions, signaux, règles déclenchées, `UiConfig`). Il n'existe qu'en développement (ou avec `VITE_ENABLE_DEV_TOOLS=true`).
 5. **Assistant et agents** : sur `/m/chat`, écrire « Écrivez plus gros, thème sombre et plus de contraste », puis « Beaucoup de protéines » et « Ajoute la première ». Un agent externe prépare ensuite une commande par MCP ou ACP, et la borne la reprend avec son code `PL-xxxx`. Commandes à copier : [scénario de démonstration](docs/api.md#scénario-de-démonstration-mcp-et-acp).
 
