@@ -1,27 +1,40 @@
 /* Tokens de design partagés par la borne et le smartphone (context.md section 11.2) */
 :root {
-  --ink: #1c1b1a;
+  --display: 'Fraunces', Georgia, serif;
+  --paper: #fff8e9;
+  --basil: #164b35;
+  --parmesan: #ffdf91;
+  --pasta: #ffe3a3;
+  --espresso: #302216;
+  --rigate: #956626;
+  --edge: #856e54;
+  --pressed: #0b3424;
+  --error: #a31f2b;
+  --slip: #fffdf7;
+  --quick: 160ms;
+  --sweep: 240ms;
+  --ink: #302216;
   --ink-2: #2c2a28;
-  --muted: #5b5650;
-  --bg: #f1eee9;
+  --muted: #624e3d;
+  --bg: #fff8e9;
   --surface: #ffffff;
-  --line: #ddd7cf;
+  --line: #cdbb9e;
   --dark-line: #57524c;
-  --red: #c8321b;
-  --red-soft: #fce9e4;
-  --green: #1f6b43;
-  --green-soft: #e1f1e7;
-  --accent: #e9b44c;
-  --accent-soft: #fff1d6;
-  --focus: #1d4ed8;
+  --red: #712536;
+  --red-soft: #f8e6df;
+  --green: #164b35;
+  --green-soft: #e7eddf;
+  --accent: #ffdf91;
+  --accent-soft: #ffe3a3;
+  --focus: #712536;
   /* Texte posé sur un aplat rouge ou vert */
   --on-accent: #ffffff;
   /* Barres sombres de la borne (haut et terminal) */
-  --chrome: #1c1b1a;
+  --chrome: #302216;
   --hero: var(--red);
   --on-hero: #ffffff;
   /* Autour du cadre de la borne */
-  --backdrop: #d9d4cc;
+  --backdrop: #e2d7c6;
 
   /* Taille du texte : une échelle pour le texte courant, plus faible pour les très grands titres,
      déjà lisibles et qui sinon déplaceraient les boutons */
@@ -53,7 +66,7 @@
   --title-78: calc(78px * var(--title-scale));
   --title-180: calc(180px * var(--title-scale));
 
-  --font: Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Transitions d'adaptation : environ 300 ms, ease-in-out (désactivées si l'utilisateur le demande) */
   --adapt-ms: 300ms;
@@ -84,28 +97,34 @@
 /* Thème sombre (réglage demandé) : mêmes jetons, mêmes écrans */
 [data-theme='dark'] {
   color-scheme: dark;
+  --edge: #ccb599;
+  --rigate: #ecc483;
+  --slip: #302923;
+  --error: #ffb1a3;
   --ink: #f5f2ee;
   --muted: #bfb8b0;
   --bg: #171614;
   --surface: #23211f;
   --line: #47433e;
-  --red: #ff8f7a;
+  --red: #ffa9b7;
   --red-soft: #46221c;
   --green: #7fd6a4;
   --green-soft: #173425;
   --accent-soft: #3b3119;
   --focus: #8ab4ff;
-  --on-accent: #1c1b1a;
+  --on-accent: #302216;
   --chrome: #0b0a09;
-  --hero: #8f2414;
+  --hero: #712536;
   --backdrop: #0b0a09;
 }
 
 /* Accessibilité : contraste élevé (règle RA1), prioritaire sur toutes les adaptations */
 [data-contrast='high'] {
-  --muted: #1c1b1a;
-  --line: #1c1b1a;
+  --muted: #302216;
+  --line: #302216;
   --bg: #ffffff;
+  --slip: var(--surface);
+  --edge: var(--ink);
   --red: #a52411;
   --green: #14502f;
   --red-soft: #ffffff;

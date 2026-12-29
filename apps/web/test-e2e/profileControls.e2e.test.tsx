@@ -50,8 +50,12 @@ describe('commandes nutrition et filtres selon le profil', () => {
   function expectStandardHead() {
     expect(screen.queryByRole('switch', { name: NUTRITION_SWITCH })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Mode protéines' })).toBeNull();
-    expect(screen.queryByText('Filtres alimentaires', { selector: 'summary' })).toBeNull();
-    expect(screen.getByText('Allergènes', { selector: 'summary' })).toBeTruthy();
+    expect(
+      screen
+        .getByRole('button', { name: 'Allergènes et régimes' })
+        .closest('[data-promoted]')
+        ?.getAttribute('data-promoted'),
+    ).toBe('false');
   }
 
   it.each(['/kiosk/menu', '/m/menu'])(
@@ -63,20 +67,24 @@ describe('commandes nutrition et filtres selon le profil', () => {
     },
   );
 
-  it('les filtres ouverts depuis « Allergènes » restent ensuite en tête', async () => {
+  it('l’accès reste mis en avant après utilisation, même après réinitialisation', async () => {
     openApp('/kiosk/menu');
-    await screen.findAllByText(/La Classique/);
-    fireEvent.click(screen.getByText('Allergènes', { selector: 'summary' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Gluten' }));
-    expect(screen.getByText('Filtres alimentaires (1)', { selector: 'summary' })).toBeTruthy();
+    const trigger = await screen.findByRole('button', { name: 'Allergènes et régimes' });
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Gluten' }));
+    expect(trigger.textContent).toContain('Gluten');
     fireEvent.click(screen.getByRole('button', { name: 'Effacer les filtres' }));
-    expect(screen.getByText('Filtres alimentaires', { selector: 'summary' })).toBeTruthy();
+    expect(trigger.textContent).not.toContain('Gluten');
+    expect(trigger.closest('[data-promoted]')?.getAttribute('data-promoted')).toBe('true');
   });
 
-  it('des pâtes sans gluten mettent les filtres en tête sans en cocher aucun', async () => {
+  it('les fusilli mettent l’accès en avant sans cocher de filtre', async () => {
     openApp('/kiosk/compose');
     fireEvent.click(await screen.findByRole('button', { name: /Fusilli maïs-riz/ }));
-    expect(await screen.findByText('Filtres alimentaires', { selector: 'summary' })).toBeTruthy();
+    const trigger = screen.getByRole('button', { name: 'Allergènes et régimes' });
+    expect(trigger.closest('[data-promoted]')?.getAttribute('data-promoted')).toBe('true');
+    fireEvent.click(trigger);
+    expect(await screen.findAllByRole('checkbox')).toHaveLength(18);
     expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
   });
 

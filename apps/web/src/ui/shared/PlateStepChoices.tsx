@@ -7,6 +7,7 @@ import { formatPrice, formatSurcharge } from '../../shared/format';
 import { useSession } from '../../state/SessionProvider';
 import { ProductPhoto } from './ProductPhoto';
 import { NutritionBadge } from './NutritionBadge';
+import { PastaArt } from './KitchenArt';
 import { OptionRow } from './OptionRow';
 import { ProductTile } from './ProductTile';
 import { DietaryNotice } from './DietaryNotice';
@@ -143,7 +144,13 @@ export function PlateStepChoices({
             description={descriptionOf(product)}
             priceLabel={priceLabel(product)}
             notice={notice(product)}
-            art={<ProductPhoto productId={product.id} size={rowArtSize} />}
+            art={
+              step === 'pasta' ? (
+                <PastaArt id={product.id} />
+              ) : (
+                <ProductPhoto productId={product.id} size={rowArtSize} />
+              )
+            }
             selected={isSelected(product)}
             nutrition={{
               kcal: product.kcal,

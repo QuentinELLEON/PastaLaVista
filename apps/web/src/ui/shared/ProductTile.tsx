@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '../../state/SessionProvider';
 import { Icon } from './Icon';
 
 interface Props {
@@ -25,6 +26,7 @@ export function ProductTile({
   extra,
   onClick,
 }: Props) {
+  const t = useT();
   const classes = `tile${selected ? ' tile--selected' : ''}${dashed ? ' tile--dashed' : ''}`;
   return (
     <button
@@ -50,11 +52,7 @@ export function ProductTile({
         {priceLabel || showAdd ? (
           <span className="tile__foot">
             <span>{priceLabel}</span>
-            {showAdd ? (
-              <span className="tile__plus" aria-hidden="true">
-                +
-              </span>
-            ) : null}
+            {showAdd ? <span className="tile__plus">{t('recipe.add')}</span> : null}
           </span>
         ) : null}
       </span>

@@ -27,7 +27,7 @@ import { sortByProtein } from '../../../suggestion/affinity';
 import { useEndSession } from '../../hooks/useEndSession';
 import { ProductPhoto } from '../../shared/ProductPhoto';
 import { Button } from '../../shared/Button';
-import { Icon } from '../../shared/Icon';
+import { PennePanel } from '../../shared/KitchenArt';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { itemCountLabel } from '../../shared/countLabels';
 import { ProductTile } from '../../shared/ProductTile';
@@ -36,14 +36,6 @@ import { KIOSK_PATHS } from '../kioskPaths';
 import { CartDock, CategoryRail, type RailEntry } from '../KioskParts';
 
 const FAVORITES_ID = 'favorites';
-const ICON_BY_CATEGORY = {
-  'cat-composer': 'plus',
-  'cat-populaires': 'star',
-  'cat-boissons': 'drink',
-  'cat-desserts': 'dessert',
-  'cat-menus': 'menus',
-} as const;
-
 /**
  * Barre compacte du menu : nombre d'articles et total, remise acceptée comprise. Le détail des
  * lignes n'est montré qu'au récapitulatif avant paiement (L29).
@@ -84,14 +76,11 @@ export function MenuScreen() {
   const forYou = useSuggestions('for-you', { enabled: forYouActive });
 
   const entries: RailEntry[] = [
-    { id: FOR_YOU_TAB_ID, label: t('forYou.title'), icon: 'heart' },
-    ...(showFavorites
-      ? [{ id: FAVORITES_ID, label: t('favorites.title'), icon: 'star' as const }]
-      : []),
+    { id: FOR_YOU_TAB_ID, label: t('forYou.title') },
+    ...(showFavorites ? [{ id: FAVORITES_ID, label: t('favorites.title') }] : []),
     ...menuCategories(catalog).map((category) => ({
       id: category.id,
       label: category.name,
-      icon: ICON_BY_CATEGORY[category.id as keyof typeof ICON_BY_CATEGORY] ?? ('menus' as const),
     })),
   ];
 
@@ -156,14 +145,6 @@ export function MenuScreen() {
     <KioskLayout
       step="choose"
       nutrition="choice"
-      rail={
-        <CategoryRail
-          entries={entries}
-          activeId={active}
-          ariaLabel={t('menu.categories')}
-          onSelect={select}
-        />
-      }
       dock={
         <CartDock
           variant="cart"
@@ -188,20 +169,19 @@ export function MenuScreen() {
         </CartDock>
       }
     >
-      <h1 className="k-title">{activeName}</h1>
+      <h1 className="k-title">{t('recipe.menu')}</h1>
+      <h2 className="sr-only">{activeName}</h2>
+      <CategoryRail
+        entries={entries}
+        activeId={active}
+        ariaLabel={t('menu.categories')}
+        onSelect={select}
+      />
+      <PennePanel onClick={() => navigate(KIOSK_PATHS.compose)} />
       <AfterAddSuggestion variant="kiosk" />
       <AffinitySuggestions renderProduct={tile} showProduct={!forYouActive} />
       <div className="k-grid" ref={sectionRef}>
         {products.map((product) => tile(product))}
-        {active === POPULAR_CATEGORY_ID || forYouActive ? (
-          <ProductTile
-            name={t('menu.composeTile')}
-            description={t('menu.composeHint')}
-            art={<Icon name="plus" size={96} strokeWidth={2.5} />}
-            dashed
-            onClick={() => navigate(KIOSK_PATHS.compose)}
-          />
-        ) : null}
       </div>
     </KioskLayout>
   );

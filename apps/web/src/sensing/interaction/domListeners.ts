@@ -10,7 +10,11 @@ export function attachInteractionListeners(recorder: InteractionRecorder): () =>
     const target = event.target instanceof Document ? event.target.scrollingElement : event.target;
     if (target instanceof Element) recorder.scrolled(target, target.scrollTop);
   };
-  const onHistory = () => recorder.back('history');
+  // Fermer un panneau ne constitue pas un retour dans les étapes de la commande.
+  const onHistory = (event: PopStateEvent) => {
+    if (document.querySelector('[data-history-overlay]') || event.state?.usr?.dietaryOrigin) return;
+    recorder.back('history');
+  };
 
   document.addEventListener('pointerdown', onPointerDown, true);
   document.addEventListener('click', onClick, true);

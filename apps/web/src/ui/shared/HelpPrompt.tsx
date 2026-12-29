@@ -1,3 +1,4 @@
+import { PinoAssistant } from './PinoAssistant';
 import { useT } from '../../state/SessionProvider';
 import { Button } from './Button';
 import { Icon } from './Icon';
@@ -37,6 +38,7 @@ export function HelpPrompt({
       aria-label={t('help.title')}
     >
       <h2 className="help-prompt__title">
+        <PinoAssistant pose="help" />
         <Icon name="help" size={36} />
         {active ? t('help.activeTitle') : t('help.title')}
       </h2>

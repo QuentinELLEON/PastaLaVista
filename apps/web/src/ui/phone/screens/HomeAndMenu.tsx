@@ -1,3 +1,5 @@
+import { PennePanel, PastaArt } from '../../shared/KitchenArt';
+import { PinoAssistant } from '../../shared/PinoAssistant';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isBundleKind, type ProductDto } from '@pastalavista/shared';
@@ -53,7 +55,7 @@ function ModeSwitch() {
 
 /** `note` : pourquoi le plat est suggéré, sur l'onglet « Pour vous » (jamais une étiquette du client). */
 export function ProductRow({ product, note }: { product: ProductDto; note?: string }) {
-  const { state } = useSession();
+  const { state, t } = useSession();
   const config = useUiConfig();
   const catalog = useCatalog();
   const { addProduct } = useCartActions();
@@ -79,10 +81,10 @@ export function ProductRow({ product, note }: { product: ProductDto; note?: stri
       <button
         type="button"
         className="p-add"
-        aria-label={`+ ${product.name}`}
+        aria-label={t('recipe.add') + ' ' + product.name}
         onClick={() => addProduct(product)}
       >
-        +
+        {t('recipe.add')}
       </button>
     </div>
   );
@@ -113,11 +115,17 @@ export function PhoneHome() {
         ) : undefined
       }
     >
-      <h1 className="p-title">
-        {state.customer
-          ? t('phone.helloName', { name: state.customer.displayName.split(' ')[0] ?? '' })
-          : t('phone.hello')}
-      </h1>
+      {state.customer ? (
+        <h1 className="p-title">
+          {t('phone.helloName', { name: state.customer.displayName.split(' ')[0] ?? '' })}
+        </h1>
+      ) : (
+        <div className="phone-hero">
+          <ProductPhoto productId="comp-classique" variant="hero" />
+          <h1 className="p-title">{t('home.tagline')}</h1>
+          <PinoAssistant pose="welcome" />
+        </div>
+      )}
       <ModeSwitch />
       <PhoneInProgressCard />
       {state.sessionToken ? (
@@ -228,6 +236,10 @@ export function PhoneMenu() {
       nutrition="choice"
       footer={
         <>
+          <strong className="bar-amount" key={count}>
+            {count > 0 ? <PastaArt /> : null}
+            {formatPrice(cartTotals(state.cart, catalog).totalCents, state.language)}
+          </strong>
           <Button signal="back" onClick={() => navigate('/m')}>
             {t('common.back')}
           </Button>
@@ -243,6 +255,7 @@ export function PhoneMenu() {
         </>
       }
     >
+      <h1 className="p-title">{t('recipe.menu')}</h1>
       <div className="chips" style={{ padding: 0 }} role="group" aria-label={t('menu.categories')}>
         <button
           type="button"
@@ -276,6 +289,7 @@ export function PhoneMenu() {
           ),
         )}
       </div>
+      <PennePanel onClick={() => navigate('/m/compose')} />
       <AfterAddSuggestion variant="phone" />
       <AffinitySuggestions
         renderProduct={(product) => <ProductRow product={product} />}

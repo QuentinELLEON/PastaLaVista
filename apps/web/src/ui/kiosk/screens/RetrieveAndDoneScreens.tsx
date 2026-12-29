@@ -1,3 +1,4 @@
+import { PinoAssistant } from '../../shared/PinoAssistant';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
@@ -48,7 +49,7 @@ export function RetrieveScreen() {
     >
       <h1 className="k-title">{t('retrieve.title')}</h1>
       <section
-        className="card"
+        className="card retrieve-hint"
         style={{ padding: 28, display: 'flex', alignItems: 'center', gap: 24 }}
       >
         <span style={{ color: 'var(--green)' }}>
@@ -137,7 +138,7 @@ export function DoneScreen() {
     );
   }
   return (
-    <KioskLayout step="pay" variant="wide" terminalActive automaticHelpEnabled={false}>
+    <KioskLayout step="pay" variant="wide" automaticHelpEnabled={false}>
       <div
         style={{
           flex: 1,
@@ -150,7 +151,9 @@ export function DoneScreen() {
         }}
       >
         <h1 className="k-title" style={{ fontSize: 'var(--title-64)' }}>
-          {t('done.title')}
+          <PinoAssistant pose="done" />
+          Bellissimo !<br />
+          {t('recipe.confirmed')}
         </h1>
         <p style={{ fontSize: 'var(--text-32)' }}>{t('done.number')}</p>
         <p className="k-order-number" aria-live="polite">
@@ -159,7 +162,9 @@ export function DoneScreen() {
         <p style={{ fontSize: 'var(--text-30)', fontWeight: 800, color: 'var(--green)' }}>
           {t('done.sent')}
         </p>
-        <p style={{ fontSize: 'var(--text-28)', color: 'var(--muted)' }}>{t('done.pickup')}</p>
+        <p style={{ fontSize: 'var(--text-28)', color: 'var(--muted)' }}>
+          {t('done.pickup')} Buon appetito !
+        </p>
         <Button variant="primary" onClick={newOrder} style={{ width: 460 }}>
           {t('done.new')}
         </Button>

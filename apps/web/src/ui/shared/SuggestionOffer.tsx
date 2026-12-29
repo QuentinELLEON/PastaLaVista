@@ -5,7 +5,6 @@ import type { Suggestion } from '../../suggestion/types';
 import { useCartActions } from '../hooks/useCartActions';
 import { Button } from './Button';
 import { NutritionBadge } from './NutritionBadge';
-import './suggestions.css';
 
 const TITLE_BY_REASON = {
   'additional-protein': 'pay.needTitle',

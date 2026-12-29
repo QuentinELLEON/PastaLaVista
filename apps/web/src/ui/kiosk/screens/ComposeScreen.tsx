@@ -1,3 +1,4 @@
+import { SpaghettiProgress } from '../../shared/SpaghettiProgress';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
@@ -9,7 +10,7 @@ import { Button } from '../../shared/Button';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { PlateStepChoices } from '../../shared/PlateStepChoices';
 import { KioskLayout } from '../KioskLayout';
-import { CartDock, CategoryRail } from '../KioskParts';
+import { CartDock } from '../KioskParts';
 import { KIOSK_PATHS } from '../kioskPaths';
 import { readReturnState } from '../navigationState';
 
@@ -38,13 +39,6 @@ export function ComposeScreen() {
     dispatch({ type: 'resetPlate' });
     returnToPay();
   }
-
-  const entries = composer.steps.map((step, index) => ({
-    id: step,
-    label: t(`compose.step.${step}`),
-    number: index + 1,
-    done: index < composer.index,
-  }));
 
   function advance() {
     if (!composer.isLast) {
@@ -79,14 +73,6 @@ export function ComposeScreen() {
     <KioskLayout
       step="choose"
       nutrition={composer.step === 'toppings' ? 'toppings' : 'choice'}
-      rail={
-        <CategoryRail
-          entries={entries}
-          activeId={composer.step}
-          ariaLabel={stepProgress}
-          onSelect={(id) => composer.goTo(id as typeof composer.step)}
-        />
-      }
       dock={
         <CartDock
           variant="cart"
@@ -132,6 +118,12 @@ export function ComposeScreen() {
           <p className="k-subtitle">{t('compose.multi')}</p>
         ) : null}
       </div>
+      <SpaghettiProgress
+        steps={composer.steps}
+        index={composer.index}
+        label={stepProgress}
+        select={composer.goTo}
+      />
       {composer.unavailable.length > 0 ? (
         <section className="card k-stack" style={{ padding: 24 }}>
           <p className="k-status" role="alert">

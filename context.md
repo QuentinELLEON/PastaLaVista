@@ -408,36 +408,15 @@ All adaptations must: preserve state, animate for about 300 ms, keep skeleton an
 
 ### 11.2 Design tokens
 
-| Token | Value |
-|---|---|
-| ink | `#1C1B1A` |
-| ink2 | `#2C2A28` |
-| muted | `#5B5650` |
-| bg | `#F1EEE9` |
-| line | `#DDD7CF` |
-| red (primary) | `#C8321B`; red-soft `#FCE9E4` |
-| green (success, nutrition, connected) | `#1F6B43`; green-soft `#E1F1E7` |
-| accent (food art) | `#E9B44C`, `#FFF1D6` |
-| Font | Manrope 500 to 800 (Cyrillic supported) |
-
-Contrast (manual estimates, to confirm with a tool): red on white ≈ 5,3:1; green on white ≈ 6,5:1; muted on white ≈ 7:1.
+The approved version F, La recette maison, uses local Fraunces for Latin headings, Nunito Sans for controls and Russian, warm ivory paper, wine headings, basil actions and parmesan progression. See apps/web/src/ui/tokens.css and .agents/skills/pastalavista-design/SKILL.md. The new presentation keeps the session and rule boundaries. Pino and motion switches are local to the session. Accepted express mode suppresses decoration.
 
 ### 11.3 Kiosk skeleton (810×1440, portrait)
 
-| Zone | Size | Content |
-|---|---|---|
-| Top bar | 112 px, dark | logo; language button, accessibility button, help button (or green "✓ Jérémy M." badge) |
-| Step indicator | 72 px | 1 Choose › 2 Order › 3 Pay (done steps green, active red) |
-| Rail | 196 px wide | categories (Composer, Populaires, Boissons, Desserts, Menus) or composition steps; each item 144 px high |
-| Content | remaining | 2-column grid of tiles (300 px high) or option rows |
-| Cart dock | 232 px on every screen (`--k-dock`) | compact bar: item count (live `status`, brief bump on change), total, `Annuler`/`Retour`, `Payer`/`Suivant`; no order lines while choosing, the full list is on the pay screen (L29); border-top 5 px |
-| Terminal strip | 84 px | card-reader slot + text; **green** on payment screens |
-
-Touch targets on the kiosk: tools 72 px; main buttons 100 to 110 px; quantity buttons 62 to 72 px; language buttons 64 to 172 px.
+The kiosk uses a responsive portrait frame from 720 CSS px wide. Keep 72 px targets after scaling on the target display. The ivory header has a basil wordmark and tools. The main region scrolls between the global steps and the dock. Category navigation is horizontal. The menu uses two columns. SpaghettiProgress reads four or five steps from useComposer and retains the backtracking signal. The cart dock keeps its live count, total and critical actions. The full receipt appears during checkout. Keep the physical terminal cue visible.
 
 ### 11.4 Smartphone skeleton (390×844)
 
-Top bar 64 px (logo, connected badge or language); body with single column; bottom bar with the main button (56 px high). The chat screen has chat bubbles, suggestion card, quick-reply chips, input with 52 px controls.
+The phone uses 44 px minimum controls, an ivory header, horizontal menu categories, one column of dishes and a bottom action bar with a safe-area inset. The phone generates a QR ticket and a fallback code. Payment stays on the kiosk.
 
 ### 11.5 Screen inventory and flow map
 

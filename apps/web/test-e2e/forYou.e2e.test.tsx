@@ -96,7 +96,7 @@ describe('suggestions « Pour vous », après l’ajout et avant de payer', () =
     expect(
       within(chips).getByRole('button', { name: 'Pour vous' }).getAttribute('aria-pressed'),
     ).toBe('true');
-    await press('+ La Classique');
+    await press('Ajouter La Classique');
     expect(await screen.findByRole('region', { name: 'Une boisson avec ça ?' })).toBeTruthy();
 
     await press(/Voir ma commande · 1/);

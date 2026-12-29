@@ -57,7 +57,7 @@ export function PhoneTicket() {
         </p>
         {state.cart.length > 0 ? <b>{formatPrice(total, state.language)}</b> : null}
         {hasPlate ? <p className="p-sub">{t('phone.plateInProgress')}</p> : null}
-        <p className="p-sub">
+        <p className="p-sub ticket-expiry">
           {t('phone.expires', { time: formatTime(draft.expiresAt, state.language) })}
         </p>
       </section>
@@ -152,7 +152,7 @@ export function PhoneLogin() {
     >
       <h1 className="p-title">{t('phone.kioskLoginTitle')}</h1>
       {done ? (
-        <p role="status" style={{ fontWeight: 800, color: 'var(--green)' }}>
+        <p role="status" className="login-success">
           {t('phone.kioskLoginDone')}
         </p>
       ) : (

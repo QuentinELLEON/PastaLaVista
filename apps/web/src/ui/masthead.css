@@ -1,0 +1,168 @@
+/* Typographie locale et formes communes de la carte. */
+@font-face {
+  font-family: Fraunces;
+  src: url('../assets/fonts/fraunces-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url('../assets/fonts/fraunces-latin-wght-italic.woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('../assets/fonts/nunito-sans-latin-wght-normal.woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('../assets/fonts/nunito-sans-cyrillic-wght-normal.woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+2116;
+}
+:root:lang(ru) {
+  --display: var(--font);
+}
+:is(
+  .k-title,
+  .p-title,
+  .launcher h1,
+  .phone h2,
+  .tile__name,
+  .p-row__name,
+  .option-row__name,
+  .k-usual h2,
+  .help-prompt__title,
+  .k-order-number
+) {
+  font-family: var(--display);
+  color: var(--red);
+  font-weight: 650;
+  line-height: 1.12;
+}
+:is(.k-title, .p-title, .launcher h1) {
+  font-style: italic;
+  font-weight: 470;
+  letter-spacing: -0.04em;
+}
+.k-title {
+  font-size: var(--title-50);
+}
+.p-title {
+  font-size: var(--title-36);
+}
+.k-top,
+.p-top {
+  background: var(--bg);
+  color: var(--ink);
+  border-bottom: 5px double var(--red);
+  position: relative;
+  z-index: 3;
+}
+.k-logo,
+.p-logo {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.055em;
+  color: var(--red);
+  gap: 8px;
+  white-space: nowrap;
+  padding: 0;
+}
+.launcher .k-logo {
+  font-size: clamp(24px, 7vw, 40px);
+}
+.k-logo {
+  font-size: var(--title-40);
+}
+.p-logo {
+  font-size: clamp(18px, 5.75vw, 26px);
+  gap: 4px;
+}
+.tool-btn,
+.p-badge,
+.visual-settings summary {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--bg);
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  padding: 0;
+}
+.tool-btn:first-child,
+.tool-btn--ok,
+span.p-badge,
+.visual-settings summary {
+  border: 0;
+  border-radius: 4px;
+}
+.tool-btn[aria-pressed='true'],
+.p-badge[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.visual-settings {
+  position: relative;
+  font-size: var(--text-16);
+}
+.visual-settings summary::-webkit-details-marker {
+  display: none;
+}
+.visual-settings > div {
+  position: absolute;
+  top: 100%;
+  right: -70px;
+  width: min(78vw, 330px);
+  padding: 16px;
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 16px #301b112b;
+}
+.visual-settings label,
+.visual-settings button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch-min);
+  width: 100%;
+  cursor: pointer;
+}
+.visual-settings button {
+  background: var(--green);
+  color: var(--on-accent);
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius);
+}
+.visual-settings input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--green);
+}
+.kiosk .visual-settings {
+  font-size: var(--text-26);
+}
+.kiosk .visual-settings svg {
+  width: 36px;
+  height: 36px;
+}
+.kiosk .visual-settings > div {
+  right: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--bg);
+}

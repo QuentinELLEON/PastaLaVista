@@ -1,3 +1,33 @@
+# La recette maison · version F
+
+La référence F fournie par l’équipe guide l’accueil et la carte de la borne, la carte du téléphone et la composition. Les prix et les descriptions proviennent du catalogue. Les écrans conservent les commandes d’aide, de contraste, de connexion, les raisons des suggestions et le rappel du terminal. Le bouton de réglages permet de masquer Pino et de couper les animations pendant la session.
+
+## Allergènes et régimes
+
+L’accès est fixe sous l’en-tête du téléphone et en bas de la borne. La liste s’ouvre dans un panneau indépendant du menu. Les choix s’appliquent immédiatement, y compris si l’on ferme avec la croix, le bouton « Terminé », Échap ou le retour du navigateur. Seul « Effacer les filtres » réinitialise tous les choix pendant la commande. Le bouton d’accès affiche le nombre de filtres et un aperçu des sélections.
+
+Sur les appareils de démonstration, cocher une option en bas de liste puis vérifier que les deux commandes de fermeture restent visibles. Essayer aussi le geste de retour du téléphone. Rouvrir les filtres et vérifier la sélection. Les filtres restent locaux à la session et ne sont pas transmis dans le QR. Le scénario automatisé se trouve dans `apps/web/browser/dietary.spec.ts`.
+
+## Reproduire le contrôle
+
+Depuis la racine, après installation des dépendances, lancer `npm run test:browser -w apps/web`. Utiliser le navigateur Chromium installé par `npx playwright install chromium` ou choisir Edge sous PowerShell avec `$env:PLV_BROWSER='msedge'`. Les tests démarrent leur propre API en mémoire sur le port 3101 et une prévisualisation locale sur le port 4173. Laisser ces deux ports libres.
+
+Les scénarios de `apps/web/browser` couvrent les cibles de 44 et 72 px après transformation, les débordements, les trois langues, le contraste, les préférences, la composition et le transfert par code jusqu’au paiement simulé. Les captures des écrans d’accueil, de menu et de composition couvrent 320 × 568, 390 × 844, 430 × 932, 768 × 1024, 810 × 1440 et 1080 × 1920. Les captures masquent les QR, les codes de retrait et les numéros de commande.
+
+Les autres scénarios couvrent le sélecteur de langue au clavier, la connexion, les favoris et l’historique, les allergènes, le mode protéines, l’aide, le chat, les erreurs de saisie, le panier et la confirmation. Le téléphone teste aussi la modification d’un plat après rechargement et son annulation par le bouton et par l’historique du navigateur. Les captures des écrans secondaires utilisent des dimensions choisies pour le scénario. La matrice des six dimensions concerne l’accueil, la carte et la composition.
+
+Les tests de transfert comparent les tracés SVG affichés avec ceux produits par le même encodeur pour les URL attendues, puis ouvrent ces URL dans une seconde session de navigateur. Ils couvrent les deux sens du transfert et la reprise par code de secours. La lecture optique reste à vérifier sur place.
+
+Pour les comparaisons locales, définir `$env:PLV_COMPARE='1'`. Créer les références manquantes avec `npm run test:browser -w apps/web -- --update-snapshots=missing`, examiner les PNG sous `apps/web/visual-baselines`, puis relancer normalement dans le même environnement. Les références et résultats locaux sont ignorés par Git. Une différence au-delà de 0,1 % des pixels exige une inspection.
+
+Sur matériel, contrôler le défilement, la portée assise et debout, le clavier virtuel, le lecteur d’écran, les deux sens de lecture QR et la remise à zéro après paiement. Pour le test physique, servir l’application depuis une adresse accessible aux deux appareils. Vérifier la connexion en scannant la borne depuis le téléphone, puis transférer une préparation en présentant le QR du téléphone au lecteur de la borne. Contrôler le contenu du ticket, le total, le mode de service et la disparition des données après la fin de session. Le paiement reste simulé.
+
+## Ressources
+
+Les photos restent celles de `apps/web/src/assets/products/CREDITS.md`. Les dessins originaux sont intégrés aux composants et aux fichiers SVG de `apps/web/src/assets/art`. Les fichiers WOFF2 locaux proviennent des distributions Fontsource Variable 6.0.1 de Fraunces et Nunito Sans. Leurs licences SIL OFL sont conservées dans `apps/web/src/assets/fonts`.
+
+---
+
 # Vérification visuelle du 01/12/2026
 
 Contrôle de la borne (810 × 1440) et du smartphone (390 × 844) en **français, anglais et russe**, demandé par [L21](https://github.com/QuentinELLEON/PastaLaVista/issues/27).

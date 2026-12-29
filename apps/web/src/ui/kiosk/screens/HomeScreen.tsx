@@ -12,6 +12,8 @@ import { Button } from '../../shared/Button';
 import { DietaryNotice } from '../../shared/DietaryNotice';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { Icon } from '../../shared/Icon';
+import { Garnish, PennePanel } from '../../shared/KitchenArt';
+import { PinoAssistant } from '../../shared/PinoAssistant';
 import { NutritionBadge } from '../../shared/NutritionBadge';
 import { CameraPresenceControl } from '../CameraPresence';
 import { InProgressCard, useInProgressOrder } from '../InProgressOrder';
@@ -113,12 +115,11 @@ export function HomeScreen() {
         <section className="k-hero" aria-label={t('app.name')}>
           <ProductPhoto productId="comp-classique" variant="hero" size={290} />
           <h1 className="pre-line">{t('home.tagline')}</h1>
-          <p>{t('home.touch')}</p>
+          <PinoAssistant pose="welcome" />
         </section>
       )}
 
       <section className="k-home" aria-label={t('mode.question')}>
-        <LanguageFlags />
         <h2 className="k-title" style={{ fontSize: 'var(--title-36)' }}>
           {t('mode.question')}
         </h2>
@@ -129,7 +130,6 @@ export function HomeScreen() {
             aria-pressed={state.mode === 'dine-in' && state.cart.length > 0}
             onClick={() => chooseMode('dine-in')}
           >
-            <Icon name="plate" size={84} />
             {t('mode.dineIn')}
           </button>
           <button
@@ -138,9 +138,12 @@ export function HomeScreen() {
             aria-pressed={state.mode === 'takeaway' && state.cart.length > 0}
             onClick={() => chooseMode('takeaway')}
           >
-            <Icon name="bag" size={84} />
             {t('mode.takeaway')}
           </button>
+        </div>
+        <div className="home-extras">
+          <LanguageFlags />
+          <Garnish />
         </div>
         {state.kioskLogin || (showUsual && state.customer?.recentOrders.length) ? (
           <Button block onClick={() => navigate(KIOSK_PATHS.favorites)}>
@@ -150,10 +153,7 @@ export function HomeScreen() {
         ) : null}
         {/* Commande déjà reprise : un second bouton « Terminer » prêterait à confusion */}
         {config.dialogue.codeEntryFallback && !inProgress ? (
-          <Button block onClick={() => navigate('/kiosk/retrieve')}>
-            <Icon name="phone" size={40} />
-            {t('home.retrieve')}
-          </Button>
+          <PennePanel onClick={() => navigate('/kiosk/retrieve')}>{t('home.retrieve')}</PennePanel>
         ) : null}
         <CameraPresenceControl />
         {state.customer ? null : (

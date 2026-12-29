@@ -1,3 +1,4 @@
+import { PinoAssistant } from '../../shared/PinoAssistant';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAdaptation } from '../../../adaptation/provider/AdaptationProvider';
@@ -81,7 +82,10 @@ function HelpDialog({
       initialFocus={isOffer ? '[data-help-dismiss]' : '[data-help-topic-choice]'}
       onCancel={isOffer ? offer.onDecline : onClose}
     >
-      <h2 id="kiosk-help-title">{isOffer ? t('help.title') : t('kioskHelp.questionsTitle')}</h2>
+      <h2 id="kiosk-help-title">
+        <PinoAssistant pose="help" />
+        {isOffer ? t('help.title') : t('kioskHelp.questionsTitle')}
+      </h2>
       <p id="kiosk-help-description">
         {isOffer ? t('kioskHelp.offerDescription') : t('kioskHelp.questionsDescription')}
       </p>

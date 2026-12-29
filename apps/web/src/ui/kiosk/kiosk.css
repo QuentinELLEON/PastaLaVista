@@ -14,7 +14,6 @@
   --nutrition-font: var(--text-20);
   --k-top: 112px;
   --k-steps: 72px;
-  --k-rail: 196px;
   /* Barre d'action compacte, même hauteur au choix et au paiement : « Payer » ne bouge pas (L29) */
   --k-dock: 232px;
   --k-terminal: 84px;
@@ -120,49 +119,6 @@
   min-height: 0;
   display: flex;
 }
-.k-rail {
-  width: var(--k-rail);
-  flex: none;
-  background: var(--surface);
-  border-right: 2px solid var(--line);
-  display: flex;
-  flex-direction: column;
-}
-.rail-item {
-  flex: none;
-  height: 144px;
-  border: 0;
-  border-bottom: 2px solid var(--line);
-  background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: var(--text-22);
-  font-weight: 800;
-  text-align: center;
-  padding: 0 8px;
-  transition: var(--adapt-transition);
-}
-.rail-item[aria-current] {
-  background: var(--red);
-  color: var(--on-accent);
-}
-.rail-item__badge {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 3px solid currentColor;
-  display: grid;
-  place-items: center;
-  font-size: var(--text-28);
-}
-.rail-item[data-done='true'] .rail-item__badge {
-  background: var(--green);
-  border-color: var(--green);
-  color: var(--on-accent);
-}
 .k-content {
   flex: 1;
   min-width: 0;
@@ -191,7 +147,7 @@
   font-size: var(--text-21);
 }
 /* Accueil sans marge intérieure : les réglages ne doivent pas coller aux bords */
-.k-content--bare > :is(.nutrition-controls, .diet-controls, .k-pace) {
+.k-content--bare > :is(.nutrition-controls, .k-pace) {
   flex-shrink: 0;
   margin: 8px 22px;
 }

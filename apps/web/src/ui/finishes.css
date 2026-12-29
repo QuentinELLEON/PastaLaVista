@@ -1,0 +1,313 @@
+/* Ticket de caisse, commun aux deux parcours. */
+.receipt {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  border-inline: 1px solid var(--line);
+  box-shadow: 0 4px 8px #5023000a;
+}
+.receipt-stamp {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    italic 700 var(--text-22)/1.2 Fraunces,
+    Georgia,
+    serif;
+  color: var(--red);
+  margin: 4px 0 10px;
+}
+.receipt-stamp:before,
+.receipt-stamp:after {
+  content: '';
+  flex: 1;
+  border-top: 4px double currentColor;
+}
+.receipt-lines > .card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 4px;
+}
+.receipt-lines > .card:last-child {
+  border-bottom: none;
+}
+.receipt .p-row {
+  border-bottom: 1px dashed var(--edge);
+}
+.receipt > p {
+  padding: 12px 4px 0;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.receipt-removal {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  animation: remove-line var(--sweep) ease-out;
+}
+.receipt-removal .pasta-art {
+  width: var(--touch-min);
+}
+@keyframes remove-line {
+  from {
+    opacity: 1;
+    transform: translateY(-25%);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-85%) rotate(35deg) scale(0.5);
+  }
+}
+.kiosk .receipt-stamp {
+  font-size: var(--text-28);
+}
+:is(
+  .k-favorite h2,
+  .receipt h2,
+  .k-login h2,
+  .k-help-dialog h2,
+  .k-modal h2,
+  .diet-dialog h2,
+  .favorite-line b,
+  .visual-settings strong
+) {
+  font-family: var(--display);
+  color: var(--red);
+  line-height: 1.16;
+}
+:is(.k-favorite, .receipt) .photo,
+.favorite-line .photo {
+  border-radius: 34% 5px;
+  flex-shrink: 0;
+}
+.k-favorite {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  padding-inline: 0;
+  flex-wrap: wrap;
+}
+.k-favorite__text {
+  flex: 1 1 235px;
+  overflow-wrap: anywhere;
+}
+.k-favorite__action {
+  margin-left: auto;
+  max-width: 100%;
+}
+.favorite-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 10px;
+  border-bottom: 1px dashed var(--edge);
+}
+.favorite-line > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.favorite-line b {
+  font-size: var(--text-18);
+}
+#phone-favorites-panel .p-card {
+  margin-block: 12px;
+  padding: 12px;
+}
+#phone-favorites-panel .p-card > p {
+  margin-block: 8px;
+  font-weight: 800;
+}
+.k-tabs__tab,
+.p-seg[role='tablist'] button {
+  background: transparent;
+  border: 2px solid var(--edge);
+  border-radius: 8px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+:is(.k-tabs, .p-seg) button[aria-selected='true'] {
+  background: var(--red);
+  color: var(--on-accent);
+  border-color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.k-language__choice,
+.k-pay,
+.k-where,
+.k-help-dialog,
+.visual-settings > div,
+.suggestion,
+.k-in-progress {
+  background: var(--slip);
+  border-radius: 24px 5px;
+  border-color: var(--edge);
+}
+.visual-settings > div,
+.k-where,
+.k-help-dialog,
+.p-chatbar {
+  border-block: 6px double var(--rigate);
+}
+.visual-settings > div {
+  max-height: 70dvh;
+  overflow: auto;
+}
+.visual-settings button {
+  border-radius: 30px 5px;
+}
+.visual-settings label {
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+}
+.visual-settings strong {
+  font-size: 1.14em;
+}
+.k-login,
+.p-ticket {
+  font-variant-numeric: tabular-nums;
+}
+.k-order-code,
+.p-ticket .p-code {
+  color: var(--green);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.k-order-number {
+  padding-inline: 0.1em;
+  border-block: 5px double currentColor;
+  padding-block: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.p-chatbar,
+.chat-input {
+  background: var(--bg);
+}
+.chat__bubble .pino {
+  float: left;
+  margin: 0 10px 4px 0;
+}
+.chat-input input {
+  border-radius: 18px 4px;
+  border-color: var(--edge);
+  color: var(--ink);
+}
+.pino-confetti {
+  animation: celebrate var(--sweep) ease-out;
+  transform-origin: center;
+}
+@keyframes celebrate {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+[data-contrast='high'] :is(.p-seg button, .btn--success) {
+  background-image: none;
+}
+[data-express='true'] :is(.pasta-art:not(.option-row *), .parmesan:not(.option-row *)) {
+  display: none;
+}
+[data-express='true'] :is(.btn, .p-add, .k-choice, .tile__plus) {
+  background-image: none;
+}
+
+.p-conversation {
+  overflow-y: auto;
+}
+.p-conversation > * {
+  flex-shrink: 0;
+}
+.p-conversation .p-chat {
+  min-height: min(190px, 42dvh);
+  padding: 10px 14px;
+}
+.p-conversation .chips {
+  padding-block: 3px;
+  gap: 3px;
+}
+.p-conversation .chip {
+  background: var(--slip);
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+.p-conversation .chat-input {
+  position: sticky;
+  bottom: 0;
+}
+@media (max-width: 360px) {
+  .p-conversation .p-chatbar .btn {
+    padding: 4px 6px;
+    font-size: var(--text-14);
+  }
+  .p-conversation .p-chatbar b {
+    font-size: var(--text-14);
+  }
+  .p-conversation .chat__bubble {
+    max-width: 98%;
+    font-size: var(--text-16);
+  }
+}
+:is(
+  .k-concept__step,
+  .k-offer,
+  .k-modal,
+  .retrieve-hint,
+  [data-help-target='retrieve'],
+  .login-success,
+  .k-login
+) {
+  border: 1px solid var(--edge);
+  border-block: 5px double var(--rigate);
+  border-radius: 24px 4px;
+  background: var(--slip);
+}
+.k-offer h2,
+.banner-success h1,
+.k-concept__step h2,
+[data-help-target='retrieve'] h2,
+.k-in-progress h2 {
+  font-family: var(--display);
+}
+.order-code__input {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--edge);
+}
+.login-success {
+  padding: 18px;
+  color: var(--green);
+  font-weight: 800;
+}
+.nutrition-toggle[aria-pressed='true'],
+.nutrition-toggle[aria-checked='true'] {
+  border: 2px solid var(--green);
+}
+:is(.phone, .kiosk)[data-profile='guided'] .spaghetti {
+  padding-block: 10px;
+  border-block: 4px double var(--rigate);
+}
+:is(.phone, .kiosk)[data-profile='guided'] .spaghetti [aria-current] {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.phone .receipt-edit {
+  align-self: flex-start;
+  min-height: var(--touch-min);
+  padding: 4px 12px;
+  font-size: var(--text-16);
+  margin-top: 4px;
+}
+.phone .receipt .p-row {
+  flex-wrap: wrap;
+}
+.phone .receipt .p-row__text {
+  flex-basis: 135px;
+}
+.phone .receipt .qty {
+  margin-left: auto;
+}

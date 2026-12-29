@@ -10,7 +10,7 @@ interface Props {
 export function QrCode({ value, size, label }: Props) {
   return (
     <div className="qr" role="img" aria-label={label}>
-      <QRCodeSVG value={value} size={size} level="M" marginSize={0} />
+      <QRCodeSVG value={value} size={size} level="M" marginSize={4} />
     </div>
   );
 }

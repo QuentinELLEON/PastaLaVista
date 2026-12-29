@@ -1,3 +1,4 @@
+import { PinoAssistant } from './PinoAssistant';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { ChatReplyDto, ChatSuggestionDto, OrderLineInput } from '@pastalavista/shared';
 import { dietaryIssue } from '../../domain/catalog/dietary';
@@ -50,7 +51,7 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
   const conversationId = useRef<string>(undefined);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView?.({ block: 'end' });
+    if (messages.length > 1 || busy) endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [messages, busy]);
 
   function append(message: Omit<Message, 'id'>) {
@@ -138,6 +139,7 @@ export function ChatPanel({ onAddSuggestion, onModifySuggestion, onShowMenu, onC
             return (
               <div key={message.id} style={{ display: 'contents' }}>
                 <p className={`chat__bubble chat__bubble--${message.from}`}>
+                  {message.id === 0 ? <PinoAssistant pose="help" /> : null}
                   {allExcluded ? t('diet.noChatMatch') : message.text}
                 </p>
                 {adjustment ? (

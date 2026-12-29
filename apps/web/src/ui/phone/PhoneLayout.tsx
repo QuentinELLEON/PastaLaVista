@@ -1,3 +1,4 @@
+import { VisualPreferences } from '../shared/PinoAssistant';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdaptation } from '../../adaptation/provider/AdaptationProvider';
@@ -7,7 +8,6 @@ import { DietaryControls } from '../shared/DietaryControls';
 import { Icon, Logo } from '../shared/Icon';
 import { NutritionControls, NutritionDefault, NutritionToggle } from '../shared/NutritionToggle';
 import { TargetedHelp } from '../shared/TargetedHelp';
-import './phone.css';
 
 function PhoneHelp() {
   const { state, dispatch } = useSession();
@@ -40,6 +40,7 @@ interface Props {
   footer?: ReactNode;
   /** Chat : le corps gère lui-même son défilement. */
   fill?: boolean;
+  dietary?: boolean;
   nutrition?: 'choice' | 'toppings';
 }
 
@@ -47,8 +48,8 @@ interface Props {
  * Ossature du smartphone : barre du haut, corps en une colonne, barre d'action en bas.
  * Elle partage jetons, boutons et composants avec la borne ; seule la disposition diffère.
  */
-export function PhoneLayout({ children, footer, fill, nutrition }: Props) {
-  const { state, dispatch, t } = useSession();
+export function PhoneLayout({ children, footer, fill, nutrition, dietary = !!nutrition }: Props) {
+  const { visual, state, dispatch, t } = useSession();
   const { config } = useAdaptation();
   const navigate = useNavigate();
   return (
@@ -57,6 +58,9 @@ export function PhoneLayout({ children, footer, fill, nutrition }: Props) {
         className="phone"
         data-density={config.presentation.density}
         data-profile={config.profile}
+        data-journey={config.dialogue.journey}
+        data-express={config.dialogue.journey === 'express'}
+        data-motion={visual.motion}
         lang={state.language}
       >
         <header className="p-top">
@@ -71,6 +75,7 @@ export function PhoneLayout({ children, footer, fill, nutrition }: Props) {
             {t('app.name')}
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <VisualPreferences />
             <button
               type="button"
               className="p-badge"
@@ -94,15 +99,15 @@ export function PhoneLayout({ children, footer, fill, nutrition }: Props) {
             )}
           </div>
         </header>
+        {dietary ? <DietaryControls /> : null}
         <main
-          className={fill ? '' : 'p-body'}
+          className={fill ? 'p-conversation' : 'p-body'}
           style={
             fill ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' } : undefined
           }
         >
           <PhoneHelp />
           {nutrition && !state.helpRequested ? <NutritionControls /> : null}
-          {nutrition ? <DietaryControls /> : null}
           {children}
         </main>
         <TargetedHelp />

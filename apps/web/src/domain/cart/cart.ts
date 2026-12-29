@@ -117,3 +117,9 @@ export function cartToInputs(cart: OrderLine[]): OrderLineInput[] {
     options,
   }));
 }
+
+/** Une composition supprimée du catalogue reste modifiable à partir de ses options. */
+export function canEditPlate(line: OrderLine, catalog: Catalog): boolean {
+  const kind = catalog.byId.get(line.productId)?.kind;
+  return kind === 'pasta' || kind === 'composition' || (!kind && line.options.length > 0);
+}

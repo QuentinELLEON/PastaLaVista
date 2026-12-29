@@ -1,0 +1,346 @@
+/* Le contour de la feuille reste indépendant du contenu. */
+.btn,
+.k-choice,
+.tile__plus,
+.p-add,
+.p-seg button {
+  border-radius: calc(var(--touch-min) * 0.8) 7px;
+  line-height: 1.15;
+  transition: var(--adapt-transition);
+}
+.btn,
+.k-choice {
+  height: auto;
+  min-height: var(--btn-h);
+  padding: 10px 18px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.btn:not(.btn--primary, .btn--success, .btn--danger),
+.k-choice {
+  background: var(--bg);
+  color: var(--green);
+  border-color: var(--green);
+}
+.btn--primary,
+.btn--success,
+.k-home .k-choice:first-child,
+.k-choice[aria-pressed='true'],
+.tile__plus,
+.p-add,
+.p-seg button[aria-pressed='true'] {
+  background-color: var(--green);
+  color: var(--on-accent);
+  border-color: var(--green);
+  background-image: url('../assets/art/basil-veins.svg');
+  background-size: 100% 100%;
+}
+.btn--danger,
+.p-error,
+.k-pay-error {
+  color: var(--error);
+  border-color: var(--error);
+}
+:is(.btn, .k-choice, .p-add, .penne-panel):enabled:active {
+  scale: 0.97;
+}
+.btn:disabled,
+.p-bar .btn:disabled,
+.k-dock .btn:disabled {
+  background: var(--line);
+  border-color: var(--line);
+  color: var(--ink);
+  opacity: 1;
+}
+[data-contrast='high'] .btn:disabled {
+  background: var(--bg);
+  color: var(--ink);
+  border-style: dashed;
+}
+.penne-panel {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  color: var(--espresso);
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 850;
+  font-size: var(--text-18);
+  text-align: left;
+  padding: 10px 6%;
+  gap: 8px;
+  width: 100%;
+}
+.penne-panel:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(to top, #9c652c 0 2px, transparent 2px 5px) bottom/100% 11px no-repeat,
+    linear-gradient(to bottom, #ffffff52, transparent 20%, transparent 77%, #ae701e33),
+    var(--pasta);
+  clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+  border-radius: 12px;
+}
+.kiosk .penne-panel {
+  font-size: var(--text-28);
+  min-height: 96px;
+}
+.pasta-art,
+.parmesan,
+.garnish,
+.pino {
+  pointer-events: none;
+  flex: none;
+}
+.pasta-art {
+  width: clamp(58px, 19vw, 84px);
+}
+.kiosk .pasta-art {
+  width: 108px;
+}
+.parmesan {
+  width: 1.3em;
+  vertical-align: middle;
+  margin-right: 0.4em;
+}
+.garnish {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--title-44);
+}
+.garnish .pasta-art {
+  width: 62px;
+}
+.garnish .parmesan {
+  margin: 0;
+}
+.pino {
+  width: 50px;
+  vertical-align: middle;
+  margin-inline: 8px;
+}
+.kiosk .pino {
+  width: 78px;
+}
+.pino--done {
+  display: block;
+  margin: auto;
+  width: 150px !important;
+  animation: salute var(--sweep) ease-out;
+}
+.pino--welcome {
+  position: absolute;
+  bottom: 6%;
+  right: 4%;
+  transform: rotate(9deg);
+}
+.pino--empty {
+  align-self: center;
+}
+[data-express='true'] :is(.pino, .garnish),
+[data-contrast='high'] :is(.garnish, .pino) {
+  display: none;
+}
+:is(.k-modal, .help-prompt, .targeted-help, .k-pace, .p-card, .diet-dialog, .k-usual) {
+  border: 1px solid var(--edge);
+  border-block: 6px double var(--rigate);
+  border-radius: 20px 4px;
+  background: var(--slip);
+  color: var(--ink);
+}
+.receipt {
+  background: var(--slip);
+  border-block: 2px dashed var(--edge);
+  padding: 14px;
+}
+.receipt-lines > .card {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px dashed var(--edge);
+}
+/* Spaghetti entre les centres des jalons, indépendant de leur nombre. */
+.spaghetti {
+  color: var(--ink);
+  font-weight: 800;
+  --dot: 24px;
+}
+.spaghetti p {
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.spaghetti ol {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+}
+.spaghetti li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.spaghetti li:not(:last-child):before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 100%;
+  height: var(--dot);
+  background: center/100% 100% no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C32 -9 68 33 100 12' fill='none' stroke='%23ae7c37' stroke-width='2.6'/%3E%3C/svg%3E");
+}
+.spaghetti li:nth-child(even):before {
+  transform: scaleY(-1);
+}
+.spaghetti li > span,
+.spaghetti .rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-direction: column;
+  justify-content: flex-start;
+  background: none;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  height: auto;
+  width: 100%;
+  font-size: var(--text-14);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.spaghetti .rail-item {
+  font-size: var(--text-22);
+  min-height: var(--touch-min);
+}
+.noodle-dot {
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  background: var(--bg);
+  color: var(--green);
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+}
+.noodle-dot svg {
+  width: 90%;
+}
+.spaghetti [aria-current] .noodle-dot,
+.spaghetti [data-done='true'] .noodle-dot {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--on-accent);
+}
+.spaghetti [aria-current] .noodle-dot {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+  animation: salute var(--sweep);
+}
+.kiosk .spaghetti {
+  --dot: 38px;
+}
+.kiosk .spaghetti p {
+  font-size: var(--text-20);
+}
+@keyframes salute {
+  from {
+    transform: translateY(6px) rotate(-8deg);
+  }
+}
+@keyframes twirl {
+  from {
+    transform: rotate(-180deg);
+  }
+}
+.fork-load {
+  animation: twirl var(--sweep);
+}
+@keyframes sprinkle {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+.option-row--selected .parmesan {
+  animation: sprinkle var(--quick);
+}
+[data-motion='false'] *,
+[data-express='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+[data-contrast='high'] .penne-panel {
+  background: var(--bg);
+  border: 2px solid;
+  color: var(--ink);
+}
+[data-contrast='high'] .penne-panel:before {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+:is(.bar-amount, .k-dock__bump) {
+  position: relative;
+}
+:is(.bar-amount, .k-dock__bump) .pasta-art {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 38px;
+  opacity: 0;
+  animation: serve var(--sweep) ease-in both;
+}
+@keyframes serve {
+  from {
+    transform: translate(65px, -65px) rotate(45deg);
+    opacity: 1;
+  }
+  to {
+    transform: translate(0, -6px);
+    opacity: 0;
+  }
+}
+.qty__value > span {
+  display: inline-block;
+  animation: sprinkle var(--quick);
+}
+.spaghetti li[data-done='true']:before {
+  animation: unroll var(--sweep);
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+:is(.btn--primary, .k-choice, .p-add):enabled:active {
+  color: var(--paper);
+  background: var(--pressed);
+}
+:is([data-motion='false'], [data-express='true'])
+  :is(.btn, .k-choice, .p-add, .penne-panel):active {
+  scale: 1;
+}
+:is([data-motion='false'], [data-express='true']) *::before {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .k-choice, .p-add, .penne-panel):enabled:active {
+    scale: 1;
+  }
+}

@@ -1,3 +1,4 @@
+import { PinoAssistant } from './PinoAssistant';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DRAFT_CODE_DIGITS, DRAFT_CODE_PREFIX } from '@pastalavista/shared';
@@ -6,7 +7,6 @@ import { useTargetedHelp } from '../../adaptation/provider/TargetedHelpProvider'
 import { useSession } from '../../state/SessionProvider';
 import { Button } from './Button';
 import { OrderRecap } from './OrderRecap';
-import './targeted-help.css';
 
 const CODE_EXAMPLE = `${DRAFT_CODE_PREFIX}${'1234567890'.slice(0, DRAFT_CODE_DIGITS)}`;
 
@@ -70,6 +70,7 @@ export function TargetedHelp({ suspended = false }: { suspended?: boolean }) {
     <div className="targeted-help-live" aria-live="polite" data-help-offer>
       {shown ? (
         <div className="targeted-help" data-targeted-help={shown.rule.id}>
+          <PinoAssistant pose="help" />
           <Advice key={shown.rule.id} help={shown} onClose={close} />
         </div>
       ) : null}

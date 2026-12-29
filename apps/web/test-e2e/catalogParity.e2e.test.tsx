@@ -79,7 +79,7 @@ describe('parité du catalogue entre la borne et le smartphone', () => {
   async function phoneOffer(): Promise<Offer> {
     openApp('/m/menu');
     const chips = await screen.findByRole('group', { name: 'Catégories' });
-    await screen.findByRole('button', { name: '+ La Classique' });
+    await screen.findByRole('button', { name: 'Ajouter La Classique' });
     return browse(chips, () => texts('.p-list .p-row__name'));
   }
 
