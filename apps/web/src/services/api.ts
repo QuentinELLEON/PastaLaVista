@@ -2,6 +2,7 @@ import {
   DRAFT_TOKEN_HEADER,
   KIOSK_LOGIN_SESSION_HEADER,
   type CategoryDto,
+  chatRemovalSchema,
   chatSettingsSchema,
   type ChatReplyDto,
   type CreateDraftRequest,
@@ -105,14 +106,20 @@ export const orderApi = {
 };
 
 export const chatApi = {
-  reply: (message: string, locale: Locale) =>
-    request<ChatReplyDto>('/chat', { method: 'POST', body: { message, locale } }).then(
-      ({ settings, ...reply }): ChatReplyDto => {
-        // Frontière : des réglages mal formés, ou avec un champ inconnu, sont ignorés en entier
-        const parsed = chatSettingsSchema.safeParse(settings);
-        return parsed.success ? { ...reply, settings: parsed.data } : reply;
-      },
-    ),
+  reply: (message: string, locale: Locale, conversationId?: string) =>
+    request<ChatReplyDto>('/chat', {
+      method: 'POST',
+      body: { message, locale, conversationId },
+    }).then(({ settings, remove, ...reply }): ChatReplyDto => {
+      // Frontière : des réglages ou un retrait mal formés, ou avec un champ inconnu, sont ignorés
+      const parsedSettings = chatSettingsSchema.safeParse(settings);
+      const parsedRemoval = chatRemovalSchema.safeParse(remove);
+      return {
+        ...reply,
+        ...(parsedSettings.success ? { settings: parsedSettings.data } : {}),
+        ...(parsedRemoval.success ? { remove: parsedRemoval.data } : {}),
+      };
+    }),
 };
 
 export const favoriteApi = {

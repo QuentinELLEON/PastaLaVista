@@ -12,7 +12,12 @@ export interface IdGenerator {
   newDraftCode(): string;
 }
 
+export interface ChatOptions {
+  /** Reprend tel quel l'identifiant de conversation fourni, même inconnu (session ACP). */
+  adoptConversationId?: boolean;
+}
+
 /** Moteur de conversation : l'implémentation à règles pourra être remplacée par un modèle de langage contraint par le catalogue. */
 export interface ChatEngine {
-  reply(request: ChatRequest): Promise<ChatReplyDto>;
+  reply(request: ChatRequest, options?: ChatOptions): Promise<ChatReplyDto>;
 }

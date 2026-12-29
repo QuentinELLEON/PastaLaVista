@@ -24,6 +24,73 @@ API REST JSON, préfixe **`/api/v1`**. Par défaut : `http://localhost:3001`. CO
 | `CODE_GENERATION_FAILED` | 503 | Plus de code `PL-xxxx` disponible |
 | `INTERNAL_ERROR` | 500 | Erreur non prévue, sans détail interne |
 
+## Serveur MCP
+
+`POST /mcp` (**hors** du préfixe `/api/v1`) expose le menu et les brouillons de commande à des agents, par le [protocole MCP](https://modelcontextprotocol.io/) en « Streamable HTTP », sans état. Les dépôts sont ceux de l'API REST : un brouillon créé par MCP se récupère à la borne.
+
+| Outil | Entrée | Réponse |
+|---|---|---|
+| `list_products` | `{ locale }` | `{ products }` : mêmes champs que `GET /catalog/products`, avec les kcal et protéines des compositions et formules calculées |
+| `create_order_draft` | `{ mode, locale, lines }` | `{ draft, token }` ; `draft.code` (`PL-xxxx`) se présente à la borne |
+| `get_order_draft` | `{ id, token }` | `{ draft }` |
+| `update_order_draft` | `{ id, token, mode, locale, lines }` | `{ draft }` |
+
+- Entrées validées avec les schémas partagés ; tout champ en trop est refusé. Aucun outil n'accepte ni ne renvoie de `customerId`, et le paiement n'est pas exposé.
+- Une erreur métier revient comme erreur d'outil (`{ "error": { "code", "message" } }`, codes du tableau ci-dessus), sans détail interne.
+- **Pas d'authentification** : la route n'accepte que les en-têtes `Host` et `Origin` de la machine locale, et l'API écoute sur `127.0.0.1` par défaut. Ne pas l'exposer sur un réseau en l'état.
+
+## Agent ACP
+
+L'assistant est aussi exposé par un sous-ensemble d'[ACP](https://github.com/i-am-bee/acp) (Agent Communication Protocol), sous le préfixe **`/acp`** (choix du projet, hors `/api/v1`).
+
+| Route | Réponse |
+|---|---|
+| `GET /acp/agents?limit=&offset=` | `{ agents: [manifeste] }` : un seul agent, `pastalavista-assistant` |
+| `GET /acp/agents/{name}` | Son manifeste |
+| `POST /acp/runs` | Une exécution terminée : `{ agent_name, session_id, run_id, status: "completed", output, created_at, finished_at }` |
+
+```json
+{
+  "agent_name": "pastalavista-assistant",
+  "session_id": "<UUID facultatif>",
+  "input": [{ "role": "user", "parts": [{ "content_type": "text/plain", "content": "Ajoute une eau" }] }]
+}
+```
+
+- **Langue** : en-tête `Accept-Language` (`fr`, `en` ou `ru` ; français à défaut). ACP n'a pas de champ prévu pour cela.
+- **Sortie** : une partie `text/plain` et, au besoin, une partie `application/json` : `{ intent, suggestions, settings?, draft?, callStaff? }`. Les réglages sont seulement proposés : un client ACP ne change l'écran d'aucune borne ni d'aucun téléphone.
+- **`session_id`** : reprend la mémoire de conversation décrite plus bas (10 minutes, en mémoire vive). Sans lui, le serveur en crée un. Comme le protocole laisse le client le choisir, il doit être un UUID aléatoire : qui le connaît peut poursuivre la conversation. La commande est tenue dans un brouillon (`keepDraft`).
+- **Erreurs** (format ACP) : `{ code, message, data? }`, `code` valant `invalid_input`, `not_found` ou `server_error`.
+- **Limites de conformité** : mode `sync` seulement (`async` et `stream` sont refusés), pas de `/ping`, ni de reprise, d'annulation, d'événements ou de sessions distribuées (`session`) ; seul le dernier message `user` est lu, en `text/plain` sur place. ACP est archivé au profit d'A2A, qui n'est pas pris en charge.
+- **Pas d'authentification** : usage local seulement, comme le reste de l'API.
+
+## Scénario de démonstration MCP et ACP
+
+Le même scénario est vérifié automatiquement par `apps/api/test/scenario-mcp-acp.test.ts`. Lancer `npm run dev`, puis :
+
+1. **Conversation et adaptation** (smartphone, <http://localhost:5173/m/chat>) : « Écrivez plus gros, thème sombre et plus de contraste » (appliqué, annulable), « Beaucoup de protéines », « Ajoute la première » puis toucher « Ajouter à la commande », « Ajoute une eau » puis confirmer, « Enlève la boisson » puis « Retirer ».
+2. **Agent MCP** (PowerShell) : créer une commande et lire son code.
+
+```powershell
+$api = 'http://127.0.0.1:3001'
+$call = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"create_order_draft","arguments":{"mode":"dine-in","locale":"fr","lines":[{"productId":"pasta-penne","quantity":1,"extraXl":false,"options":[{"productId":"sauce-bolognaise","quantity":1}]}]}}}'
+$reply = Invoke-RestMethod "$api/mcp" -Method Post -ContentType 'application/json' -Headers @{ Accept = 'application/json, text/event-stream' } -Body $call
+(($reply -split 'data: ')[1] | ConvertFrom-Json).result.structuredContent.draft.code
+```
+
+3. **Borne** (<http://localhost:5173/kiosk>) : « Terminer ma commande du téléphone », saisir le code, payer (simulé). La commande n'arrive en cuisine qu'à ce moment (`GET /api/v1/kitchen/tickets`).
+4. **Agent ACP** (même fenêtre PowerShell) : la conversation garde le fil et rend un second code, à reprendre à la borne.
+
+```powershell
+$session = [guid]::NewGuid().ToString()
+function Send-Acp($text) {
+  $body = @{ agent_name = 'pastalavista-assistant'; session_id = $session; input = @(@{ role = 'user'; parts = @(@{ content_type = 'text/plain'; content = $text }) }) } | ConvertTo-Json -Depth 6
+  (Invoke-RestMethod "$api/acp/runs" -Method Post -ContentType 'application/json; charset=utf-8' -Body $body).output[0].parts.content
+}
+Send-Acp 'Beaucoup de protéines'
+Send-Acp 'Ajoute la première'
+```
+
 ## Santé
 
 `GET /health` → `{ "status": "ok", "time": "..." }`
@@ -107,11 +174,16 @@ Le serveur recalcule les montants au paiement. Si un produit du brouillon a disp
 
 ## Chatbot
 
-`POST /chat` `{ message, locale }` → `{ intent, locale, text, suggestions, callStaff }`.
+`POST /chat` `{ message, locale, conversationId?, keepDraft? }` → `{ intent, locale, text, suggestions, callStaff, conversationId?, settings?, remove?, draft? }`.
 
-- `intent` : `greeting`, `recommend`, `show-menu`, `call-staff`, `fallback`.
-- Reconnaît en français, anglais et russe : sucres lents, protéines, budget (« moins de 12 € »), menu, appel d'un employé.
+- `intent` : `greeting`, `recommend`, `show-menu`, `call-staff`, `adjust-display`, `allergens`, `diet`, `calories`, `payment`, `add-to-order`, `remove-from-order`, `fallback`.
+- Reconnaît en français, anglais et russe : sucres lents, protéines, budget (« moins de 12 € »), menu, allergènes, sans gluten ou végétarien, calories d'un plat, paiement, appel d'un employé.
+- Salutation, paiement, appel d'un employé et réglages : réponse directe. Pour le reste, l'assistant lit le menu en appelant l'outil MCP `list_products` (client interne, même processus, sans réseau).
+- Allergènes : d'après le catalogue seulement. Une information incomplète est dite comme telle, et aucune réponse ne déclare un produit sans risque ; un employé est toujours proposé.
 - `suggestions[]` : `{ id, title, lines, totals: { totalCents, kcal, proteinG } }`, **toujours construites à partir du catalogue réel** (jamais de produit inventé).
+- **Conversation** : la réponse donne un `conversationId` aléatoire dès qu'il y a quelque chose à retenir ; le renvoyer permet « ajoute la première ». Le serveur garde en mémoire vive les dernières propositions et la référence du brouillon, **jamais les messages**, au plus 500 conversations, oubliées après 10 minutes sans message. Sans conversation valide, l'assistant demande une précision.
+- **Commandes** (« ajoute la première », « enlève la boisson ») : par défaut, le panier du client reste la référence. L'ajout revient dans `suggestions`, le retrait dans `remove: { productIds }` ; le client confirme.
+- **`keepDraft: true`** (client sans panier) : l'assistant tient la commande dans un brouillon, par les outils `create_order_draft`, `get_order_draft` et `update_order_draft`, et renvoie `draft: { code, lines, totals }`. Un brouillon déjà passé à la borne n'est plus modifié.
 - Implémentation à règles derrière l'interface `ChatEngine` : un modèle de langage contraint par le catalogue pourra la remplacer.
 
 Exemple : « beaucoup de sucres lents et de protéines » → Complètes XL, Bolognaise, Poulet grillé × 2 : 17,00 €, 1 300 kcal, 104 g.

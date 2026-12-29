@@ -1,59 +1,29 @@
-import type {
-  ChatIntent,
-  ChatReplyDto,
-  ChatRequest,
-  ChatSettingsDto,
-  ChatSuggestionDto,
-} from '@pastalavista/shared';
-import type { ChatEngine } from '../domain/ports/system';
-import type { CatalogService } from '../domain/services/catalog-service';
-import { CHAT_TEXTS, KEYWORDS } from './chat-texts';
+import type { ChatReplyDto, ChatRequest, ChatSuggestionDto } from '@pastalavista/shared';
+import type { Conversation, ConversationStore } from '../domain/ports/conversation-store';
+import type { DraftTools } from '../domain/ports/draft-tools';
+import type { MenuSource } from '../domain/ports/menu-source';
+import type { ChatEngine, ChatOptions } from '../domain/ports/system';
+import { CHAT_TEXTS } from './chat-texts';
+import { COMMAND_WORDS, type Command } from './command-words';
+import { detectDiets, detectIntent, detectNeeds, type Needs } from './intent';
+import {
+  allergenAnswer,
+  calorieAnswer,
+  dietIntro,
+  matchesDiets,
+  pickDistinctPlates,
+  vegetarianAnswer,
+  type Answer,
+} from './menu-answers';
+import { findMentions, mentions } from './menu-words';
+import { OrderCommands, type OrderOutcome } from './order-commands';
 import { buildCandidates, compareByNeed, type Candidate } from './plate-candidates';
 import { detectSettings } from './setting-detector';
 
-const CENTS_PER_EURO = 100;
-const DEFAULT_BUDGET_CENTS = 1000;
 const MAX_SUGGESTIONS = 2;
-// Nombre en euros précédé ou suivi du symbole, ex. « moins de 12 € », « under 12 », « до 12 »
-const AMOUNT_PATTERN = /([0-9]+(?:[.,][0-9]{1,2})?)/;
 
-interface Needs {
-  slowCarbs: boolean;
-  protein: boolean;
-  budgetCents: number | null;
-}
-
-function includesAny(text: string, keywords: readonly string[]): boolean {
-  return keywords.some((keyword) => text.includes(keyword));
-}
-
-function detectBudget(text: string): number | null {
-  if (!includesAny(text, KEYWORDS.budget)) return null;
-  const amount = AMOUNT_PATTERN.exec(text)?.[1];
-  return amount
-    ? Math.round(Number(amount.replace(',', '.')) * CENTS_PER_EURO)
-    : DEFAULT_BUDGET_CENTS;
-}
-
-function detectNeeds(text: string): Needs {
-  return {
-    slowCarbs: includesAny(text, KEYWORDS.slowCarbs),
-    protein: includesAny(text, KEYWORDS.protein),
-    budgetCents: detectBudget(text),
-  };
-}
-
-function hasNeed(needs: Needs): boolean {
-  return needs.slowCarbs || needs.protein || needs.budgetCents !== null;
-}
-
-function detectIntent(text: string, needs: Needs, settings?: ChatSettingsDto): ChatIntent {
-  if (includesAny(text, KEYWORDS.callStaff)) return 'call-staff';
-  if (hasNeed(needs)) return 'recommend';
-  if (includesAny(text, KEYWORDS.menu)) return 'show-menu';
-  if (settings) return 'adjust-display';
-  if (includesAny(`${text} `, KEYWORDS.greeting)) return 'greeting';
-  return 'fallback';
+function detectCommand(text: string): Command | undefined {
+  return (['remove', 'add'] as const).find((command) => mentions(text, COMMAND_WORDS[command]));
 }
 
 function toSuggestion(candidate: Candidate, index: number): ChatSuggestionDto {
@@ -66,18 +36,83 @@ function toSuggestion(candidate: Candidate, index: number): ChatSuggestionDto {
 }
 
 /**
- * Chatbot à règles : détecte un besoin (sucres lents, protéines, budget) dans fr / en / ru
- * puis propose uniquement des plats construits à partir du catalogue réel. Aucun message n'est conservé.
+ * Chatbot à règles : détecte un besoin ou une commande dans fr / en / ru, et ne propose que des
+ * plats construits à partir du catalogue réel. Les messages ne sont jamais conservés ; seules les
+ * dernières propositions et la référence du brouillon le sont, en mémoire vive et un temps limité.
  */
 export class RuleBasedChatEngine implements ChatEngine {
-  constructor(private readonly catalog: CatalogService) {}
+  private readonly orders: OrderCommands;
 
-  async reply(request: ChatRequest): Promise<ChatReplyDto> {
-    const texts = CHAT_TEXTS[request.locale];
+  constructor(
+    private readonly menu: MenuSource,
+    drafts: DraftTools,
+    private readonly conversations: ConversationStore,
+  ) {
+    this.orders = new OrderCommands(menu, drafts);
+  }
+
+  async reply(request: ChatRequest, options: ChatOptions = {}): Promise<ChatReplyDto> {
+    const id = request.conversationId;
+    const conversation = id ? await this.conversations.get(id) : null;
     // Les passages sur l'affichage sont retirés avant de chercher un besoin
     const { settings, remainder: text } = detectSettings(request.message);
+    const command = detectCommand(text);
+    let outcome = command ? await this.orders.handle(command, text, request, conversation) : null;
+    let reply: ChatReplyDto | undefined;
+    if (!outcome) {
+      reply = await this.answer(request, text, settings);
+      // « Ajoute » sans rien désigner ni autre demande : préciser au lieu de deviner
+      if (command && reply.intent === 'fallback') outcome = this.orders.clarify(command, request);
+    }
+    if (outcome) {
+      reply = {
+        locale: request.locale,
+        callStaff: false,
+        ...(settings ? { settings } : {}),
+        ...outcome.reply,
+      };
+    }
+    return this.remember(reply as ChatReplyDto, { id, previous: conversation, outcome, options });
+  }
+
+  /** Retient les propositions et le brouillon, et rend l'identifiant de la conversation. */
+  private async remember(
+    reply: ChatReplyDto,
+    {
+      id,
+      previous,
+      outcome,
+      options,
+    }: {
+      id: string | undefined;
+      previous: Conversation | null;
+      outcome: OrderOutcome | null;
+      options: ChatOptions;
+    },
+  ): Promise<ChatReplyDto> {
+    // Une commande ne remplace pas les propositions : « la deuxième » doit rester la même
+    const proposed = !outcome && reply.suggestions.length > 0;
+    const draft = outcome?.draft === undefined ? previous?.draft : (outcome.draft ?? undefined);
+    if (!proposed && !draft && !previous) return reply;
+    const conversationId = await this.conversations.save(
+      id,
+      {
+        suggestions: proposed ? reply.suggestions : (previous?.suggestions ?? []),
+        ...(draft ? { draft } : {}),
+      },
+      options.adoptConversationId,
+    );
+    return { ...reply, conversationId };
+  }
+
+  private async answer(
+    request: ChatRequest,
+    text: string,
+    settings: ChatReplyDto['settings'],
+  ): Promise<ChatReplyDto> {
+    const texts = CHAT_TEXTS[request.locale];
     const needs = detectNeeds(text);
-    const intent = detectIntent(text, needs, settings);
+    const intent = detectIntent(request.message, text, needs, settings);
     const base = {
       locale: request.locale,
       intent,
@@ -94,6 +129,9 @@ export class RuleBasedChatEngine implements ChatEngine {
         };
       case 'call-staff':
         return { ...base, text: texts.callStaff };
+      // Salutation, paiement, employé : réponse directe, le menu n'est pas lu
+      case 'payment':
+        return { ...base, text: texts.payment };
       case 'greeting':
         return { ...base, text: texts.greeting };
       case 'fallback':
@@ -102,11 +140,75 @@ export class RuleBasedChatEngine implements ChatEngine {
         return { ...base, text: texts.menu, suggestions: await this.popularSuggestions(request) };
       case 'recommend':
         return this.recommend(request, needs, base);
+      case 'allergens':
+        return { ...base, ...(await this.allergens(text, request)) };
+      case 'diet':
+        return this.diet(text, request, needs, base);
+      case 'calories':
+        return { ...base, ...(await this.calories(request)) };
     }
   }
 
+  private async allergens(text: string, request: ChatRequest): Promise<Answer> {
+    const products = await this.menu.listProducts(request.locale);
+    const question = findMentions(text, products, { allergens: true });
+    return allergenAnswer(question, products, request.locale);
+  }
+
+  private async calories(request: ChatRequest): Promise<Answer> {
+    const products = await this.menu.listProducts(request.locale);
+    const named = findMentions(request.message, products, { allergens: false }).products;
+    if (named.length) return calorieAnswer(named, products, request.locale);
+    return {
+      text: CHAT_TEXTS[request.locale].caloriesPopular,
+      suggestions: buildCandidates(products)
+        .filter((candidate) => candidate.isComposition)
+        .map(toSuggestion),
+    };
+  }
+
+  /** « Sans gluten » ou « végétarien » : propose des plats, ou renseigne sur un produit cité. */
+  private async diet(
+    text: string,
+    request: ChatRequest,
+    needs: Needs,
+    base: Omit<ChatReplyDto, 'text'>,
+  ): Promise<ChatReplyDto> {
+    const { locale } = request;
+    const diets = detectDiets(text);
+    const products = await this.menu.listProducts(locale);
+    // « Des fusilli sans gluten » est une envie ; « les penne sont-elles sans gluten ? » une question
+    const named = findMentions(text, products, { allergens: false }).products.filter(
+      (p) => p.id !== 'pasta-gluten-free',
+    );
+    if (named.length) {
+      if (diets.includes('glutenFree')) {
+        const question = { products: named, allergens: ['gluten' as const] };
+        return { ...base, intent: 'allergens', ...allergenAnswer(question, products, locale) };
+      }
+      return { ...base, ...vegetarianAnswer(named, products, locale) };
+    }
+
+    const index = new Map(products.map((p) => [p.id, p]));
+    const matching = buildCandidates(products)
+      .filter((c) => matchesDiets(c.line, diets, index))
+      .filter((c) => needs.budgetCents === null || c.totals.totalCents <= needs.budgetCents)
+      .filter((c) => !needs.slowCarbs || c.slowCarbs)
+      .sort(
+        needs.protein || needs.slowCarbs
+          ? compareByNeed
+          : (a, b) => a.totals.totalCents - b.totals.totalCents,
+      );
+    if (!matching.length) return { ...base, text: CHAT_TEXTS[locale].noDietMatch };
+    return {
+      ...base,
+      text: dietIntro(diets, locale),
+      suggestions: pickDistinctPlates(matching, MAX_SUGGESTIONS).map(toSuggestion),
+    };
+  }
+
   private async popularSuggestions(request: ChatRequest): Promise<ChatSuggestionDto[]> {
-    const products = await this.catalog.listProducts(request.locale);
+    const products = await this.menu.listProducts(request.locale);
     return buildCandidates(products)
       .filter((candidate) => candidate.isComposition)
       .map(toSuggestion);
@@ -118,7 +220,7 @@ export class RuleBasedChatEngine implements ChatEngine {
     base: Omit<ChatReplyDto, 'text'>,
   ): Promise<ChatReplyDto> {
     const texts = CHAT_TEXTS[request.locale];
-    const candidates = buildCandidates(await this.catalog.listProducts(request.locale));
+    const candidates = buildCandidates(await this.menu.listProducts(request.locale));
     const matching = candidates
       .filter((c) => !needs.slowCarbs || c.slowCarbs)
       .filter((c) => needs.budgetCents === null || c.totals.totalCents <= needs.budgetCents)
