@@ -11,7 +11,7 @@ interface Props {
   increaseLabel: string;
 }
 
-/** Sélecteur de quantité : vrais boutons nommés (lecteurs d'écran), cibles >= 44 px (borne : 62 px). */
+/** Sélecteur de quantité : vrais boutons nommés (lecteurs d'écran), cibles >= 44 px (borne : 72 px). */
 export function QtyStepper({
   value,
   onChange,
@@ -26,13 +26,14 @@ export function QtyStepper({
         type="button"
         className="qty__btn"
         aria-label={decreaseLabel}
+        data-remove-line={value === 1 && min === 0 ? true : undefined}
         disabled={value <= min}
         onClick={() => onChange(value - 1)}
       >
         −
       </button>
       <span className="qty__value" aria-live="polite">
-        {value}
+        <span key={value}>{value}</span>
       </span>
       <button
         type="button"

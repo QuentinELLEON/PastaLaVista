@@ -1,3 +1,4 @@
+import { ProductPhoto } from '../../shared/ProductPhoto';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { OrderLine } from '@pastalavista/shared';
@@ -59,6 +60,9 @@ function FavoriteCard({
 
   return (
     <li className="card k-favorite">
+      {entry.lines.length === 1 && entry.lines[0] ? (
+        <ProductPhoto productId={entry.lines[0].productId} size={94} />
+      ) : null}
       <div className="k-favorite__text">
         {entry.meta ? <p className="k-favorite__meta">{entry.meta}</p> : null}
         <h2>{name}</h2>

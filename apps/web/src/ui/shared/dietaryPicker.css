@@ -1,0 +1,321 @@
+/* L'accès reste hors du défilement pour rester atteignable à tout moment. */
+.diet-access {
+  flex: none;
+  background: var(--bg);
+  padding: 7px 14px;
+  font-size: var(--text-16);
+  border-bottom: 1px solid var(--line);
+}
+.kiosk .diet-access {
+  padding: 8px 22px;
+  border-top: 1px solid var(--edge);
+  border-bottom: none;
+  font-size: var(--text-24);
+}
+.diet-access button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+  gap: 2px 9px;
+  min-height: var(--touch-min);
+  border-radius: 24px 5px;
+  padding: 5px 12px;
+  background: var(--slip);
+  border: 2px solid currentColor;
+  color: var(--green);
+  font-weight: 850;
+  text-align: left;
+  line-height: 1.15;
+}
+.kiosk .diet-access button {
+  border-radius: 40px 6px;
+  padding: 8px 24px;
+  column-gap: 16px;
+}
+.diet-access[data-promoted='true'] button,
+.diet-access button:has(b) {
+  background: var(--green-soft);
+  border-width: 3px;
+}
+.diet-access button:active {
+  background: var(--green);
+  color: var(--on-accent);
+}
+.diet-access__label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.diet-access button > svg {
+  width: 1.25em;
+  flex: none;
+}
+.diet-access button > .diet-art {
+  width: 1.65em;
+}
+.diet-access b {
+  background: var(--red);
+  color: var(--on-accent);
+  border-radius: 2em;
+  padding: 0.15em 0.38em;
+  text-align: center;
+  min-width: 1.55em;
+}
+.diet-access__summary {
+  font-weight: 700;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+.kiosk .diet-access__summary {
+  max-width: 45%;
+}
+.phone .diet-access__summary {
+  order: 1;
+  flex-basis: 100%;
+  margin-left: 2.5em;
+  text-wrap: balance;
+}
+.phone .diet-access:has(.diet-access__summary) button {
+  padding-block: 7px;
+}
+.diet-picker {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-top: 6px double var(--rigate);
+  border-radius: 28px 8px;
+  padding: 0;
+  font-size: var(--text-16);
+  line-height: 1.28;
+  --picker-gap: 14px;
+}
+.kiosk .diet-picker {
+  width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  --picker-gap: 24px;
+  font-size: var(--text-22);
+}
+.k-overlay[data-history-overlay] {
+  grid-template-rows: minmax(0, 1fr);
+  padding: 28px;
+}
+dialog.diet-picker {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 520px);
+  max-width: 100%;
+  max-height: min(92dvh, 100% - env(safe-area-inset-top));
+  border-radius: 26px 26px 0 0;
+  border-bottom: none;
+}
+dialog.diet-picker:not([open]) {
+  display: none;
+}
+dialog.diet-picker::backdrop {
+  background: rgb(35 22 13 / 60%);
+}
+.phone[data-motion='true'][data-express='false'] dialog.diet-picker[open] {
+  animation: open-picker var(--quick) ease-out;
+}
+@keyframes open-picker {
+  from {
+    transform: translateY(25px);
+    opacity: 0.7;
+  }
+}
+.diet-picker__head,
+.diet-picker__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--picker-gap);
+}
+.diet-picker__head {
+  background: var(--accent-soft);
+  border-bottom: 5px double var(--rigate);
+}
+.diet-picker__head h2 {
+  font: italic 600 var(--text-24)/1.1 var(--display);
+  color: var(--red);
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.kiosk .diet-picker__head h2 {
+  font-size: var(--title-40);
+}
+.diet-close {
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  width: var(--touch-min);
+  height: var(--touch-min);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  flex: none;
+}
+.diet-close svg {
+  width: 55%;
+}
+.diet-picker__scroll {
+  overflow-y: auto;
+  scroll-padding-block: 8px;
+  overscroll-behavior: contain;
+  padding: var(--picker-gap);
+  scrollbar-color: var(--edge) var(--bg);
+}
+.diet-picker__notice {
+  font-size: 0.92em;
+  color: var(--muted);
+}
+.diet-picker__guide {
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.diet-picker fieldset {
+  margin: var(--picker-gap) 0 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.diet-picker legend {
+  font: 700 1.16em/1.2 var(--display);
+  color: var(--red);
+  margin-bottom: 10px;
+  padding: 0;
+}
+.diet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.kiosk .diet-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.kiosk .diet-grid--diets {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.diet-grid label {
+  min-width: 0;
+  min-height: max(56px, var(--touch-min));
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  gap: 6px;
+  border: 1px solid var(--edge);
+  border-radius: 15px 4px;
+  background: var(--slip);
+  font-weight: 750;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.kiosk .diet-grid label {
+  padding: 10px;
+  gap: 9px;
+}
+.diet-grid input {
+  width: 1.16em;
+  height: 1.16em;
+  margin: 0;
+  flex: none;
+  accent-color: var(--green);
+}
+.diet-grid label:has(:checked) {
+  color: var(--green);
+  background: var(--green-soft);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.diet-grid label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.diet-grid svg {
+  width: 1.65em;
+  flex: none;
+  color: var(--rigate);
+}
+.diet-picker__actions {
+  border-top: 2px solid var(--edge);
+  background: var(--slip);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.diet-picker__actions button {
+  min-height: var(--touch-min);
+  min-width: 0;
+  flex: 1;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.diet-picker__actions .btn {
+  font-size: 1.12em;
+  display: block;
+  min-height: max(52px, var(--touch-min));
+}
+.diet-clear {
+  font-size: 1em;
+  font-weight: 800;
+  color: var(--red);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.diet-clear:disabled {
+  opacity: 1;
+  color: var(--muted);
+  text-decoration: none;
+}
+:is(.kiosk, .phone)[data-journey='guided'] .diet-picker {
+  height: 100%;
+  max-height: 100%;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top);
+}
+.kiosk[data-journey='guided'] .k-overlay[data-history-overlay] {
+  padding: 0;
+}
+.kiosk:lang(ru) .diet-grid,
+.kiosk[data-journey='guided'] .diet-grid,
+[data-text-scale='large'] .kiosk .diet-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.phone:lang(ru) .diet-grid,
+.phone[data-journey='guided'] .diet-grid,
+[data-text-scale='large'] .phone .diet-grid {
+  grid-template-columns: 1fr;
+}
+:is(.kiosk, .phone)[data-journey='guided'] .diet-picker__scroll {
+  flex: 1;
+}
+:is(.phone, .kiosk)[data-express='true'] .diet-grid .diet-art {
+  display: none;
+}
+[data-contrast='high'] .diet-grid svg {
+  color: var(--ink);
+}
+@media (max-width: 365px) {
+  .diet-picker {
+    --picker-gap: 10px;
+  }
+  .diet-grid {
+    grid-template-columns: 1fr;
+  }
+  .diet-grid label {
+    min-height: 48px;
+  }
+  .diet-access {
+    padding-inline: 10px;
+  }
+}

@@ -109,21 +109,14 @@ export function Icon({ name, size = 32, strokeWidth = 3 }: IconProps) {
 
 export function Logo({ size = 52 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill="#C8321B" />
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 64 64">
+      <path fill="#305538" d="M29 52Q1 52 2 14Q37 17 29 52" />
+      <path fill="#52723b" d="M26 53Q22 12 62 5Q62 49 26 53" />
       <path
-        d="M14 30c6-8 10 8 18 0s12 8 18 0"
         fill="none"
-        stroke="#fff"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M16 42c6-8 10 8 16 0s10 8 16 0"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="4"
-        strokeLinecap="round"
+        stroke="#ded99e"
+        strokeWidth="2"
+        d="M24 60Q36 34 55 15M36 40l-1-14m5 9 14-6M29 51 9 22m9 13-9-3m14 10-1-13"
       />
     </svg>
   );

@@ -1,0 +1,217 @@
+/* Ajustements de lisibilité, filtres, panier et assistant. */
+.k-tools .visual-settings + .tool-btn {
+  border: 0;
+  border-radius: 4px;
+}
+.k-home .penne-panel {
+  padding-inline: 6%;
+  text-wrap: balance;
+}
+.kiosk .visual-settings > div {
+  right: auto;
+  left: 0;
+}
+.phone .visual-settings > div {
+  right: 0;
+}
+.p-top .p-badge {
+  gap: 4px;
+}
+.k-dock .btn:disabled,
+.p-bar .btn:disabled {
+  background: var(--line);
+  color: var(--ink);
+  border-color: var(--edge);
+}
+.k-dock .k-total {
+  flex-shrink: 0;
+}
+.k-dock .k-total b {
+  white-space: nowrap;
+}
+.k-dock .btn {
+  overflow-wrap: normal;
+}
+.k-dock__row > div:last-child,
+.k-dock--checkout > div:last-child {
+  min-width: 0;
+}
+.k-dock__row .btn {
+  min-width: var(--touch-min);
+}
+.k-dock .k-dock__cta {
+  width: 260px;
+}
+.k-dock--compact {
+  min-height: 150px;
+  padding-block: 10px;
+  gap: 4px;
+}
+.k-dock--compact .k-total {
+  font-size: var(--text-21);
+}
+.k-dock--compact .k-total b {
+  font-size: var(--title-38);
+}
+.k-content:has(> .k-rail) {
+  --tile-art-h: 155px;
+  --gap: 12px;
+  padding-block: 12px;
+}
+.k-content:has(> .k-rail) .k-grid {
+  gap: 14px;
+}
+.k-content:has(> .k-rail) .tile__body {
+  padding: 9px 14px;
+}
+.k-content:has(> .k-rail) .tile__name {
+  font-size: var(--text-28);
+}
+.k-content:has(> .k-rail) .suggestion-why {
+  font-size: var(--text-18);
+}
+.k-content:has(> .k-rail) .penne-panel {
+  min-height: 88px;
+  padding-block: 4px;
+}
+.k-content:has(> .k-rail) .tile__desc {
+  font-size: var(--text-18);
+}
+.receipt-lines > .card > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.k-help-dialog {
+  border-block: 6px double var(--rigate);
+}
+.p-bar .btn--grow {
+  flex-basis: 100px;
+}
+.p-top {
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+@media (max-width: 360px) {
+  .phone .p-top .p-badge svg {
+    display: none;
+  }
+  .p-top .p-badge {
+    font-size: var(--text-14);
+  }
+}
+@media (forced-colors: active) {
+  .penne-panel {
+    border: 2px solid ButtonText;
+  }
+  .penne-panel:before {
+    display: none;
+  }
+}
+
+.phone .p-chatbar {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+}
+.p-chatbar .btn {
+  padding-inline: 8px;
+  white-space: normal;
+}
+.chat__bubble--bot {
+  border-radius: 4px 18px 18px;
+  background: var(--slip);
+  border-color: var(--edge);
+}
+.chat__bubble--me {
+  border-radius: 18px 4px 18px 18px;
+  background: var(--green);
+  color: var(--on-accent);
+}
+.chat-input {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.suggestion__actions {
+  flex-wrap: wrap;
+}
+.chat,
+.chat__bubble,
+.suggestion {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.phone .p-top > div {
+  min-width: 0;
+}
+.p-top span.p-badge {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.p-top button.p-badge {
+  flex-shrink: 0;
+}
+.p-top .visual-settings {
+  flex: none;
+}
+.p-top {
+  height: auto;
+}
+[data-text-scale='large'] .p-top span.p-badge svg {
+  display: none;
+}
+.p-bar .btn:disabled,
+.k-dock .btn:disabled {
+  opacity: 1;
+}
+[data-contrast='high'] :is(.k-dock, .p-bar) .btn:disabled {
+  border: 3px dashed var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+}
+.phone .option-price {
+  display: block;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: var(--text-17);
+}
+.phone .option-row--selected .option-price {
+  color: var(--green);
+}
+.phone .option-row__name {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.phone .option-row__name span {
+  color: var(--green);
+}
+.p-bar .bar-amount {
+  display: flex;
+  flex-direction: column;
+  max-width: 29%;
+  overflow-wrap: anywhere;
+}
+.bar-amount small {
+  font-size: var(--text-14);
+}
+.p-body:has(.p-list) .chips {
+  flex-wrap: nowrap;
+}
+.p-body:has(.p-list) .chip {
+  flex-basis: 30%;
+  min-width: max-content;
+}
+.phone .chip:focus-visible,
+.rail-item:focus-visible {
+  outline-offset: -4px;
+}
+.phone .p-row__text .suggestion-why {
+  font-size: var(--text-14);
+}
+.phone .receipt .qty {
+  flex-shrink: 0;
+}
+@media (max-width: 360px) {
+  .phone .p-row:has(.qty) .p-row__text {
+    flex-basis: 66%;
+  }
+}

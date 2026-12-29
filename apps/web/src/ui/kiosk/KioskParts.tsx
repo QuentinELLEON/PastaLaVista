@@ -1,3 +1,5 @@
+import { PastaArt } from '../shared/KitchenArt';
+import { VisualPreferences } from '../shared/PinoAssistant';
 import { Fragment, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Locale } from '@pastalavista/shared';
@@ -37,6 +39,7 @@ export function TopBar({ languageEntry }: { languageEntry?: { selected: Locale |
         {t('app.name')}
       </div>
       <div className="k-tools">
+        <VisualPreferences />
         {state.customer ? (
           <span className="tool-btn tool-btn--ok">
             <Icon name="check" size={30} strokeWidth={5} />
@@ -129,10 +132,6 @@ export function StepIndicator({ current }: { current: KioskStep }) {
 export interface RailEntry {
   id: string;
   label: string;
-  icon?: Parameters<typeof Icon>[0]['name'];
-  /** Étape numérotée (composition) : affiche le numéro ou la coche si terminée. */
-  number?: number;
-  done?: boolean;
 }
 
 interface RailProps {
@@ -142,27 +141,18 @@ interface RailProps {
   onSelect: (id: string) => void;
 }
 
-/** Rail de gauche : catégories du menu OU étapes de composition (mêmes composants). */
+/** Navigation horizontale par catégorie de menu. */
 export function CategoryRail({ entries, activeId, ariaLabel, onSelect }: RailProps) {
-  const activeIndex = entries.findIndex((entry) => entry.id === activeId);
   return (
     <nav className="k-rail" aria-label={ariaLabel}>
-      {entries.map((entry, index) => (
+      {entries.map((entry) => (
         <button
           key={entry.id}
           type="button"
           className="rail-item"
-          data-done={entry.done ? 'true' : undefined}
-          // Seules les étapes numérotées ont un ordre : les catégories du menu n'en ont pas
-          data-sense-back={entry.number !== undefined && index < activeIndex ? 'rail' : undefined}
           aria-current={entry.id === activeId ? 'step' : undefined}
           onClick={() => onSelect(entry.id)}
         >
-          {entry.number !== undefined ? (
-            <span className="rail-item__badge">{entry.done ? '✓' : entry.number}</span>
-          ) : entry.icon ? (
-            <Icon name={entry.icon} size={52} />
-          ) : null}
           {entry.label}
         </button>
       ))}
@@ -171,12 +161,12 @@ export function CategoryRail({ entries, activeId, ariaLabel, onSelect }: RailPro
 }
 
 /** Rappel du lecteur de carte physique ; vert quand le paiement est attendu. */
-export function TerminalStrip({ active }: { active: boolean }) {
+export function TerminalStrip({ message }: { message?: string }) {
   const t = useSession().t;
   return (
-    <footer className={`k-terminal${active ? ' k-terminal--active' : ''}`}>
+    <footer className={`k-terminal${message ? ' k-terminal--active' : ''}`}>
       <span className="k-terminal__slot" aria-hidden="true" />
-      {active ? t('pay.terminalActive') : t('pay.terminalIdle')}
+      <span aria-live="polite">{message ?? t('pay.terminalIdle')}</span>
     </footer>
   );
 }
@@ -203,6 +193,7 @@ function DockTitle({ title, announce }: { title: string; announce: boolean }) {
     <span className="k-dock__title" role="status">
       <span key={title} className={title === initial.current ? undefined : 'k-dock__bump'}>
         {title}
+        {title !== initial.current ? <PastaArt /> : null}
       </span>
     </span>
   );

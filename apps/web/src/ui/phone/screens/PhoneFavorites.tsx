@@ -1,3 +1,4 @@
+import { ProductPhoto } from '../../shared/ProductPhoto';
 import { useState, type KeyboardEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { cartToInputs, describeLine } from '../../../domain/cart/cart';
@@ -45,6 +46,7 @@ export function PhoneFavorites() {
 
   return (
     <PhoneLayout
+      dietary
       footer={
         <Button block onClick={() => navigate('/m')}>
           {t('favorites.backHome')}
@@ -103,10 +105,8 @@ export function PhoneFavorites() {
               {entry.lines.map((line) => {
                 const { title, details } = describeLine(line, catalog);
                 return (
-                  <div
-                    key={line.id}
-                    style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}
-                  >
+                  <div key={line.id} className="favorite-line">
+                    <ProductPhoto productId={line.productId} size={58} />
                     <div>
                       <b>{title}</b>
                       {details ? <p className="p-sub">{details}</p> : null}

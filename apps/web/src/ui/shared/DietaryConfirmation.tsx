@@ -13,7 +13,6 @@ import type { Catalog } from '../../domain/catalog/catalog';
 import { dietaryIssue } from '../../domain/catalog/dietary';
 import { useSession } from '../../state/SessionProvider';
 import { Button } from './Button';
-import './dietary.css';
 
 type Lines = readonly Pick<OrderLineInput, 'productId' | 'options'>[];
 type Request = { names: string[]; confirm: () => void; payment: boolean; route: string };

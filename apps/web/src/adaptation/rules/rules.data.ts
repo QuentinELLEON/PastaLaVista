@@ -230,7 +230,7 @@ export const RULES: readonly Rule[] = [
   {
     id: 'RU-dietary-gluten-free',
     summary:
-      'Produit sans gluten choisi : filtres alimentaires en tête, sans en cocher aucun (aucune allergie déduite).',
+      'Produit sans gluten choisi : filtres alimentaires mis en évidence, sans en cocher aucun (aucune allergie déduite).',
     levels: ['content'],
     axis: 'user',
     priority: 200,
@@ -239,7 +239,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: 'RU-dietary-used',
-    summary: 'Filtres alimentaires déjà utilisés pendant la session : ils restent en tête.',
+    summary: 'Filtres alimentaires déjà utilisés pendant la session : ils restent mis en évidence.',
     levels: ['content'],
     axis: 'user',
     priority: 355,

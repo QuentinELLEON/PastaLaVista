@@ -1,0 +1,236 @@
+/* Carte de trattoria, composition de la maquette F. */
+.kiosk,
+.phone,
+.launcher {
+  background-image:
+    url('../assets/art/flour.svg'), radial-gradient(#95662606 0.7px, transparent 0.9px);
+  background-size:
+    min(27%, 210px) auto,
+    5px 7px;
+  background-position:
+    right 28%,
+    left top;
+  background-repeat: no-repeat, repeat;
+  --radius: 12px;
+}
+.kiosk {
+  --k-top: 100px;
+  --k-steps: 64px;
+  --k-terminal: 64px;
+  --k-dock: 178px;
+  --btn-font: var(--text-28);
+}
+.k-hero:not(.k-hero--usual),
+.phone-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--espresso);
+  color: white;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: left;
+  padding: 30px 38px;
+  height: 442px;
+}
+.k-hero:not(.k-hero--usual):before,
+.phone-hero:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 25%, #170800df);
+  z-index: -1;
+}
+.k-hero .photo--hero,
+.phone-hero .photo--hero,
+[data-text-scale='large'] .k-hero .photo--hero {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  z-index: -2;
+  border: 0;
+  border-radius: 0;
+}
+.k-hero:not(.k-hero--usual) h1 {
+  font: italic 460 var(--title-78)/0.98 var(--display);
+  letter-spacing: -0.05em;
+  max-width: 8.5ch;
+  text-shadow: 0 2px 6px #21120688;
+}
+.k-home {
+  gap: 16px;
+  padding: 24px 30px;
+}
+.k-home .k-title {
+  font-family: var(--font);
+  font-weight: 850;
+  font-style: normal;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.k-home .k-choice {
+  min-height: 120px;
+  font-size: var(--text-32);
+  border-radius: 68px 9px;
+}
+.home-extras {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.k-flags {
+  gap: 5px;
+}
+.k-flags .k-flags__choice {
+  flex: auto;
+  font-size: var(--text-20);
+  padding: 6px;
+  gap: 7px;
+  border-radius: 6px;
+  border: 0;
+  background: none;
+}
+.k-flags .k-language__flag {
+  width: 34px;
+  height: 24px;
+}
+.k-flags .k-flags__choice[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--red);
+  box-shadow: none;
+}
+.k-flags .k-flags__choice[aria-pressed='true']:after {
+  color: inherit;
+}
+.k-home > .penne-panel {
+  font-size: var(--text-30);
+  min-height: 114px;
+}
+.k-login {
+  border-radius: 12px;
+  padding: 12px;
+}
+.k-home .k-camera-control .btn {
+  min-height: var(--touch-min);
+  font-size: var(--text-24);
+}
+.k-hero--usual {
+  height: auto;
+  min-height: 340px;
+  padding: 24px;
+}
+.k-hero--usual h1 {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: var(--title-50);
+}
+.k-steps {
+  background: var(--bg);
+  font-size: var(--text-21);
+}
+.k-steps li[aria-current='step'] {
+  border-radius: 6px;
+}
+.k-rail,
+.phone .chips {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  overflow-x: auto;
+  border: 0;
+  gap: 5px;
+  flex-shrink: 0;
+  background: none;
+  scrollbar-width: thin;
+}
+.k-rail .rail-item,
+.chips .chip {
+  flex: 1 0 auto;
+  height: auto;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 850;
+  font-size: var(--text-20);
+  border-radius: 9px;
+}
+.k-rail .rail-item {
+  font-weight: 850;
+  transition: var(--adapt-transition);
+}
+.k-rail .rail-item[aria-current='step'],
+.chips .chip[aria-pressed='true'] {
+  background: var(--red);
+  color: var(--on-accent);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.phone .chips .chip {
+  font-size: var(--text-16);
+  padding-inline: 10px;
+}
+.k-content {
+  --gap: 16px;
+  gap: var(--gap);
+}
+.k-content--bare {
+  gap: 0;
+}
+.tile {
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--slip);
+  min-width: 0;
+}
+.tile__body {
+  width: 100%;
+  overflow-wrap: anywhere;
+  padding: 12px 14px;
+}
+.tile__name {
+  font-size: var(--text-30);
+}
+.tile .tile__plus {
+  width: auto;
+  height: auto;
+  min-height: 72px;
+  min-width: 35%;
+  padding: 8px 18px;
+  font-size: var(--text-22);
+  border-radius: 40px 6px;
+}
+.tile__check {
+  z-index: 1;
+  color: var(--on-accent);
+  background: var(--green);
+}
+.tile--selected,
+.option-row--selected {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 2px var(--green);
+  background: var(--green-soft);
+}
+.option-row {
+  border-radius: 36px 6px;
+  overflow-wrap: anywhere;
+}
+.option-row__text,
+.p-row__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.option-row__name {
+  font-size: var(--text-28);
+}
+.option-row__select {
+  min-height: var(--touch-min);
+}

@@ -72,7 +72,7 @@ function useContextDimensions(context: Context): [string, Facet<unknown>][] {
 /** Commandes absentes de l'IHM standard, proposées d'après le profil (L32). */
 const PROFILE_CONTROLS = [
   ['nutritionControls', 'Kcal, protéines et mode protéines'],
-  ['dietaryControls', 'Filtres alimentaires en tête'],
+  ['dietaryControls', 'Filtres alimentaires mis en évidence'],
 ] as const;
 
 const yesNo = (value: unknown) => (value === true ? 'oui' : 'non');

@@ -2,7 +2,6 @@ import { useId, useState } from 'react';
 import { useAdaptation } from '../../adaptation/provider/AdaptationProvider';
 import { useT } from '../../state/SessionProvider';
 import { Button } from '../shared/Button';
-import './camera-presence.css';
 
 const STATUS_TEXT = {
   starting: 'camera.starting',

@@ -1,3 +1,4 @@
+import { PinoAssistant } from './PinoAssistant';
 import { useEffect, useRef } from 'react';
 
 /**
@@ -18,6 +19,7 @@ export function RevealedAlert({
   return message ? (
     <p ref={ref} className={className} role="alert">
       {message}
+      <PinoAssistant pose="error" />
     </p>
   ) : null;
 }

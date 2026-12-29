@@ -1,10 +1,13 @@
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Receipt } from '../../shared/Receipt';
+import { SpaghettiProgress } from '../../shared/SpaghettiProgress';
+import { PinoAssistant } from '../../shared/PinoAssistant';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { hasPlateSelections } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
 import { useSectionSensing } from '../../../sensing/interaction/InteractionContext';
-import { cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
+import { canEditPlate, cartItemCount, cartTotals, describeLine } from '../../../domain/cart/cart';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
@@ -25,7 +28,7 @@ import { usePhoneDraft } from '../phoneHooks';
 
 /** Composition pas à pas : une étape par écran, une colonne, bouton principal en bas. */
 export function PhoneCompose() {
-  const { state, t } = useSession();
+  const { state, dispatch, t } = useSession();
   const config = useUiConfig();
   const catalog = useCatalog();
   const navigate = useNavigate();
@@ -38,6 +41,28 @@ export function PhoneCompose() {
     total: composer.steps.length,
   });
 
+  const editing = state.editingLineId !== null;
+  const entry = useLocation();
+  const navigationType = useNavigationType();
+  const opened = useRef(false);
+  const lineId: unknown = entry.state?.editLineId;
+  // Attendre l’ouverture effective de l’écran pour ne pas créer un brouillon si le retour est immédiat.
+  useLayoutEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    if (
+      navigationType === 'PUSH' &&
+      typeof lineId === 'string' &&
+      !editing &&
+      !hasPlateSelections(state.plate)
+    ) {
+      dispatch({ type: 'editLine', lineId, catalog });
+    }
+  }, [navigationType, lineId, editing, state.plate, catalog, dispatch]);
+  function back() {
+    if (composer.index > 0) composer.previous();
+    else navigate(editing ? '/m/recap' : '/m');
+  }
   function advance() {
     if (!composer.isLast) return composer.next();
     composer.finish(() => navigate('/m/recap'));
@@ -48,10 +73,13 @@ export function PhoneCompose() {
       nutrition={composer.step === 'toppings' ? 'toppings' : 'choice'}
       footer={
         <>
-          <Button
-            signal="back"
-            onClick={() => (composer.index === 0 ? navigate('/m') : composer.previous())}
-          >
+          <strong className="bar-amount">
+            {composer.plate.pastaId ? (
+              <small>{catalog.byId.get(composer.plate.pastaId)?.name}</small>
+            ) : null}
+            {formatPrice(composer.totals.totalCents, state.language)}
+          </strong>
+          <Button signal="back" onClick={back}>
             {t('common.back')}
           </Button>
           <Button
@@ -61,18 +89,26 @@ export function PhoneCompose() {
             data-sense-condition={composer.missing ?? undefined}
             onClick={advance}
           >
-            {composer.isLast ? t('compose.finish') : t('phone.next')}
+            {composer.isLast
+              ? t(editing ? 'compose.saveChanges' : 'compose.finish')
+              : t('phone.next')}
           </Button>
         </>
       }
     >
-      <div className="p-stepper" aria-hidden="true">
-        {composer.steps.map((step, index) => (
-          <span key={step} data-on={index <= composer.index} />
-        ))}
-      </div>
-      <p className="p-sub">{stepLabel}</p>
       <h1 className="p-title">{t(`compose.title.${composer.step}`)}</h1>
+      <SpaghettiProgress steps={composer.steps} index={composer.index} label={stepLabel} />
+      {editing ? (
+        <Button onClick={() => navigate('/m/recap')}>{t('compose.cancelChanges')}</Button>
+      ) : null}
+      {composer.unavailable.length > 0 ? (
+        <section className="p-card">
+          <p role="alert">
+            {t('compose.unavailable', { products: composer.unavailable.join(', ') })}
+          </p>
+          <Button onClick={composer.removeUnavailable}>{t('compose.removeUnavailable')}</Button>
+        </section>
+      ) : null}
       {composer.step === 'review' ? (
         <section className="p-card" aria-label={t('compose.title.review')} ref={sectionRef}>
           {composer.summary.map((line) => (
@@ -102,7 +138,7 @@ export function PhoneCompose() {
           {formatPrice(composer.totals.totalCents, state.language)}
         </b>
       </p>
-      {hasPlateSelections(state.plate) ? (
+      {!editing && hasPlateSelections(state.plate) ? (
         <Button block disabled={draft.busy} onClick={() => void draft.save()}>
           {draft.busy ? t('phone.saving') : t('phone.finishPlateAtKiosk')}
         </Button>
@@ -137,6 +173,7 @@ export function PhoneRecap() {
           <Button
             variant="primary"
             grow
+            aria-busy={draft.busy}
             disabled={(!hasPlate && state.cart.length === 0) || draft.busy}
             data-sense-condition={!hasPlate && state.cart.length === 0 ? EMPTY_CART : undefined}
             onClick={() => void draft.save()}
@@ -161,6 +198,7 @@ export function PhoneRecap() {
       </div>
       {state.cart.length === 0 && !hasPlate ? (
         <section className="p-card">
+          <PinoAssistant pose="empty" />
           <p role="status">{t('phone.emptyCart')}</p>
           <Button block onClick={() => navigate('/m/menu')}>
             {t('phone.menu')}
@@ -172,46 +210,60 @@ export function PhoneRecap() {
           {t('phone.continuePlate')}
         </Button>
       ) : null}
-      {state.cart.map((line) => {
-        const label = describeLine(line, catalog);
-        const lineTotals = cartTotals([line], catalog);
-        return (
-          <section key={line.id} className="p-row" aria-label={label.title}>
-            <ProductPhoto productId={line.productId} size={48} />
-            <span className="p-row__text">
-              <span className="p-row__name">{label.title}</span>
-              {label.details ? <span className="p-row__desc">{label.details}</span> : null}
-              <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
-              <DietaryNotice issue={dietaryIssue(line, catalog.byId, state.dietaryFilters)} />
-              <b>{formatPrice(lineTotals.totalCents, state.language)}</b>
-            </span>
-            <QtyStepper
-              value={line.quantity}
-              onChange={(next) => {
-                const apply = () =>
-                  dispatch({ type: 'setLineQuantity', lineId: line.id, quantity: next });
-                if (next > line.quantity) guard([line], apply);
-                else apply();
-              }}
-              decreaseLabel={t('cart.remove')}
-              increaseLabel={t('cart.add')}
-            />
-          </section>
-        );
-      })}
-      <p
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          fontSize: 'var(--text-20)',
-          fontWeight: 800,
-        }}
-      >
-        <span>
-          {t('cart.total')} · {cartItemCount(state.cart)}
-        </span>
-        <span>{formatPrice(totals.totalCents, state.language)}</span>
-      </p>
+      <Receipt>
+        {state.cart.map((line) => {
+          const label = describeLine(line, catalog);
+          const lineTotals = cartTotals([line], catalog);
+          return (
+            <section key={line.id} className="p-row" aria-label={label.title}>
+              <ProductPhoto productId={line.productId} size={48} />
+              <span className="p-row__text">
+                <span className="p-row__name">{label.title}</span>
+                {label.details ? <span className="p-row__desc">{label.details}</span> : null}
+                <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
+                <DietaryNotice issue={dietaryIssue(line, catalog.byId, state.dietaryFilters)} />
+                <b>{formatPrice(lineTotals.totalCents, state.language)}</b>
+                {!hasPlate && canEditPlate(line, catalog) ? (
+                  <Button
+                    className="receipt-edit"
+                    disabled={draft.busy}
+                    aria-label={t('pay.editLineLabel', { name: label.title })}
+                    onClick={() => {
+                      navigate('/m/compose', { state: { editLineId: line.id } });
+                    }}
+                  >
+                    {t('pay.editLine')}
+                  </Button>
+                ) : null}
+              </span>
+              <QtyStepper
+                value={line.quantity}
+                onChange={(next) => {
+                  const apply = () =>
+                    dispatch({ type: 'setLineQuantity', lineId: line.id, quantity: next });
+                  if (next > line.quantity) guard([line], apply);
+                  else apply();
+                }}
+                decreaseLabel={t('cart.remove')}
+                increaseLabel={t('cart.add')}
+              />
+            </section>
+          );
+        })}
+        <p
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: 'var(--text-20)',
+            fontWeight: 800,
+          }}
+        >
+          <span>
+            {t('cart.total')} · {cartItemCount(state.cart)}
+          </span>
+          <span>{formatPrice(totals.totalCents, state.language)}</span>
+        </p>
+      </Receipt>
       <NutritionBadge
         kcal={totals.kcal}
         proteinG={totals.proteinG}

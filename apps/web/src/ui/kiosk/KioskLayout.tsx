@@ -9,7 +9,7 @@ import { useEndSession } from '../hooks/useEndSession';
 import { useInactivity } from '../hooks/useInactivity';
 import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
 import { Button } from '../shared/Button';
-import { DietaryControls } from '../shared/DietaryControls';
+import { DietaryControls, dietaryOrigin } from '../shared/DietaryControls';
 import { useDietaryConfirmationOpen } from '../shared/DietaryConfirmation';
 import { NutritionControls, NutritionDefault } from '../shared/NutritionToggle';
 import { TargetedHelp } from '../shared/TargetedHelp';
@@ -22,16 +22,19 @@ import { KioskDietaryConfirmation } from './KioskDietaryConfirmation';
 import { TOPIC_TARGETS } from './help/helpTopics';
 import { StepIndicator, TerminalStrip, TopBar, type KioskStep } from './KioskParts';
 import { KIOSK_PATHS } from './kioskPaths';
-import './kiosk.css';
-import './kiosk-screens.css';
-import './help/help.css';
 
 /** Met la borne 810 x 1440 à l'échelle de la fenêtre (rendu réaliste sur n'importe quel écran). */
 function useFitScale(): number {
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
-    const update = () =>
-      setScale(Math.min(window.innerWidth / KIOSK_WIDTH_PX, window.innerHeight / KIOSK_HEIGHT_PX));
+    const update = () => {
+      const portrait = window.innerWidth <= window.innerHeight;
+      const fit = Math.min(
+        window.innerWidth / KIOSK_WIDTH_PX,
+        window.innerHeight / KIOSK_HEIGHT_PX,
+      );
+      setScale(portrait && window.innerWidth >= 720 ? Math.max(fit, 1) : fit);
+    };
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
@@ -97,9 +100,8 @@ function InactivityOverlay({ secondsLeft, stay }: { secondsLeft: number; stay: (
 
 interface Props {
   step?: KioskStep;
-  rail?: ReactNode;
   dock?: ReactNode;
-  terminalActive?: boolean;
+  terminalMessage?: string;
   automaticHelpEnabled?: boolean;
   nutrition?: 'choice' | 'toppings';
   inactivityPaused?: boolean;
@@ -113,14 +115,13 @@ interface Props {
 }
 
 /**
- * Ossature de la borne : barre, étapes, rail, contenu, panier permanent, terminal.
+ * Ossature de la borne : barre, étapes, contenu, panier permanent, terminal.
  * Elle ne change JAMAIS d'un profil à l'autre ; seuls les contenus et variables de taille évoluent.
  */
 export function KioskLayout({
   step,
-  rail,
   dock,
-  terminalActive = false,
+  terminalMessage,
   automaticHelpEnabled = true,
   nutrition,
   inactivityPaused = false,
@@ -131,10 +132,12 @@ export function KioskLayout({
 }: Props) {
   const scale = useFitScale();
   const [dialogLayer, setDialogLayer] = useState<HTMLDivElement | null>(null);
-  const { state } = useSession();
+  const { state, visual } = useSession();
   const { config } = useAdaptation();
   const endSession = useEndSession();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const choosingFilters = !!dietaryOrigin(location);
   const content = useScrollTopOnChange<HTMLElement>(state.customer?.id);
   const dietaryConfirmationOpen = useDietaryConfirmationOpen();
   const { tutorial } = useHelpTutorial();
@@ -155,6 +158,8 @@ export function KioskLayout({
       // Sur l'écran d'attente, seul un client qui a commencé (langue, panier, compte) est attendu
       (pathname !== KIOSK_PATHS.start ||
         hasCart ||
+        choosingFilters ||
+        state.dietaryFiltersUsed ||
         hasDisplayMemory ||
         state.customer !== null ||
         state.language !== DEFAULT_LOCALE),
@@ -168,6 +173,9 @@ export function KioskLayout({
             className="kiosk"
             data-density={config.presentation.density}
             data-profile={config.profile}
+            data-journey={config.dialogue.journey}
+            data-express={config.dialogue.journey === 'express'}
+            data-motion={visual.motion}
             data-help-topic={tutorial?.topic}
             data-help-preview={helpPreview ? true : undefined}
             style={{ ['--kiosk-scale' as string]: scale }}
@@ -176,14 +184,12 @@ export function KioskLayout({
             <CameraIndicator />
             {step ? <StepIndicator current={step} /> : null}
             <div className="k-mid">
-              {rail}
               <main
                 ref={content}
                 className={`k-content${variant === 'default' ? '' : ` k-content--${variant}`}`}
                 lang={state.language}
               >
                 {nutrition ? <NutritionControls /> : null}
-                {nutrition ? <DietaryControls /> : null}
                 {!languageEntry &&
                 pathname !== '/kiosk/done' &&
                 !tutorial &&
@@ -194,13 +200,16 @@ export function KioskLayout({
                 {children}
               </main>
               {secondsLeft === null ? (
-                <KioskHelpHost automaticOffer={automaticHelpEnabled} />
+                <KioskHelpHost automaticOffer={automaticHelpEnabled && !choosingFilters} />
               ) : null}
             </div>
             <HelpGuide />
             <TargetedHelp suspended={tutorial !== null || secondsLeft !== null} />
+            {!helpPreview && (nutrition || pathname === KIOSK_PATHS.start) ? (
+              <DietaryControls kiosk />
+            ) : null}
             {dock}
-            <TerminalStrip active={terminalActive} />
+            <TerminalStrip message={terminalMessage} />
             <StaffNotice />
             {overlay}
             {secondsLeft !== null ? (

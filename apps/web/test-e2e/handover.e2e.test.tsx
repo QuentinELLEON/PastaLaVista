@@ -67,7 +67,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
   it('active puis désactive le mode protéines sans envoyer cette préférence dans le brouillon', async () => {
     openApp('/m/menu');
     // Sans profil nutrition, le mode protéines est dans l'aide « ? » (L32)
-    expect(await screen.findByRole('button', { name: '+ La Classique' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Ajouter La Classique' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Mode protéines' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Aide' }));
     const mode = await screen.findByRole('button', { name: 'Mode protéines' });
@@ -80,7 +80,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.click(mode);
     expect(names()).toEqual(original);
     fireEvent.click(mode);
-    fireEvent.click(screen.getByRole('button', { name: '+ La Classique' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter La Classique' }));
     fireEvent.click(screen.getByRole('button', { name: /Voir ma commande · 1/ }));
     const supplement = await screen.findByRole('region', { name: 'Plus de protéines ?' });
     expect(within(supplement).getByText('Poulet grillé')).toBeTruthy();
@@ -92,19 +92,20 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     );
   });
 
-  /** Par défaut, les filtres s'ouvrent depuis l'accès discret « Allergènes » (L32). */
-  function avoidGluten() {
-    fireEvent.click(screen.getByText('Allergènes', { selector: 'summary' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Gluten' }));
+  async function avoidGluten() {
+    fireEvent.click(screen.getByRole('button', { name: 'Allergènes et régimes' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Gluten' }));
+    fireEvent.click(screen.getByRole('button', { name: /Terminé/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   }
 
   it('signale et confirme l’ajout puis le paiement d’un plat exclu repris du téléphone', async () => {
     const phone = openApp('/m/menu');
-    await screen.findByRole('button', { name: '+ La Classique' });
+    await screen.findByRole('button', { name: 'Ajouter La Classique' });
     // « Pour vous » ne suggère jamais un plat exclu (D9) : il reste signalé dans sa rubrique
     fireEvent.click(screen.getByRole('button', { name: 'Populaires' }));
-    const dish = screen.getByRole('button', { name: '+ La Classique' });
-    avoidGluten();
+    const dish = screen.getByRole('button', { name: 'Ajouter La Classique' });
+    await avoidGluten();
     expect(screen.getAllByText('Contient un allergène évité').length).toBeGreaterThan(0);
     fireEvent.click(dish);
     const confirm = await screen.findByRole('dialog', { name: 'Vérifiez ce produit' });
@@ -129,7 +130,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
     fireEvent.change(await screen.findByLabelText('Code de commande'), { target: { value: code } });
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     await screen.findByText(/Votre commande vient de votre téléphone/);
-    avoidGluten();
+    await avoidGluten();
     fireEvent.click(screen.getByRole('button', { name: 'Payer' }));
     const payment = await screen.findByRole('dialog', {
       name: 'Vérifiez votre commande avant de payer',
@@ -145,7 +146,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
   it('retire les propositions incompatibles de l’assistant sans lui transmettre le filtre', async () => {
     openApp('/m/chat');
     const message = await screen.findByRole('textbox', { name: 'Écrivez un message' });
-    avoidGluten();
+    await avoidGluten();
     fireEvent.change(message, { target: { value: 'beaucoup de protéines' } });
     fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
     await screen.findByText(/Les suggestions disponibles ne respectent pas vos filtres/);
@@ -462,7 +463,7 @@ describe('parcours complet smartphone -> borne (React + API réelle)', () => {
   it('retrouve un favori choisi sur le smartphone et peut le retirer depuis la borne', async () => {
     const phone = openApp('/m');
     fireEvent.click(await screen.findByRole('button', { name: 'Se connecter comme Jérémy' }));
-    fireEvent.click(await screen.findByRole('button', { name: '+ La Classique' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ajouter La Classique' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Mes favoris' }));
     fireEvent.click(await screen.findByRole('tab', { name: 'Déjà commandés' }));
     const stars = await screen.findAllByRole('button', { name: 'Favori : Penne' });

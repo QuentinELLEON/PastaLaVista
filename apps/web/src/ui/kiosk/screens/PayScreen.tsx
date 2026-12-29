@@ -1,9 +1,11 @@
+import { dietaryOrigin } from '../../shared/DietaryControls';
+import { Receipt } from '../../shared/Receipt';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PaymentMethod } from '@pastalavista/shared';
 import { useStepBoundary, useUiConfig } from '../../../adaptation/provider/AdaptationProvider';
 import { EMPTY_CART } from '../../../adaptation/rules/targetedHelp.data';
-import { cartTotals, describeLine, isLineAvailable } from '../../../domain/cart/cart';
+import { canEditPlate, cartTotals, describeLine, isLineAvailable } from '../../../domain/cart/cart';
 import { dietaryIssue } from '../../../domain/catalog/dietary';
 import { formatPrice } from '../../../shared/format';
 import { useCatalog } from '../../../state/CatalogProvider';
@@ -64,7 +66,7 @@ export function PayScreen() {
   const duo = offerStep({
     offerId: config.content.groupOffer,
     state: state.duoOffer,
-    visit: location.key,
+    visit: dietaryOrigin(location) ?? location.key,
     singleSuggestion: express,
     suggestionUsed: state.expressSuggestionUsed,
     catalog,
@@ -86,6 +88,13 @@ export function PayScreen() {
   // Rien à payer : ni suggestion ni moyen de paiement, seulement le chemin du retour
   const emptyCart = state.cart.length === 0 && !state.resumingPhonePlate;
 
+  const instructions = {
+    card: t('pay.terminalActive'),
+    mobile: t('pay.terminalMobile'),
+    cash: t('pay.terminalCash'),
+  };
+  const paymentHint = savedMode ? t('pay.terminalSaved') : instructions[method];
+  const useReader = !savedMode && method !== 'cash';
   const dock = (
     <CartDock
       variant="checkout"
@@ -103,6 +112,7 @@ export function PayScreen() {
       </Button>
       <Button
         variant="primary"
+        aria-busy={checkout.busy}
         style={{ width: 340 }}
         disabled={
           state.cart.length === 0 || checkout.busy || state.resumingPhonePlate || hasUnavailable
@@ -126,7 +136,9 @@ export function PayScreen() {
       step="pay"
       nutrition="choice"
       dock={dock}
-      terminalActive
+      terminalMessage={
+        emptyCart || hasUnavailable || state.resumingPhonePlate ? undefined : paymentHint
+      }
       variant="wide"
       automaticHelpEnabled={!checkout.busy}
       inactivityPaused={checkout.busy}
@@ -164,72 +176,67 @@ export function PayScreen() {
 
       {emptyCart ? <EmptyPayCart /> : null}
 
-      <div className="k-stack" role="list">
-        {state.cart.map((line) => {
-          const label = describeLine(line, catalog);
-          const lineTotals = cartTotals([line], catalog);
-          const available = isLineAvailable(line, catalog);
-          const kind = catalog.byId.get(line.productId)?.kind;
-          const canCompose =
-            kind === 'pasta' || kind === 'composition' || (!kind && line.options.length > 0);
-          return (
-            <section
-              key={line.id}
-              role="listitem"
-              className="card"
-              style={{ display: 'flex', alignItems: 'center', gap: 22, padding: '16px 24px' }}
-            >
-              <ProductPhoto productId={line.productId} size={84} />
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <h2 style={{ fontSize: 'var(--text-28)', fontWeight: 800 }}>{label.title}</h2>
-                {label.details ? (
-                  <p style={{ fontSize: 'var(--text-22)', color: 'var(--muted)' }}>
-                    {label.details}
-                  </p>
-                ) : null}
-                {available ? (
-                  <b style={{ fontSize: 'var(--text-26)' }}>
-                    {formatPrice(lineTotals.totalCents, state.language)}
-                  </b>
-                ) : (
-                  <p className="k-status" role="status">
-                    {t('pay.unavailableLine')}
-                  </p>
-                )}
-                {available ? (
-                  <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
-                ) : null}
-                <DietaryNotice issue={dietaryIssue(line, catalog.byId, state.dietaryFilters)} />
-                {canCompose && !state.resumingPhonePlate ? (
-                  <Button
-                    style={{ alignSelf: 'flex-start', minHeight: 72 }}
-                    disabled={checkout.busy}
-                    aria-label={t('pay.editLineLabel', { name: label.title })}
-                    onClick={() => {
-                      dispatch({ type: 'editLine', lineId: line.id, catalog });
-                      navigate(KIOSK_PATHS.compose, { state: returnStateFrom(location) });
+      {!emptyCart ? (
+        <Receipt>
+          <div className="k-stack receipt-lines" role="list">
+            {state.cart.map((line) => {
+              const label = describeLine(line, catalog);
+              const lineTotals = cartTotals([line], catalog);
+              const available = isLineAvailable(line, catalog);
+              return (
+                <section key={line.id} role="listitem" className="card">
+                  <ProductPhoto productId={line.productId} size={84} />
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <h2 style={{ fontSize: 'var(--text-28)', fontWeight: 800 }}>{label.title}</h2>
+                    {label.details ? (
+                      <p style={{ fontSize: 'var(--text-22)', color: 'var(--muted)' }}>
+                        {label.details}
+                      </p>
+                    ) : null}
+                    {available ? (
+                      <b style={{ fontSize: 'var(--text-26)' }}>
+                        {formatPrice(lineTotals.totalCents, state.language)}
+                      </b>
+                    ) : (
+                      <p className="k-status" role="status">
+                        {t('pay.unavailableLine')}
+                      </p>
+                    )}
+                    {available ? (
+                      <NutritionBadge kcal={lineTotals.kcal} proteinG={lineTotals.proteinG} />
+                    ) : null}
+                    <DietaryNotice issue={dietaryIssue(line, catalog.byId, state.dietaryFilters)} />
+                    {canEditPlate(line, catalog) && !state.resumingPhonePlate ? (
+                      <Button
+                        style={{ alignSelf: 'flex-start', minHeight: 72 }}
+                        disabled={checkout.busy}
+                        aria-label={t('pay.editLineLabel', { name: label.title })}
+                        onClick={() => {
+                          dispatch({ type: 'editLine', lineId: line.id, catalog });
+                          navigate(KIOSK_PATHS.compose, { state: returnStateFrom(location) });
+                        }}
+                      >
+                        {t('pay.editLine')}
+                      </Button>
+                    ) : null}
+                  </div>
+                  <QtyStepper
+                    value={line.quantity}
+                    onChange={(next) => {
+                      const apply = () =>
+                        dispatch({ type: 'setLineQuantity', lineId: line.id, quantity: next });
+                      if (next > line.quantity) guard([line], apply);
+                      else apply();
                     }}
-                  >
-                    {t('pay.editLine')}
-                  </Button>
-                ) : null}
-              </div>
-              <QtyStepper
-                value={line.quantity}
-                onChange={(next) => {
-                  const apply = () =>
-                    dispatch({ type: 'setLineQuantity', lineId: line.id, quantity: next });
-                  if (next > line.quantity) guard([line], apply);
-                  else apply();
-                }}
-                decreaseLabel={t('cart.remove')}
-                increaseLabel={t('cart.add')}
-              />
-            </section>
-          );
-        })}
-      </div>
-
+                    decreaseLabel={t('cart.remove')}
+                    increaseLabel={t('cart.add')}
+                  />
+                </section>
+              );
+            })}
+          </div>
+        </Receipt>
+      ) : null}
       <NutritionBadge
         kcal={totals.kcal}
         proteinG={totals.proteinG}
@@ -240,7 +247,7 @@ export function PayScreen() {
         <DuoOfferCard
           view={duo.view}
           discountCents={totals.discountCents ?? 0}
-          visit={location.key}
+          visit={dietaryOrigin(location) ?? location.key}
         />
       ) : null}
 
@@ -307,19 +314,28 @@ export function PayScreen() {
       )}
 
       {!emptyCart && config.content.showWherePayGuide ? (
-        <section className="card k-where" aria-label={t('pay.whereTitle')}>
+        <section
+          className="card k-where"
+          aria-label={useReader ? t('pay.whereTitle') : paymentHint}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-            <span style={{ color: 'var(--green)' }}>
-              <Icon name="arrowDown" size={76} strokeWidth={3.5} />
-            </span>
+            {useReader ? (
+              <span style={{ color: 'var(--green)' }}>
+                <Icon name="arrowDown" size={76} strokeWidth={3.5} />
+              </span>
+            ) : null}
             <h2 style={{ flex: 1, fontSize: 'var(--text-32)', lineHeight: 1.12, fontWeight: 800 }}>
-              {t('pay.whereTitle')}
+              {useReader ? t('pay.whereTitle') : paymentHint}
             </h2>
           </div>
-          {(['pay.where1', 'pay.where2', 'pay.where3'] as const).map((key, index) => (
-            <div key={key} className="k-where__step">
+          {[
+            t('pay.where1'),
+            ...(useReader ? [method === 'mobile' ? paymentHint : t('pay.where2')] : []),
+            t('pay.where3'),
+          ].map((instruction, index) => (
+            <div key={instruction} className="k-where__step">
               <i>{index + 1}</i>
-              {t(key)}
+              {instruction}
             </div>
           ))}
         </section>

@@ -1,3 +1,4 @@
+import { PinoAssistant } from '../shared/PinoAssistant';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '../../state/SessionProvider';
 import { useEndSession } from '../hooks/useEndSession';
@@ -10,6 +11,7 @@ export function EmptyPayCart() {
   const navigate = useNavigate();
   return (
     <section className="card k-stack k-empty">
+      <PinoAssistant pose="empty" />
       <p role="status">{t('cart.empty')}</p>
       <Button variant="primary" onClick={() => navigate(KIOSK_PATHS.menu)}>
         {t('phone.menu')}

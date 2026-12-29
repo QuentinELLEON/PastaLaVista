@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { normalizeDraftCode } from '@pastalavista/shared';
 import { useInteractionRecorder } from '../../sensing/interaction/InteractionContext';
 import { useT } from '../../state/SessionProvider';
+import { PinoAssistant } from './PinoAssistant';
 import { Button } from './Button';
 
 interface Props {
@@ -59,6 +60,7 @@ export function OrderCodeInput({ onSubmit, error, disabled }: Props) {
       </div>
       {shownError ? (
         <p id={`${inputId}-error`} className="order-code__error" role="alert">
+          <PinoAssistant pose="error" />
           {shownError}
         </p>
       ) : null}

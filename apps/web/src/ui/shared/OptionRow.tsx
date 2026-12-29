@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { NutritionBadge } from './NutritionBadge';
+import { ParmesanBadge } from './KitchenArt';
 import { QtyStepper } from './QtyStepper';
 
 interface Props {
@@ -40,10 +41,15 @@ export function OptionRow({
     <>
       {art}
       <span className="option-row__text">
-        <span className="option-row__name">{name}</span>
+        <span className="option-row__name">
+          {name}
+          {selected ? <span aria-hidden="true"> ✓</span> : null}
+        </span>
         {description || priceLabel ? (
           <span className="option-row__desc">
-            {[description, priceLabel].filter(Boolean).join(' · ')}
+            {quantity !== undefined && priceLabel ? <ParmesanBadge /> : null}
+            {description}
+            {priceLabel ? <span className="option-price"> {priceLabel}</span> : null}
           </span>
         ) : null}
         {nutrition ? (

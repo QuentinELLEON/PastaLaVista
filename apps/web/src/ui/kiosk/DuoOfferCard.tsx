@@ -7,7 +7,6 @@ import type { OfferView } from '../../suggestion/offer';
 import { Button } from '../shared/Button';
 import { useHelpTutorial } from './help/HelpTutorialProvider';
 import { KIOSK_PATHS } from './kioskPaths';
-import './duo-offer.css';
 
 const [MAIN_SLOT, DRINK_SLOT] = OFFERS.duo.slots;
 

@@ -1,52 +1,3 @@
-.diet-controls {
-  background: var(--surface);
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-}
-.diet-controls summary,
-.diet-controls label {
-  min-height: var(--touch-min, 44px);
-  padding: 0.65em;
-  cursor: pointer;
-}
-.diet-controls__content {
-  display: grid;
-  gap: 0.7em;
-  padding: 0.7em;
-}
-.diet-controls fieldset {
-  display: grid;
-  /* Un fieldset refuse par défaut de passer sous la largeur de son contenu : il débordait en russe */
-  min-width: 0;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18ch), 1fr));
-  gap: 0.25em;
-  padding: 0.35em;
-}
-.diet-controls label {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.4em;
-  overflow-wrap: break-word;
-}
-/* Borne : texte lisible debout, à distance de bras */
-.kiosk .diet-controls {
-  font-size: var(--text-22);
-}
-/* Deux colonnes suffisent aux plus longs libellés russes */
-.kiosk .diet-controls fieldset {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24ch), 1fr));
-}
-.kiosk .diet-controls summary {
-  padding: 20px 18px;
-  font-size: var(--text-24);
-  font-weight: 800;
-}
-.kiosk .diet-controls input {
-  flex: none;
-  width: 28px;
-  height: 28px;
-}
 .kiosk .diet-notice {
   font-size: var(--text-20);
 }
@@ -147,19 +98,4 @@ dialog.diet-dialog::backdrop {
   .nutrition-controls--new {
     animation: none;
   }
-}
-/* Accès « Allergènes » de l'IHM standard : discret mais toujours là, il ouvre les mêmes filtres */
-.diet-controls--access {
-  align-self: flex-start;
-  background: none;
-  border-color: transparent;
-}
-.diet-controls--access summary {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.diet-controls--access[open] {
-  align-self: stretch;
-  background: var(--surface);
-  border-color: var(--line);
 }
